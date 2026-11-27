@@ -72,12 +72,12 @@ export default function ContractsPage() {
   ]
 
   return (
-    <div className="space-y-4 sm:space-y-6 font-montserrat">
+    <div className="space-y-4 sm:space-y-6 font-sans">
       <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 sm:gap-0">
         <PageHeader title="Funcionários" description="Gerenciar funcionários do galpão" />
         <Link
           href="/modules/hr/employees/create"
-          className="w-full sm:w-auto flex items-center justify-center gap-2 px-4 py-2 bg-[#515062] text-white rounded hover:bg-[#3F3E4D] transition-colors text-sm font-semibold"
+          className="w-full sm:w-auto flex items-center justify-center gap-2 px-4 py-2 bg-[#3A4256] text-white rounded hover:bg-brand-hover transition-colors text-sm font-semibold"
         >
           <Plus className="w-4 h-4" />
           Novo Funcionário

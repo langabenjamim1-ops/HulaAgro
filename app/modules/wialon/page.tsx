@@ -8,10 +8,10 @@ export default function WialonMonitoringPage() {
       <div className="mx-auto max-w-[1600px]">
         <div className="mb-5">
           <Link href="/dashboard" className="mb-3 inline-flex text-xs font-semibold text-[#2FB394] hover:underline">← Voltar ao dashboard</Link>
-          <h1 className="font-montserrat text-xl font-bold text-[#515062]">
+          <h1 className="font-sans text-xl font-bold text-[#3A4256]">
             Monitorização Wialon
           </h1>
-          <p className="mt-1 text-xs text-[#7D8B89]">
+          <p className="mt-1 text-xs text-[#6B7488]">
             Dispositivos, localização e sensores da operação.
           </p>
         </div>

@@ -22,7 +22,7 @@ interface GeneticsSelectProps {
 const OTHER = '__other__'
 
 const fieldClass =
-  'px-3 py-2 text-xs sm:text-sm border border-[#C9D4D1] rounded bg-white text-[#515062] placeholder-[#B0A89A] focus:outline-none focus:border-[#7D8B89]'
+  'px-3 py-2 text-xs sm:text-sm border border-[#D5DDEE] rounded bg-white text-[#3A4256] placeholder-[#9AA4BA] focus:outline-none focus:border-[#6B7488]'
 
 function appliesTo(option: GeneticOption, birdType: string) {
   return !birdType || birdType === 'breeders' || !option.bird_type || option.bird_type === birdType
@@ -114,7 +114,7 @@ export default function GeneticsSelect({ value, birdType, onChange, label = 'Gen
       )}
       {loadError && <p className="mt-1 text-xs text-red-600">{loadError}</p>}
       {loaded && !loadError && options.length === 0 && (
-        <p className="mt-1 text-xs text-[#7D8B89]">
+        <p className="mt-1 text-xs text-[#6B7488]">
           Ainda não há genéticas registadas. <Link href="/modules/configuration/genetics" className="font-semibold underline">Registar genéticas</Link>
         </p>
       )}

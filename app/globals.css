@@ -5,57 +5,47 @@
 @custom-variant dark (&:is(.dark *));
 
 :root {
-  /* Paleta Sistema de Gestão: laranja #E8821C · ardósia #515062 · menta #2FB394 (sucesso) · coral #EC7873 · fundo #F9F9F9 */
-  --background: #F9F9F9;
-  --foreground: #3F3E4D;
+  /* Design xdDash (UI Kit): azul #2D62ED · ciano #00CCF2 · rosa #FF007C · violeta #7D00B5 · fundo #F4F7FE · texto #272D3B */
+  --background: #F4F7FE;
+  --foreground: #272D3B;
   --card: #FFFFFF;
-  --card-foreground: #3F3E4D;
-  
-  /* Popover */
+  --card-foreground: #272D3B;
   --popover: #FFFFFF;
-  --popover-foreground: #3F3E4D;
-  
-  /* Cor primária - laranja */
-  --primary: #E8821C;
+  --popover-foreground: #272D3B;
+
+  /* Primária - azul do menu do kit */
+  --primary: #2D62ED;
   --primary-foreground: #FFFFFF;
-  
-  /* Secundário - laranja suave */
-  --secondary: #FDF1E3;
-  --secondary-foreground: #B85F0A;
-  
-  /* Muted - Spring Light Sage */
-  --muted: #EEF2F1;
-  --muted-foreground: #7D8B89;
-  
-  /* Accent - tinta laranja (hover/seleção) */
-  --accent: #FDF1E3;
-  --accent-foreground: #B85F0A;
+  --secondary: #EAEFFD;
+  --secondary-foreground: #1D47B8;
+  --muted: #EDF1FB;
+  --muted-foreground: #6B7488;
+  --accent: #EAEFFD;
+  --accent-foreground: #1D47B8;
 
   /* Marca (extras) */
-  --brand-ink: #B85F0A;
-  --brand-hover: #CF6F0E;
-  --brand-tint: #FDF1E3;
-  --brand-tint-strong: #FAE0C2;
-  
-  /* Destructivo - Warm earth tone */
-  --destructive: #EC7873;
+  --brand-ink: #1D47B8;
+  --brand-hover: #244FCC;
+  --brand-tint: #EAEFFD;
+  --brand-tint-strong: #D5E0FB;
+
+  --destructive: #FF007C;
   --destructive-foreground: #FFFFFF;
-  
-  /* Borders e inputs */
-  --border: #E2E8E6;
+
+  --border: #E3E9F5;
   --input: #FFFFFF;
-  --ring: #E8821C;
-  
-  /* Charts - laranja + menta + pastéis do design */
-  --chart-1: #E8821C;
-  --chart-2: #25C9A0;
-  --chart-3: #515062;
-  --chart-4: #F2A7B5;
-  --chart-5: #C9B2EE;
-  
+  --ring: #2D62ED;
+
+  /* Gráficos: azul, ciano, rosa, violeta, azul claro */
+  --chart-1: #2D62ED;
+  --chart-2: #00CCF2;
+  --chart-3: #FF007C;
+  --chart-4: #7D00B5;
+  --chart-5: #789AF3;
+
   --radius: 0.75rem;
-  
-  /* Sidebar */
+
+  /* Sidebar (NÃO ALTERAR: mantém a cor atual) */
   --sidebar: #3F3E4D;
   --sidebar-foreground: #FFFFFF;
   --sidebar-primary: #2FB394;
@@ -67,34 +57,36 @@
 }
 
 .dark {
-  --background: #24242C;
-  --foreground: #F1F4F3;
-  --card: #303039;
-  --card-foreground: #F1F4F3;
-  --popover: #303039;
-  --popover-foreground: #F1F4F3;
-  --primary: #F09A3E;
-  --primary-foreground: #2B1A08;
-  --secondary: #43362A;
-  --secondary-foreground: #F6C998;
-  --muted: #3B3B45;
-  --muted-foreground: #B0B9B7;
-  --accent: #43362A;
-  --accent-foreground: #F6C998;
-  --brand-ink: #F6B063;
-  --brand-hover: #F5A94F;
-  --brand-tint: #3A2E22;
-  --brand-tint-strong: #4D3A26;
-  --destructive: #EC7873;
+  /* Modo escuro do kit: #181D23 / #29313A / #455060 (ainda não ativado: não há ThemeProvider no layout) */
+  --background: #181D23;
+  --foreground: #F4F7FE;
+  --card: #29313A;
+  --card-foreground: #F4F7FE;
+  --popover: #29313A;
+  --popover-foreground: #F4F7FE;
+  --primary: #4F7DF3;
+  --primary-foreground: #FFFFFF;
+  --secondary: #223055;
+  --secondary-foreground: #BCD0FF;
+  --muted: #29313A;
+  --muted-foreground: #A9B3C7;
+  --accent: #223055;
+  --accent-foreground: #BCD0FF;
+  --brand-ink: #8FB0FF;
+  --brand-hover: #6A92F6;
+  --brand-tint: #1F2B4D;
+  --brand-tint-strong: #2B3C6E;
+  --destructive: #FF3D9A;
   --destructive-foreground: #FFFFFF;
-  --border: #4A4A55;
-  --input: #303039;
-  --ring: #F09A3E;
-  --chart-1: #F09A3E;
-  --chart-2: #42BCA5;
-  --chart-3: #98ABA9;
-  --chart-4: #F2A7B5;
-  --chart-5: #C9B2EE;
+  --border: #455060;
+  --input: #29313A;
+  --ring: #4F7DF3;
+  --chart-1: #4F7DF3;
+  --chart-2: #00CCF2;
+  --chart-3: #FF3D9A;
+  --chart-4: #BA58E6;
+  --chart-5: #789AF3;
+  /* Sidebar (NÃO ALTERAR) */
   --sidebar: #24242C;
   --sidebar-foreground: #F1F4F3;
   --sidebar-primary: #42BCA5;
@@ -105,10 +97,10 @@
   --sidebar-ring: #42BCA5;
 }
 
-
 /* Escalas da paleta aplicadas às cores nativas do Tailwind (sem editar cada componente).
    amber/yellow ficam como estão para manter o sinal de "aviso" distinto. */
 @theme {
+  --shadow-card: 0 3px 12px rgba(39,45,59,0.10);
   --color-green-50:#EDFAF6; --color-green-100:#D3F3EA; --color-green-200:#A9E7D6; --color-green-300:#78D6BF;
   --color-green-400:#4EC4A8; --color-green-500:#2FB394; --color-green-600:#259A7F; --color-green-700:#1F7C68;
   --color-green-800:#1C6354; --color-green-900:#1A5246; --color-green-950:#0B2F28;
@@ -118,16 +110,16 @@
   --color-red-50:#FEF1F0; --color-red-100:#FDE1DF; --color-red-200:#FBC6C3; --color-red-300:#F7A19D;
   --color-red-400:#F28A85; --color-red-500:#EC7873; --color-red-600:#D95F5A; --color-red-700:#B84A46;
   --color-red-800:#963D3A; --color-red-900:#7B3634; --color-red-950:#431A19;
-  --color-gray-50:#F9F9F9; --color-gray-100:#EEF2F1; --color-gray-200:#E2E8E6; --color-gray-300:#C9D4D1;
-  --color-gray-400:#98ABA9; --color-gray-500:#7D8B89; --color-gray-600:#636275; --color-gray-700:#515062;
-  --color-gray-800:#3F3E4D; --color-gray-900:#2E2D39; --color-gray-950:#22212B;
-  --color-slate-50:#F9F9F9; --color-slate-100:#EEF2F1; --color-slate-200:#E2E8E6; --color-slate-300:#C9D4D1;
-  --color-slate-400:#98ABA9; --color-slate-500:#7D8B89; --color-slate-600:#636275; --color-slate-700:#515062;
-  --color-slate-800:#3F3E4D; --color-slate-900:#2E2D39; --color-slate-950:#22212B;
+  --color-gray-50:#F7F9FE; --color-gray-100:#EDF1FB; --color-gray-200:#E3E9F5; --color-gray-300:#CBD3E3;
+  --color-gray-400:#9AA4BA; --color-gray-500:#6B7488; --color-gray-600:#515A70; --color-gray-700:#3A4256;
+  --color-gray-800:#272D3B; --color-gray-900:#1E232E; --color-gray-950:#181D23;
+  --color-slate-50:#F7F9FE; --color-slate-100:#EDF1FB; --color-slate-200:#E3E9F5; --color-slate-300:#CBD3E3;
+  --color-slate-400:#9AA4BA; --color-slate-500:#6B7488; --color-slate-600:#515A70; --color-slate-700:#3A4256;
+  --color-slate-800:#272D3B; --color-slate-900:#1E232E; --color-slate-950:#181D23;
 }
 
 @theme inline {
-  --font-sans: 'Montserrat', system-ui, -apple-system, sans-serif;
+  --font-sans: var(--font-montserrat), 'Montserrat', system-ui, -apple-system, sans-serif;
   --font-mono: 'JetBrains Mono', monospace;
   --color-background: var(--background);
   --color-foreground: var(--foreground);
@@ -181,7 +173,7 @@
   input:not([type='checkbox']):not([type='radio']),
   select,
   textarea {
-    @apply rounded-lg border border-[#DCE5E2] bg-white text-[#3F3E4D] transition-colors;
+    @apply rounded-lg border border-[#D5DDEE] bg-white text-foreground transition-colors;
   }
   input:not([type='checkbox']):not([type='radio']):focus,
   select:focus,
@@ -190,7 +182,7 @@
   }
   input::placeholder,
   textarea::placeholder {
-    @apply text-[#98A5A2];
+    @apply text-[#9AA4BA];
   }
 }
 
@@ -213,7 +205,7 @@
 }
 
 .module-route-content h1 {
-  color: #3F3E4D !important;
+  color: var(--foreground) !important;
   font-size: clamp(1.5rem, 2vw, 1.9rem) !important;
   font-weight: 700 !important;
   letter-spacing: -0.025em;
@@ -221,9 +213,20 @@
 }
 
 .module-route-content h2 {
-  color: #3F3E4D;
+  color: var(--foreground);
   letter-spacing: -0.015em;
 }
+
+/* Cartões das páginas de módulo no estilo do kit (20px + sombra, sem borda). Exclui estados vazios tracejados. */
+.module-route-content :is(div, section, article).rounded-xl.border.bg-white:not(.border-dashed),
+.module-route-content :is(div, section, article).rounded-2xl.border.bg-white:not(.border-dashed) {
+  border-radius: 20px;
+  border-color: transparent;
+  box-shadow: var(--shadow-card);
+}
+
+/* Tabelas: cabeçalho em azul claro, linhas finas e destaque ao passar o rato */
+.module-route-content table tbody tr:hover { background: color-mix(in oklab, var(--brand-tint) 55%, transparent); }
 
 .module-route-content table thead {
   background: var(--brand-tint);
@@ -238,7 +241,7 @@
 /* ------------------------------------------------------------------
    Compatibilidade: a cor da marca antiga (verde #2FB394 e tintas) estava
    escrita à mão em ~30 ficheiros. Estas regras (fora de @layer, por isso
-   ganham às utilitárias) redirecionam-na para a paleta laranja sem editar
+   ganham às utilitárias) redirecionam-na para a cor primária (azul) sem editar
    cada componente. Não afeta o sidebar, que usa outras cores.
    Para migrar de vez: trocar por bg-primary / text-brand-ink / bg-brand-tint.
    ------------------------------------------------------------------ */

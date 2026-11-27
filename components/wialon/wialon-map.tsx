@@ -104,7 +104,7 @@ export default function WialonMap({
             center={[position.latitude, position.longitude]}
             radius={isSelected ? 10 : 8}
             pathOptions={{
-              color: isSelected ? '#515062' : '#ffffff',
+              color: isSelected ? '#3A4256' : '#ffffff',
               weight: isSelected ? 4 : 2,
               fillColor: unit.connected ? '#2FB394' : '#dc2626',
               fillOpacity: 0.95,

@@ -130,9 +130,9 @@ export default function SuppliesPage() {
   ]
 
   return (
-    <div className="space-y-4 sm:space-y-6 font-montserrat">
+    <div className="space-y-4 sm:space-y-6 font-sans">
       {/* Separadores */}
-      <div role="tablist" className="flex gap-1 border-b border-[#C9D4D1]">
+      <div role="tablist" className="flex gap-1 border-b border-[#D5DDEE]">
         {tabs.map(({ id, label, icon: Icon }) => (
           <button
             key={id}
@@ -142,8 +142,8 @@ export default function SuppliesPage() {
             onClick={() => setTab(id)}
             className={`-mb-px flex items-center gap-2 border-b-2 px-4 py-2.5 text-sm font-semibold transition-colors ${
               tab === id
-                ? 'border-[#2FB394] text-[#515062]'
-                : 'border-transparent text-[#7D8B89] hover:text-[#515062]'
+                ? 'border-[#2FB394] text-[#3A4256]'
+                : 'border-transparent text-[#6B7488] hover:text-[#3A4256]'
             }`}
           >
             <Icon className="h-4 w-4" />
@@ -163,7 +163,7 @@ export default function SuppliesPage() {
             />
             <Link
               href="/modules/supplies"
-              className="w-full sm:w-auto flex items-center justify-center sm:justify-start gap-2 px-4 py-2 bg-[#515062] text-white rounded hover:bg-[#3F3E4D] transition-colors text-sm font-semibold"
+              className="w-full sm:w-auto flex items-center justify-center sm:justify-start gap-2 px-4 py-2 bg-[#3A4256] text-white rounded hover:bg-brand-hover transition-colors text-sm font-semibold"
             >
               <Plus className="w-4 h-4" />
               Novo Suprimento
@@ -171,19 +171,19 @@ export default function SuppliesPage() {
           </div>
 
           {/* Filters */}
-          <div className="bg-white border border-[#C9D4D1] p-4 rounded space-y-3 sm:space-y-0">
+          <div className="bg-white border border-[#D5DDEE] p-4 rounded space-y-3 sm:space-y-0">
             <div className="flex items-center gap-2 mb-3">
-              <Filter className="w-4 h-4 text-[#515062]" />
-              <span className="text-sm font-semibold text-[#515062]">Filtros</span>
+              <Filter className="w-4 h-4 text-[#3A4256]" />
+              <span className="text-sm font-semibold text-[#3A4256]">Filtros</span>
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3">
               {/* Status Filter */}
               <div>
-                <label className="block text-xs font-semibold text-[#515062] mb-1">Status</label>
+                <label className="block text-xs font-semibold text-[#3A4256] mb-1">Status</label>
                 <select
                   value={statusFilter}
                   onChange={(e) => setStatusFilter(e.target.value)}
-                  className="w-full px-3 py-2 border border-[#C9D4D1] rounded text-sm text-[#515062] bg-white hover:border-[#7D8B89] transition-colors"
+                  className="w-full px-3 py-2 border border-[#D5DDEE] rounded text-sm text-[#3A4256] bg-white hover:border-[#6B7488] transition-colors"
                 >
                   <option value="all">Todos</option>
                   <option value="pending">Pendente</option>
@@ -194,11 +194,11 @@ export default function SuppliesPage() {
 
               {/* Bird Type Filter */}
               <div>
-                  <label className="block text-xs font-semibold text-[#515062] mb-1">Tipo de produto</label>
+                  <label className="block text-xs font-semibold text-[#3A4256] mb-1">Tipo de produto</label>
                 <select
                   value={productTypeFilter}
                   onChange={(e) => setProductTypeFilter(e.target.value)}
-                  className="w-full px-3 py-2 border border-[#C9D4D1] rounded text-sm text-[#515062] bg-white hover:border-[#7D8B89] transition-colors"
+                  className="w-full px-3 py-2 border border-[#D5DDEE] rounded text-sm text-[#3A4256] bg-white hover:border-[#6B7488] transition-colors"
                 >
                   <option value="all">Todos</option>
                   <option value="feed">Ração</option>
@@ -210,23 +210,23 @@ export default function SuppliesPage() {
 
               {/* Start Date Filter */}
               <div>
-                <label className="block text-xs font-semibold text-[#515062] mb-1">Data Início</label>
+                <label className="block text-xs font-semibold text-[#3A4256] mb-1">Data Início</label>
                 <input
                   type="date"
                   value={dateStartFilter}
                   onChange={(e) => setDateStartFilter(e.target.value)}
-                  className="w-full px-3 py-2 border border-[#C9D4D1] rounded text-sm text-[#515062] bg-white"
+                  className="w-full px-3 py-2 border border-[#D5DDEE] rounded text-sm text-[#3A4256] bg-white"
                 />
               </div>
 
               {/* End Date Filter */}
               <div>
-                <label className="block text-xs font-semibold text-[#515062] mb-1">Data Fim</label>
+                <label className="block text-xs font-semibold text-[#3A4256] mb-1">Data Fim</label>
                 <input
                   type="date"
                   value={dateEndFilter}
                   onChange={(e) => setDateEndFilter(e.target.value)}
-                  className="w-full px-3 py-2 border border-[#C9D4D1] rounded text-sm text-[#515062] bg-white"
+                  className="w-full px-3 py-2 border border-[#D5DDEE] rounded text-sm text-[#3A4256] bg-white"
                 />
               </div>
             </div>
@@ -240,7 +240,7 @@ export default function SuppliesPage() {
                   setDateStartFilter('')
                   setDateEndFilter('')
                 }}
-                className="text-xs text-[#7D8B89] hover:text-[#515062] transition-colors underline"
+                className="text-xs text-[#6B7488] hover:text-[#3A4256] transition-colors underline"
               >
                 Limpar Filtros
               </button>
@@ -254,11 +254,11 @@ export default function SuppliesPage() {
             onDelete={(id) => setDeleteId(id)}
             loading={loading}
           />
-          {hasMore && <div className="flex justify-center"><button onClick={() => void fetchBatches(purchases.length, true)} disabled={loadingMore} className="rounded-lg border border-[#E2E8E6] bg-white px-5 py-2 text-sm font-semibold text-[#5F5E73] disabled:opacity-60">{loadingMore ? 'A carregar…' : 'Carregar mais registos'}</button></div>}
+          {hasMore && <div className="flex justify-center"><button onClick={() => void fetchBatches(purchases.length, true)} disabled={loadingMore} className="rounded-lg border border-[#E3E9F5] bg-white px-5 py-2 text-sm font-semibold text-[#5F5E73] disabled:opacity-60">{loadingMore ? 'A carregar…' : 'Carregar mais registos'}</button></div>}
 
           {filteredPurchases.length === 0 && !loading && (
             <div className="text-center py-8">
-              <p className="text-[#7D8B89] text-sm">Nenhum lote encontrado com os filtros selecionados</p>
+              <p className="text-[#6B7488] text-sm">Nenhum lote encontrado com os filtros selecionados</p>
             </div>
           )}
 

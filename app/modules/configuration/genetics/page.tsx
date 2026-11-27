@@ -154,14 +154,14 @@ export default function GeneticsConfigPage() {
   }
 
   return (
-    <div className="space-y-4 sm:space-y-6 font-montserrat">
+    <div className="space-y-4 sm:space-y-6 font-sans">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <PageHeader title="Genéticas e linhagens" description="Catálogo de linhagens disponíveis ao registar lotes." />
         <button
           type="button"
           onClick={importCatalog}
           disabled={importing}
-          className="inline-flex items-center justify-center gap-2 rounded border border-[#C9D4D1] px-4 py-2 text-sm font-semibold text-[#515062] hover:bg-[#F9F9F9] disabled:opacity-50"
+          className="inline-flex items-center justify-center gap-2 rounded border border-[#D5DDEE] px-4 py-2 text-sm font-semibold text-[#3A4256] hover:bg-[#F4F7FE] disabled:opacity-50"
         >
           <Download className="h-4 w-4" />
           {importing ? 'A importar…' : 'Importar catálogo padrão'}
@@ -204,31 +204,31 @@ export default function GeneticsConfigPage() {
           </div>
         </FormSection>
         <div className="flex gap-3">
-          <button type="submit" disabled={saving} className="rounded bg-[#515062] px-4 py-2 text-sm font-semibold text-white hover:bg-[#3F3E4D] disabled:opacity-50">
+          <button type="submit" disabled={saving} className="rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-white hover:bg-brand-hover disabled:opacity-50">
             {saving ? 'A guardar…' : editingId ? 'Guardar alterações' : 'Registar genética'}
           </button>
           {editingId && (
-            <button type="button" onClick={cancelEdit} className="rounded border border-[#C9D4D1] px-4 py-2 text-sm font-semibold text-[#515062] hover:bg-[#F9F9F9]">Cancelar</button>
+            <button type="button" onClick={cancelEdit} className="rounded border border-[#D5DDEE] px-4 py-2 text-sm font-semibold text-[#3A4256] hover:bg-[#F4F7FE]">Cancelar</button>
           )}
         </div>
       </form>
 
-      <div className="overflow-hidden rounded border border-[#C9D4D1] bg-white">
-        <div className="border-b border-[#E2E8E6] px-4 py-3 sm:px-6"><h3 className="text-sm font-bold text-[#515062] sm:text-base">Genéticas registadas ({items.length})</h3></div>
+      <div className="overflow-hidden rounded border border-[#D5DDEE] bg-white">
+        <div className="border-b border-[#E3E9F5] px-4 py-3 sm:px-6"><h3 className="text-sm font-bold text-[#3A4256] sm:text-base">Genéticas registadas ({items.length})</h3></div>
         {loading ? (
-          <p className="px-4 py-8 text-center text-sm text-[#7D8B89]">A carregar…</p>
+          <p className="px-4 py-8 text-center text-sm text-[#6B7488]">A carregar…</p>
         ) : items.length === 0 ? (
-          <p className="px-4 py-8 text-center text-sm text-[#7D8B89]">Ainda não há genéticas. Registe uma acima ou use «Importar catálogo padrão».</p>
+          <p className="px-4 py-8 text-center text-sm text-[#6B7488]">Ainda não há genéticas. Registe uma acima ou use «Importar catálogo padrão».</p>
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full min-w-[760px] text-sm">
-              <thead className="bg-[#F9F9F9] text-left text-xs font-bold uppercase tracking-wide text-[#7D8B89]">
+              <thead className="bg-[#F4F7FE] text-left text-xs font-bold uppercase tracking-wide text-[#6B7488]">
                 <tr><th className="px-4 py-3">Genética</th><th className="px-4 py-3">Tipo</th><th className="px-4 py-3">Categoria</th><th className="px-4 py-3">Origem</th><th className="px-4 py-3">Lotes</th><th className="px-4 py-3">Estado</th><th className="px-4 py-3 text-center">Ações</th></tr>
               </thead>
               <tbody>
                 {items.map((item) => (
-                  <tr key={item.id} className={`border-t border-[#EEF2F1] text-[#515062] ${item.is_active ? '' : 'opacity-60'}`}>
-                    <td className="px-4 py-3 font-semibold">{item.genetic_name}<span className="block text-xs font-normal text-[#7D8B89]">{item.genetic_code}</span></td>
+                  <tr key={item.id} className={`border-t border-[#EDF1FB] text-[#3A4256] ${item.is_active ? '' : 'opacity-60'}`}>
+                    <td className="px-4 py-3 font-semibold">{item.genetic_name}<span className="block text-xs font-normal text-[#6B7488]">{item.genetic_code}</span></td>
                     <td className="px-4 py-3">{item.bird_type ? birdTypeLabel(item.bird_type) : '—'}</td>
                     <td className="px-4 py-3">{item.category || '—'}</td>
                     <td className="px-4 py-3">{item.origin || '—'}</td>

@@ -119,7 +119,7 @@ export default function PurchasesPage() {
   ]
 
   return (
-    <div className="space-y-4 sm:space-y-6 font-montserrat">
+    <div className="space-y-4 sm:space-y-6 font-sans">
       <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 sm:gap-0">
         <PageHeader 
           title="Compras"
@@ -127,7 +127,7 @@ export default function PurchasesPage() {
         />
         <Link
           href="/modules/purchases"
-          className="w-full sm:w-auto flex items-center justify-center sm:justify-start gap-2 px-4 py-2 bg-[#515062] text-white rounded hover:bg-[#3F3E4D] transition-colors text-sm font-semibold"
+          className="w-full sm:w-auto flex items-center justify-center sm:justify-start gap-2 px-4 py-2 bg-[#3A4256] text-white rounded hover:bg-brand-hover transition-colors text-sm font-semibold"
         >
           <Plus className="w-4 h-4" />
           Nova Compra
@@ -135,19 +135,19 @@ export default function PurchasesPage() {
       </div>
 
       {/* Filters */}
-      <div className="bg-white border border-[#C9D4D1] p-4 rounded space-y-3 sm:space-y-0">
+      <div className="bg-white border border-[#D5DDEE] p-4 rounded space-y-3 sm:space-y-0">
         <div className="flex items-center gap-2 mb-3">
-          <Filter className="w-4 h-4 text-[#515062]" />
-          <span className="text-sm font-semibold text-[#515062]">Filtros</span>
+          <Filter className="w-4 h-4 text-[#3A4256]" />
+          <span className="text-sm font-semibold text-[#3A4256]">Filtros</span>
         </div>
         <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3">
           {/* Status Filter */}
           <div>
-            <label className="block text-xs font-semibold text-[#515062] mb-1">Status</label>
+            <label className="block text-xs font-semibold text-[#3A4256] mb-1">Status</label>
             <select
               value={statusFilter}
               onChange={(e) => setStatusFilter(e.target.value)}
-              className="w-full px-3 py-2 border border-[#C9D4D1] rounded text-sm text-[#515062] bg-white hover:border-[#7D8B89] transition-colors"
+              className="w-full px-3 py-2 border border-[#D5DDEE] rounded text-sm text-[#3A4256] bg-white hover:border-[#6B7488] transition-colors"
             >
               <option value="all">Todos</option>
               <option value="active">Ativo</option>
@@ -158,11 +158,11 @@ export default function PurchasesPage() {
 
           {/* Supplier Filter */}
           <div>
-            <label className="block text-xs font-semibold text-[#515062] mb-1">Fornecedor</label>
+            <label className="block text-xs font-semibold text-[#3A4256] mb-1">Fornecedor</label>
             <select
               value={supplierFilter}
               onChange={(e) => setSupplierFilter(e.target.value)}
-              className="w-full px-3 py-2 border border-[#C9D4D1] rounded text-sm text-[#515062] bg-white hover:border-[#7D8B89] transition-colors"
+              className="w-full px-3 py-2 border border-[#D5DDEE] rounded text-sm text-[#3A4256] bg-white hover:border-[#6B7488] transition-colors"
             >
               <option value="all">Todos</option>
               {[...new Set(purchases.map(p => p.supplier))].map(supplier => (
@@ -173,23 +173,23 @@ export default function PurchasesPage() {
 
           {/* Start Date Filter */}
           <div>
-            <label className="block text-xs font-semibold text-[#515062] mb-1">Data Início</label>
+            <label className="block text-xs font-semibold text-[#3A4256] mb-1">Data Início</label>
             <input
               type="date"
               value={dateStartFilter}
               onChange={(e) => setDateStartFilter(e.target.value)}
-              className="w-full px-3 py-2 border border-[#C9D4D1] rounded text-sm text-[#515062] bg-white"
+              className="w-full px-3 py-2 border border-[#D5DDEE] rounded text-sm text-[#3A4256] bg-white"
             />
           </div>
 
           {/* End Date Filter */}
           <div>
-            <label className="block text-xs font-semibold text-[#515062] mb-1">Data Fim</label>
+            <label className="block text-xs font-semibold text-[#3A4256] mb-1">Data Fim</label>
             <input
               type="date"
               value={dateEndFilter}
               onChange={(e) => setDateEndFilter(e.target.value)}
-              className="w-full px-3 py-2 border border-[#C9D4D1] rounded text-sm text-[#515062] bg-white"
+              className="w-full px-3 py-2 border border-[#D5DDEE] rounded text-sm text-[#3A4256] bg-white"
             />
           </div>
         </div>
@@ -203,7 +203,7 @@ export default function PurchasesPage() {
               setDateStartFilter('')
               setDateEndFilter('')
             }}
-            className="text-xs text-[#7D8B89] hover:text-[#515062] transition-colors underline"
+            className="text-xs text-[#6B7488] hover:text-[#3A4256] transition-colors underline"
           >
             Limpar Filtros
           </button>
@@ -217,11 +217,11 @@ export default function PurchasesPage() {
         onDelete={(id) => setDeleteId(id)}
         loading={loading}
       />
-      {hasMore && <div className="flex justify-center"><button onClick={() => void fetchPurchases(purchases.length, true)} disabled={loadingMore} className="rounded-lg border border-[#E2E8E6] bg-white px-5 py-2 text-sm font-semibold text-[#5F5E73] disabled:opacity-60">{loadingMore ? 'A carregar…' : 'Carregar mais registos'}</button></div>}
+      {hasMore && <div className="flex justify-center"><button onClick={() => void fetchPurchases(purchases.length, true)} disabled={loadingMore} className="rounded-lg border border-[#E3E9F5] bg-white px-5 py-2 text-sm font-semibold text-[#5F5E73] disabled:opacity-60">{loadingMore ? 'A carregar…' : 'Carregar mais registos'}</button></div>}
       
       {filteredPurchases.length === 0 && !loading && (
         <div className="text-center py-8">
-          <p className="text-[#7D8B89] text-sm">Nenhuma compra encontrada com os filtros selecionados</p>
+          <p className="text-[#6B7488] text-sm">Nenhuma compra encontrada com os filtros selecionados</p>
         </div>
       )}
 

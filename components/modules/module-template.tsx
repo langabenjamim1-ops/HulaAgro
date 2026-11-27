@@ -17,7 +17,7 @@ export default function ModuleTemplate({
   features,
 }: ModuleTemplateProps) {
   return (
-    <div className="w-full font-montserrat">
+    <div className="w-full font-sans">
       {/* Header */}
       <div className="mb-8 flex items-start justify-between">
         <div>
@@ -31,9 +31,9 @@ export default function ModuleTemplate({
             <span className="text-4xl">{icon}</span>
           </div>
           <h1 className="text-4xl font-bold text-gray-900">{title}</h1>
-          <p className="text-gray-600 mt-2 font-montserrat">{description}</p>
+          <p className="text-gray-600 mt-2 font-sans">{description}</p>
         </div>
-        <button className="px-6 py-3 bg-[#22C55E] text-white rounded-lg hover:bg-[#16a34a] transition-colors font-montserrat font-bold flex items-center gap-2">
+        <button className="px-6 py-3 bg-[#22C55E] text-white rounded-lg hover:bg-[#16a34a] transition-colors font-sans font-bold flex items-center gap-2">
           <Plus className="w-5 h-5" />
           Novo
         </button>
@@ -46,7 +46,7 @@ export default function ModuleTemplate({
             key={feature}
             className="bg-white border border-gray-200 rounded-xl p-6 hover:shadow-lg hover:border-[#22C55E] transition-all cursor-pointer"
           >
-            <h3 className="font-montserrat font-bold text-gray-900">{feature}</h3>
+            <h3 className="font-sans font-bold text-gray-900">{feature}</h3>
             <p className="text-sm text-gray-500 mt-2">Gerenciar {feature.toLowerCase()}</p>
           </div>
         ))}

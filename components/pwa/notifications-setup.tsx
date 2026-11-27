@@ -106,7 +106,7 @@ export function NotificationsSetup() {
   return (
     <div className="space-y-3">
       {/* Notification Status */}
-      <div className="bg-[#EEF2F1] border border-[#E8E8E8] rounded-lg p-4">
+      <div className="bg-[#EDF1FB] border border-[#E8E8E8] rounded-lg p-4">
         <div className="flex items-start gap-3">
           <div className="flex-shrink-0 mt-0.5">
             {isSubscribed ? (
@@ -117,7 +117,7 @@ export function NotificationsSetup() {
           </div>
 
           <div className="flex-1">
-            <h3 className="font-medium text-[#515062] mb-1">
+            <h3 className="font-medium text-[#3A4256] mb-1">
               {isSubscribed ? 'Notificações Ativadas' : 'Notificações Desativadas'}
             </h3>
             <p className="text-sm text-[#2FB394] mb-3">

@@ -4,7 +4,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import { getAuthenticatedFarmContext } from '@/lib/ai/farm-data'
 import { failure, getAdmin, todayISO } from '@/lib/batches/server'
 import { bad, loadOwnBatch, recordsDbMessage } from '@/lib/batches/records'
-import { computeIndicators, type CostRow, type LossRow, type ProdRow, type Std } from '@/lib/batches/indicators'
+import { computeIndicators, mergeManejoWeights, type CostRow, type LossRow, type ManejoWaterRow, type ManejoWeightRow, type ProdRow, type Std } from '@/lib/batches/indicators'
 
 type Ctx = { params: Promise<{ id: string }> }
 type Admin = ReturnType<typeof getAdmin>
@@ -38,9 +38,18 @@ export async function GET(_request: NextRequest, { params }: Ctx) {
 
     const prod = await readAll<ProdRow>((from, to) => admin
       .from('production_records')
-      .select('record_date, record_kind, eggs_produced, eggs_broken, feed_consumption, average_weight, sample_size')
+      .select('record_date, record_kind, eggs_produced, eggs_broken, feed_consumption, water_consumption, average_weight, sample_size')
       .eq('farm_id', farmId).eq('batch_id', id).order('record_date', { ascending: true }).range(from, to))
     if (prod.error) return bad(recordsDbMessage(prod.error), 500)
+
+    // Pesos e água registados no manejo diário: entram nos indicadores (não bloqueia se a leitura falhar).
+    const manejoRes = await readAll<ManejoWeightRow & ManejoWaterRow>((from, to) => admin
+      .from('daily_management_records')
+      .select('record_date, average_weight_grams, water_consumption_liters')
+      .eq('farm_id', farmId).eq('batch_id', id).or('average_weight_grams.not.is.null,water_consumption_liters.not.is.null')
+      .order('record_date', { ascending: true }).range(from, to))
+    const merged = manejoRes.error ? { rows: prod.rows, added: 0 } : mergeManejoWeights(prod.rows, manejoRes.rows)
+    const manejoWater = manejoRes.error ? [] : manejoRes.rows
 
     const lossRes = await readAll<LossRow>((from, to) => admin
       .from('batch_losses').select('loss_date, quantity').eq('farm_id', farmId).eq('batch_id', id).range(from, to))
@@ -71,8 +80,9 @@ export async function GET(_request: NextRequest, { params }: Ctx) {
       }
     }
 
-    const indicators = computeIndicators({ batch, prod: prod.rows, losses: lossRes.rows, costs, standards, today: todayISO() })
+    const indicators = computeIndicators({ batch, prod: merged.rows, manejoWater, losses: lossRes.rows, costs, standards, today: todayISO() })
     const notes = [...indicators.notes]
+    if (merged.added > 0) notes.push(`${merged.added} peso(s) do manejo diário incluído(s) na série de pesagens.`)
     if (standardsStatus === 'no_genetics') notes.push('Este lote não tem uma linhagem do catálogo associada, por isso não há padrão para comparar.')
     if (standardsStatus === 'no_standards') notes.push(`A linhagem «${genetics?.name}» ainda não tem padrões preenchidos (Configuração → Padrões das linhagens).`)
     if (standardsStatus === 'not_migrated') notes.push('Falta executar a migração 16_padroes_linhagem.sql no Supabase.')

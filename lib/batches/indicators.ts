@@ -7,6 +7,7 @@ export type ProdRow = {
   record_date: string; record_kind: string | null
   eggs_produced: number | null; eggs_broken: number | null; feed_consumption: number | null
   average_weight: number | null; sample_size: number | null
+  water_consumption?: number | null
 }
 export type LossRow = { loss_date: string; quantity: number }
 export type CostRow = { cost_type: string | null; amount: number; currency: string | null }
@@ -14,6 +15,8 @@ export type BatchInfo = {
   bird_type: string; birds_count: number; start_date: string; hatch_date?: string | null; end_date?: string | null
 }
 
+export type ManejoWaterRow = { record_date: string; water_consumption_liters: number | null }
+export type WaterPoint = { date: string; liters: number; ml_per_bird: number | null }
 export type LayingDay = { date: string; eggs: number; broken: number; alive: number; rate: number | null; feed_kg: number | null }
 export type WeightPoint = { date: string; grams: number; age_days: number | null; target: number | null }
 
@@ -37,6 +40,14 @@ export type Indicators = {
     diff_pct: number | null
     series: WeightPoint[]
   }
+  water: null | {
+    total_l: number
+    days: number
+    ml_per_bird_day: number | null
+    water_feed_ratio: number | null
+    last: WaterPoint
+    series: WaterPoint[]
+  }
   broilers: null | {
     fcr: number | null
     feed_total_kg: number
@@ -54,6 +65,28 @@ export const daysBetween = (from: string, to: string) => Math.floor((ms(to) - ms
 const addDays = (s: string, n: number) => new Date(ms(s) + n * 86400000).toISOString().slice(0, 10)
 const num = (v: unknown) => (v === null || v === undefined || v === '' || Number.isNaN(Number(v)) ? null : Number(v))
 
+export type ManejoWeightRow = { record_date: string; average_weight_grams: number | null }
+
+/**
+ * Junta as pesagens do manejo diário às da produção, para o peso contra o alvo ter uma só série.
+ * Se o mesmo dia já tem pesagem em production_records, essa prevalece (evita contar a mesma pesagem duas vezes).
+ */
+export function mergeManejoWeights(prod: ProdRow[], manejo: ManejoWeightRow[]): { rows: ProdRow[]; added: number } {
+  const weighed = new Set(
+    prod.filter((row) => row.record_kind === 'weighing' || (row.record_kind === null && row.average_weight !== null)).map((row) => day(row.record_date))
+  )
+  const extra: ProdRow[] = []
+  for (const row of manejo) {
+    const grams = num(row.average_weight_grams)
+    if (grams === null || grams <= 0) continue
+    const key = day(row.record_date)
+    if (weighed.has(key)) continue
+    extra.push({ record_date: key, record_kind: 'weighing', eggs_produced: null, eggs_broken: null, feed_consumption: null, average_weight: grams, sample_size: null })
+  }
+  // Vários registos de manejo no mesmo dia: a média trata-os (peso 1 cada), por isso entram todos.
+  return { rows: [...prod, ...extra], added: extra.length }
+}
+
 /** Último padrão com idade ≤ à do lote (o valor vale até ao padrão seguinte). */
 export function lookupStd(standards: Std[], metric: StdMetric, age: number | null) {
   if (age === null) return null
@@ -63,9 +96,9 @@ export function lookupStd(standards: Std[], metric: StdMetric, age: number | nul
 }
 
 export function computeIndicators(input: {
-  batch: BatchInfo; prod: ProdRow[]; losses: LossRow[]; costs: CostRow[]; standards: Std[]; today: string
+  batch: BatchInfo; prod: ProdRow[]; losses: LossRow[]; costs: CostRow[]; standards: Std[]; today: string; manejoWater?: ManejoWaterRow[]
 }): Indicators {
-  const { batch, prod, losses, costs, standards, today } = input
+  const { batch, prod, losses, costs, standards, today, manejoWater = [] } = input
   const notes: string[] = []
   const totalLost = losses.reduce((sum, l) => sum + (num(l.quantity) ?? 0), 0)
   const initial = Number(batch.birds_count) || 0
@@ -168,6 +201,44 @@ export function computeIndicators(input: {
   const lastW = wSeries.length ? wSeries[wSeries.length - 1] : null
   const weight: Indicators['weight'] = lastW ? { last: lastW, diff_pct: lastW.target ? r(((lastW.grams - lastW.target) / lastW.target) * 100, 1) : null, series: wSeries.slice(-30) } : null
 
+  // Água (litros): produção prevalece; o manejo diário só entra nos dias em que a produção não tem água.
+  const waterByDate = new Map<string, number>()
+  for (const row of dailyRows) {
+    const liters = num(row.water_consumption)
+    if (liters !== null && liters > 0) waterByDate.set(day(row.record_date), (waterByDate.get(day(row.record_date)) ?? 0) + liters)
+  }
+  const prodWaterDates = new Set(waterByDate.keys())
+  let manejoWaterDays = 0
+  for (const row of manejoWater) {
+    const liters = num(row.water_consumption_liters); const key = day(row.record_date)
+    if (liters === null || liters <= 0 || prodWaterDates.has(key)) continue
+    if (!waterByDate.has(key)) manejoWaterDays += 1
+    waterByDate.set(key, (waterByDate.get(key) ?? 0) + liters)
+  }
+  const waterDates = [...waterByDate.keys()].sort()
+  const waterSeries: WaterPoint[] = waterDates.map((date) => {
+    const liters = waterByDate.get(date)!
+    const alive = aliveAtStart(date)
+    return { date, liters: r(liters, 1), ml_per_bird: alive > 0 ? r((liters * 1000) / alive, 0) : null }
+  })
+  let water: Indicators['water'] = null
+  if (waterSeries.length) {
+    const totalL = waterDates.reduce((sum, d) => sum + waterByDate.get(d)!, 0)
+    const birdDaysW = waterDates.reduce((sum, d) => sum + aliveAtStart(d), 0)
+    const both = waterDates.filter((d) => byDate.get(d)?.hasFeed)
+    const bothFeed = both.reduce((sum, d) => sum + byDate.get(d)!.feed, 0)
+    const bothWater = both.reduce((sum, d) => sum + waterByDate.get(d)!, 0)
+    water = {
+      total_l: r(totalL, 1),
+      days: waterSeries.length,
+      ml_per_bird_day: birdDaysW > 0 ? r((totalL * 1000) / birdDaysW, 0) : null,
+      water_feed_ratio: bothFeed > 0 ? r(bothWater / bothFeed, 2) : null,
+      last: waterSeries[waterSeries.length - 1],
+      series: waterSeries.slice(-30),
+    }
+    if (manejoWaterDays > 0) notes.push(`${manejoWaterDays} dia(s) de água vêm do manejo diário.`)
+  }
+
   // Frangos de corte: conversão alimentar aproximada e previsão de abate.
   let broilers: Indicators['broilers'] = null
   if (batch.bird_type === 'broilers') {
@@ -202,5 +273,5 @@ export function computeIndicators(input: {
     broilers = { fcr, feed_total_kg: r(feedTotalKg, 1), feed_coverage_pct: coverage, slaughter_target_g: slaughterTarget, projection }
   }
 
-  return { age_days: refDate ? Math.max(0, daysBetween(refDate, endRef)) : null, age_basis, alive_count: Math.max(0, initial - totalLost), layers, weight, broilers, notes }
+  return { age_days: refDate ? Math.max(0, daysBetween(refDate, endRef)) : null, age_basis, alive_count: Math.max(0, initial - totalLost), layers, weight, water, broilers, notes }
 }

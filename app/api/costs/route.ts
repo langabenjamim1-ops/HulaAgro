@@ -1,68 +1,69 @@
 export const dynamic = 'force-dynamic'
 
-import { createClient } from '@supabase/supabase-js'
 import { NextRequest, NextResponse } from 'next/server'
 import { getApiPage } from '@/lib/api-pagination'
+import { getAuthenticatedFarmContext } from '@/lib/ai/farm-data'
+import { bad } from '@/lib/batches/records'
+import { cleanDate, cleanText, failure, getAdmin, toNumber, todayISO } from '@/lib/batches/server'
+import { ownsBatch } from '@/lib/farm-scope'
 
-function getSupabase() {
-  return createClient(
-    process.env.NEXT_PUBLIC_SUPABASE_URL || '',
-    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || ''
-  )
-}
-
-
+// Custos da quinta autenticada. O farm_id vem sempre da sessão, nunca do pedido.
 export async function GET(request: NextRequest) {
   try {
-    const farmId = request.nextUrl.searchParams.get('farm_id')
-    const costType = request.nextUrl.searchParams.get('cost_type')
-    const dateFrom = request.nextUrl.searchParams.get('from')
+    const { farmId } = await getAuthenticatedFarmContext()
+    const costType = cleanText(request.nextUrl.searchParams.get('cost_type'))
+    const batchId = cleanText(request.nextUrl.searchParams.get('batch_id'))
+    const dateFrom = cleanDate(request.nextUrl.searchParams.get('from'))
     const page = getApiPage(request)
-    const supabase = getSupabase()
-    
-    let query = supabase.from('cost_records').select('*')
-    
-    if (farmId) {
-      query = query.eq('farm_id', farmId)
-    }
-    if (costType) {
-      query = query.eq('cost_type', costType)
-    }
-    if (dateFrom && /^\d{4}-\d{2}-\d{2}$/.test(dateFrom)) {
-      query = query.gte('record_date', dateFrom)
-    }
-    
+
+    let query = getAdmin().from('cost_records').select('*').eq('farm_id', farmId)
+    if (costType) query = query.eq('cost_type', costType)
+    if (batchId) query = query.eq('batch_id', batchId)
+    if (dateFrom) query = query.gte('record_date', dateFrom)
     query = query.order('record_date', { ascending: false })
     if (page) query = query.range(page.offset, page.offset + page.limit - 1)
+
     const { data, error } = await query
-    
     if (error) {
-      console.error('[v0] GET /api/costs error:', error)
-      return NextResponse.json([], { status: 200 })
+      console.error('[costs] GET:', error)
+      return bad(error.message, 500)
     }
-    
-    return NextResponse.json(data || [], { status: 200 })
+    return NextResponse.json(data || [])
   } catch (error) {
-    console.error('[v0] GET /api/costs error:', error)
-    return NextResponse.json([], { status: 200 })
+    return failure(error, 'Falha ao carregar os custos')
   }
 }
 
 export async function POST(request: NextRequest) {
   try {
-    const body = await request.json()
-    
-    const supabase = getSupabase()
-    const { data, error } = await supabase
-      .from('cost_records')
-      .insert([body])
-      .select()
-    
-    if (error) throw error
-    
-    return NextResponse.json(data[0], { status: 201 })
+    const { farmId } = await getAuthenticatedFarmContext()
+    const body = await request.json().catch(() => null)
+    if (!body || typeof body !== 'object') return bad('Pedido inválido.')
+    const admin = getAdmin()
+
+    const costType = cleanText(body.cost_type)
+    const amount = toNumber(body.amount)
+    const batchId = cleanText(body.batch_id)
+    if (!costType) return bad('Indique o tipo de custo.')
+    if (amount === null || amount < 0) return bad('O valor tem de ser um número igual ou maior que 0.')
+    if (batchId && !(await ownsBatch(admin, farmId, batchId))) return bad('Lote não encontrado.', 404)
+
+    const { data, error } = await admin.from('cost_records').insert([{
+      farm_id: farmId,
+      batch_id: batchId,
+      cost_type: costType,
+      description: cleanText(body.description),
+      amount,
+      currency: (cleanText(body.currency) || 'MZN').toUpperCase().slice(0, 3),
+      supplier_name: cleanText(body.supplier_name),
+      record_date: cleanDate(body.record_date) || todayISO(),
+    }]).select().single()
+    if (error) {
+      console.error('[costs] POST:', error)
+      return bad(error.message, 400)
+    }
+    return NextResponse.json(data, { status: 201 })
   } catch (error) {
-    console.error('[v0] POST /api/costs error:', error)
-    return NextResponse.json({ error: 'Failed to create cost record' }, { status: 500 })
+    return failure(error, 'Falha ao registar o custo')
   }
 }

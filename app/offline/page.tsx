@@ -9,14 +9,14 @@ export default function OfflinePage() {
       <div className="max-w-md w-full text-center space-y-6">
         {/* Icon */}
         <div className="flex justify-center">
-          <div className="w-20 h-20 bg-[#EEF2F1] rounded-full flex items-center justify-center">
-            <WifiOff className="w-10 h-10 text-[#515062]" />
+          <div className="w-20 h-20 bg-[#EDF1FB] rounded-full flex items-center justify-center">
+            <WifiOff className="w-10 h-10 text-[#3A4256]" />
           </div>
         </div>
 
         {/* Heading */}
         <div>
-          <h1 className="text-3xl font-bold text-[#515062] mb-2">
+          <h1 className="text-3xl font-bold text-[#3A4256] mb-2">
             Sem Conexão
           </h1>
           <p className="text-[#2FB394] text-base">
@@ -25,17 +25,17 @@ export default function OfflinePage() {
         </div>
 
         {/* Tips */}
-        <div className="bg-[#EEF2F1] rounded-lg p-4 space-y-3 text-sm text-left">
+        <div className="bg-[#EDF1FB] rounded-lg p-4 space-y-3 text-sm text-left">
           <div className="flex gap-3">
-            <span className="text-[#515062] font-semibold flex-shrink-0">1.</span>
+            <span className="text-[#3A4256] font-semibold flex-shrink-0">1.</span>
             <p className="text-[#2FB394]">Verifique se o Wi-Fi está ativado</p>
           </div>
           <div className="flex gap-3">
-            <span className="text-[#515062] font-semibold flex-shrink-0">2.</span>
+            <span className="text-[#3A4256] font-semibold flex-shrink-0">2.</span>
             <p className="text-[#2FB394]">Tente se reconectar à rede</p>
           </div>
           <div className="flex gap-3">
-            <span className="text-[#515062] font-semibold flex-shrink-0">3.</span>
+            <span className="text-[#3A4256] font-semibold flex-shrink-0">3.</span>
             <p className="text-[#2FB394]">Reinicie seu roteador</p>
           </div>
         </div>
@@ -44,7 +44,7 @@ export default function OfflinePage() {
         <div className="flex flex-col gap-3 pt-4">
           <button
             onClick={() => window.location.reload()}
-            className="w-full flex items-center justify-center gap-2 px-4 py-3 bg-[#515062] text-white rounded-lg font-medium hover:bg-[#5F5E73] transition-colors"
+            className="w-full flex items-center justify-center gap-2 px-4 py-3 bg-[#3A4256] text-white rounded-lg font-medium hover:bg-brand-hover transition-colors"
           >
             <RefreshCw className="w-4 h-4" />
             Tentar Novamente
@@ -52,7 +52,7 @@ export default function OfflinePage() {
 
           <Link
             href="/"
-            className="w-full flex items-center justify-center gap-2 px-4 py-3 border border-[#E8E8E8] text-[#515062] rounded-lg font-medium hover:bg-[#EEF2F1] transition-colors"
+            className="w-full flex items-center justify-center gap-2 px-4 py-3 border border-[#E8E8E8] text-[#3A4256] rounded-lg font-medium hover:bg-[#EDF1FB] transition-colors"
           >
             <Home className="w-4 h-4" />
             Voltar ao Início

@@ -158,7 +158,7 @@ export async function DELETE(_request: NextRequest, { params }: Ctx) {
     for (const [table, label] of RELATED) {
       const { count, error } = await admin.from(table).select('id', { count: 'exact', head: true }).eq('batch_id', id)
       if (error) {
-        if (error.code === '42P01') continue // tabela ainda não existe nesta base
+        if (error.code === '42P01' || error.code === '42703') continue // tabela (ou coluna batch_id) ainda não existe nesta base: não pode ter registos do lote
         console.error(`[batches] contagem em ${table}:`, error.message)
         return NextResponse.json({ error: 'Não foi possível verificar os registos do lote. Tente novamente.' }, { status: 500 })
       }

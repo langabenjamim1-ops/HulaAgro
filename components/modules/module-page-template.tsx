@@ -19,7 +19,7 @@ interface ModulePageTemplateProps {
 
 export function ModulePageTemplate({ title, subtitle, icon, items }: ModulePageTemplateProps) {
   return (
-    <div className="w-full font-montserrat">
+    <div className="w-full font-sans">
       <div className="mb-8 flex items-start justify-between">
         <div>
           <div className="flex items-center gap-3 mb-2">
@@ -28,10 +28,10 @@ export function ModulePageTemplate({ title, subtitle, icon, items }: ModulePageT
             </Link>
             <span className="text-3xl">{icon}</span>
           </div>
-          <h1 className="text-2xl font-montserrat font-bold text-gray-900">{title}</h1>
+          <h1 className="text-2xl font-sans font-bold text-gray-900">{title}</h1>
           <p className="text-gray-600 text-sm mt-1">{subtitle}</p>
         </div>
-        <button className="px-4 py-2 bg-[#22C55E] text-white rounded hover:bg-[#16a34a] transition-colors font-montserrat font-semibold text-sm flex items-center gap-2">
+        <button className="px-4 py-2 bg-[#22C55E] text-white rounded hover:bg-[#16a34a] transition-colors font-sans font-semibold text-sm flex items-center gap-2">
           <Plus className="w-4 h-4" />
           Novo
         </button>
@@ -42,10 +42,10 @@ export function ModulePageTemplate({ title, subtitle, icon, items }: ModulePageT
           <Link key={item.href} href={item.href} className="group">
             <div className="bg-white border border-gray-200 rounded-lg p-5 hover:shadow-md hover:border-[#22C55E] transition-all cursor-pointer h-full flex flex-col items-center text-center">
               <div className="text-5xl mb-3">{item.icon}</div>
-              <h3 className="font-montserrat font-semibold text-gray-900 text-xs mb-1 leading-tight">
+              <h3 className="font-sans font-semibold text-gray-900 text-xs mb-1 leading-tight">
                 {item.title}
               </h3>
-              <p className="text-xs text-gray-500 font-montserrat leading-tight">
+              <p className="text-xs text-gray-500 font-sans leading-tight">
                 {item.description}
               </p>
             </div>

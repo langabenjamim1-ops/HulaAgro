@@ -13,21 +13,21 @@ interface KPICardProps {
 
 export default function KPICard({ title, value, percentage, status, icon, isCurrency = false }: KPICardProps) {
   const statusColors = {
-    green: 'bg-[#DFE0DC] border-[#C9D4D1]',
-    yellow: 'bg-[#F9F9F9] border-[#D5DEDC]',
-    red: 'bg-[#F9F9F9] border-[#A67C52]'
+    green: 'bg-[#DFE0DC] border-[#D5DDEE]',
+    yellow: 'bg-[#F4F7FE] border-[#D5DDEE]',
+    red: 'bg-[#F4F7FE] border-[#A67C52]'
   }
 
   const percentageColors = {
-    green: 'text-[#515062]',
-    yellow: 'text-[#7D8B89]',
+    green: 'text-[#3A4256]',
+    yellow: 'text-[#6B7488]',
     red: 'text-[#A67C52]'
   }
 
   const isPositive = percentage >= 0
 
   return (
-    <div className={`${statusColors[status]} border p-3 sm:p-4 md:p-5 font-montserrat hover:shadow-md transition-shadow`}>
+    <div className={`${statusColors[status]} border p-3 sm:p-4 md:p-5 font-sans hover:shadow-md transition-shadow`}>
       <div className="flex items-start justify-between mb-2 sm:mb-3">
         <div className="text-lg sm:text-2xl">{icon}</div>
         <div className={`flex items-center gap-0.5 ${percentageColors[status]}`}>
@@ -39,8 +39,8 @@ export default function KPICard({ title, value, percentage, status, icon, isCurr
           <span className="text-xs font-semibold">{Math.abs(percentage)}%</span>
         </div>
       </div>
-      <h3 className="text-xs text-[#7D8B89] font-montserrat font-medium mb-1">{title}</h3>
-      <p className="text-lg sm:text-xl md:text-2xl font-bold text-[#515062] font-montserrat">
+      <h3 className="text-xs text-[#6B7488] font-sans font-medium mb-1">{title}</h3>
+      <p className="text-lg sm:text-xl md:text-2xl font-bold text-[#3A4256] font-sans">
         {isCurrency && value !== '-' ? 'MZN ' : ''}{value}
       </p>
     </div>

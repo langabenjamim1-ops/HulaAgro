@@ -8,7 +8,7 @@ type Genetic = { id: string; genetic_name: string; bird_type: string | null }
 type Std = { metric: Metric; age_days: number; value: number }
 type Unit = 'days' | 'weeks'
 
-const input = 'w-full rounded-lg border border-[#E2E8E6] bg-white px-3 py-2.5 text-sm'
+const input = 'w-full rounded-lg border border-[#E3E9F5] bg-white px-3 py-2.5 text-sm'
 const label = 'space-y-1 text-sm font-medium text-[#5F5E73]'
 
 const TITLES: Record<Metric, { title: string; valueLabel: string; help: string }> = {
@@ -75,28 +75,28 @@ function MetricEditor({ geneticsId, metric, rows, defaultUnit, onSaved }: { gene
     void send([{ age_days: 0, value }])
   }
 
-  return <section className="rounded-xl border border-[#E2E8E6] bg-white p-5 shadow-sm">
-    <h3 className="mb-3 font-bold text-[#515062]">{meta.title}</h3>
+  return <section className="rounded-xl border border-[#E3E9F5] bg-white p-5 shadow-sm">
+    <h3 className="mb-3 font-bold text-[#3A4256]">{meta.title}</h3>
     {metric === 'slaughter_weight_g' ? <div className="flex flex-wrap items-end gap-3">
       <label className={`${label} w-48`}>{meta.valueLabel}<input type="text" inputMode="decimal" value={single} onChange={(e) => setSingle(e.target.value)} className={input} placeholder="Ex.: 2200" /></label>
-      <button disabled={saving} onClick={saveSingle} className="inline-flex items-center gap-2 rounded-lg bg-[#2FB394] px-4 py-2.5 text-sm font-semibold text-white hover:bg-[#5F5E73] disabled:opacity-50">{saving && <LoaderCircle className="h-4 w-4 animate-spin" />}Guardar</button>
+      <button disabled={saving} onClick={saveSingle} className="inline-flex items-center gap-2 rounded-lg bg-[#2FB394] px-4 py-2.5 text-sm font-semibold text-white hover:bg-brand-hover disabled:opacity-50">{saving && <LoaderCircle className="h-4 w-4 animate-spin" />}Guardar</button>
     </div> : <div className="grid gap-4 lg:grid-cols-[1fr_16rem]">
       <div className="space-y-2">
         <div className="flex flex-wrap items-center gap-3">
           <label className="flex items-center gap-2 text-sm text-[#5F5E73]">A idade está em
-            <select value={unit} onChange={(e) => setUnit(e.target.value as Unit)} className="rounded-lg border border-[#E2E8E6] bg-white px-2 py-1.5 text-sm"><option value="weeks">semanas</option><option value="days">dias</option></select>
+            <select value={unit} onChange={(e) => setUnit(e.target.value as Unit)} className="rounded-lg border border-[#E3E9F5] bg-white px-2 py-1.5 text-sm"><option value="weeks">semanas</option><option value="days">dias</option></select>
           </label>
-          <span className="text-xs text-[#7D8B89]">{meta.help}</span>
+          <span className="text-xs text-[#6B7488]">{meta.help}</span>
         </div>
         <textarea value={text} onChange={(e) => setText(e.target.value)} rows={9} spellCheck={false} placeholder={`Cole aqui a tabela do manual (idade e ${meta.valueLabel.toLowerCase()})`} className={`${input} font-mono`} />
         <div className="flex flex-wrap items-center gap-3">
-          <button disabled={saving} onClick={saveTable} className="inline-flex items-center gap-2 rounded-lg bg-[#2FB394] px-4 py-2.5 text-sm font-semibold text-white hover:bg-[#5F5E73] disabled:opacity-50">{saving && <LoaderCircle className="h-4 w-4 animate-spin" />}Guardar tabela</button>
-          <span className="text-xs text-[#7D8B89]">Substitui os valores atuais. Deixe vazio e guarde para apagar.</span>
+          <button disabled={saving} onClick={saveTable} className="inline-flex items-center gap-2 rounded-lg bg-[#2FB394] px-4 py-2.5 text-sm font-semibold text-white hover:bg-brand-hover disabled:opacity-50">{saving && <LoaderCircle className="h-4 w-4 animate-spin" />}Guardar tabela</button>
+          <span className="text-xs text-[#6B7488]">Substitui os valores atuais. Deixe vazio e guarde para apagar.</span>
         </div>
       </div>
-      <div className="max-h-64 overflow-auto rounded-lg border border-[#EEF2F1]">
-        {rows.length === 0 ? <p className="p-4 text-sm text-[#7D8B89]">Ainda sem valores.</p> : <table className="w-full text-xs"><thead className="sticky top-0 bg-[#F9F9F9] text-left uppercase text-[#7D8B89]"><tr><th className="px-3 py-2">Dias</th><th className="px-3 py-2">Sem.</th><th className="px-3 py-2">{metric === 'laying_rate' ? '%' : 'g'}</th></tr></thead>
-          <tbody>{rows.map((row) => <tr key={row.age_days} className="border-t border-[#EEF2F1]"><td className="px-3 py-1.5">{row.age_days}</td><td className="px-3 py-1.5">{Number((row.age_days / 7).toFixed(1))}</td><td className="px-3 py-1.5">{row.value.toLocaleString('pt-MZ')}</td></tr>)}</tbody></table>}
+      <div className="max-h-64 overflow-auto rounded-lg border border-[#EDF1FB]">
+        {rows.length === 0 ? <p className="p-4 text-sm text-[#6B7488]">Ainda sem valores.</p> : <table className="w-full text-xs"><thead className="sticky top-0 bg-[#F4F7FE] text-left uppercase text-[#6B7488]"><tr><th className="px-3 py-2">Dias</th><th className="px-3 py-2">Sem.</th><th className="px-3 py-2">{metric === 'laying_rate' ? '%' : 'g'}</th></tr></thead>
+          <tbody>{rows.map((row) => <tr key={row.age_days} className="border-t border-[#EDF1FB]"><td className="px-3 py-1.5">{row.age_days}</td><td className="px-3 py-1.5">{Number((row.age_days / 7).toFixed(1))}</td><td className="px-3 py-1.5">{row.value.toLocaleString('pt-MZ')}</td></tr>)}</tbody></table>}
       </div>
     </div>}
     {message && <p role={message.ok ? 'status' : 'alert'} className={`mt-3 rounded-lg p-2.5 text-sm ${message.ok ? 'bg-green-50 text-green-800' : 'bg-amber-50 text-amber-900'}`}>{message.text}</p>}
@@ -141,13 +141,13 @@ export function GeneticsStandardsEditor() {
   const current = genetics.find((item) => item.id === selected)
 
   return <div className="space-y-6 pb-8">
-    <p className="rounded-lg bg-[#F9F9F9] p-3 text-sm text-[#7D8B89]">Preencha com os valores do manual do fabricante da linhagem. O sistema não traz curvas prontas: variam por linhagem e por versão do manual. A idade de cada valor vale até ao valor seguinte.</p>
+    <p className="rounded-lg bg-[#F4F7FE] p-3 text-sm text-[#6B7488]">Preencha com os valores do manual do fabricante da linhagem. O sistema não traz curvas prontas: variam por linhagem e por versão do manual. A idade de cada valor vale até ao valor seguinte.</p>
     {error && <p role="alert" className="rounded-lg bg-amber-50 p-3 text-sm text-amber-900">{error}</p>}
-    {loading ? <p className="text-sm text-[#7D8B89]">A carregar…</p> : genetics.length === 0 ? <p className="rounded-xl border border-[#E2E8E6] bg-white p-6 text-center text-sm text-[#7D8B89]">Ainda não há linhagens. Registe-as primeiro em Configuração → Genéticas.</p> : <>
+    {loading ? <p className="text-sm text-[#6B7488]">A carregar…</p> : genetics.length === 0 ? <p className="rounded-xl border border-[#E3E9F5] bg-white p-6 text-center text-sm text-[#6B7488]">Ainda não há linhagens. Registe-as primeiro em Configuração → Genéticas.</p> : <>
       <label className={`${label} block max-w-md`}>Linhagem
         <select value={selected} onChange={(e) => setSelected(e.target.value)} className={input}><option value="">Escolha a linhagem</option>{genetics.map((item) => <option key={item.id} value={item.id}>{item.genetic_name}</option>)}</select>
       </label>
-      {selected && (loadingRows ? <p className="text-sm text-[#7D8B89]">A carregar padrões…</p> : <div className="space-y-4">
+      {selected && (loadingRows ? <p className="text-sm text-[#6B7488]">A carregar padrões…</p> : <div className="space-y-4">
         {metricsFor(current?.bird_type ?? null).map((metric) => (
           <MetricEditor key={`${selected}-${metric}-${rows.filter((row) => row.metric === metric).length}`} geneticsId={selected} metric={metric}
             rows={rows.filter((row) => row.metric === metric)} defaultUnit={metric === 'laying_rate' || current?.bird_type === 'layers' || current?.bird_type === 'breeders' ? 'weeks' : 'days'} onSaved={() => loadRows(selected)} />

@@ -58,15 +58,15 @@ export function ProductionEntryPage({ birdTypes, title, description, endpoint, c
 
   return <div className="space-y-6">
     <div className="flex justify-end">
-      <button onClick={() => setOpen((value) => !value)} className="inline-flex items-center gap-2 rounded-lg bg-[#2FB394] px-4 py-2.5 text-sm font-bold text-white hover:bg-[#5F5E73]">
+      <button onClick={() => setOpen((value) => !value)} className="inline-flex items-center gap-2 rounded-lg bg-[#2FB394] px-4 py-2.5 text-sm font-bold text-white hover:bg-brand-hover">
         {open ? <X className="h-4 w-4" /> : <Plus className="h-4 w-4" />}{open ? 'Fechar registo' : 'Novo registo'}
       </button>
     </div>
-    {open && <section className="rounded-xl border border-[#E2E8E6] bg-white p-5 shadow-sm">
-      <h2 className="font-bold text-[#515062]">Registar produção</h2>
-      <p className="mt-1 text-sm text-[#7D8B89]">Escolha o lote e registe o dia. O registo fica ligado a esse lote.</p>
-      {loading ? <p className="mt-4 text-sm text-[#7D8B89]">A carregar lotes…</p> : error ? <p role="alert" className="mt-4 rounded-lg bg-amber-50 p-3 text-sm text-amber-900">{error}</p> : options.length === 0 ? <p className="mt-4 text-sm text-[#7D8B89]">Não há lotes ativos deste tipo. <Link href="/modules/batches/create" className="font-semibold text-[#2FB394] underline">Criar lote</Link></p> : <label className="mt-4 block max-w-sm space-y-1 text-sm font-medium text-[#5F5E73]">Lote
-        <select value={batchId} onChange={(event) => setBatchId(event.target.value)} className="w-full rounded-lg border border-[#E2E8E6] bg-white px-3 py-2.5 text-sm">
+    {open && <section className="rounded-xl border border-[#E3E9F5] bg-white p-5 shadow-sm">
+      <h2 className="font-bold text-[#3A4256]">Registar produção</h2>
+      <p className="mt-1 text-sm text-[#6B7488]">Escolha o lote e registe o dia. O registo fica ligado a esse lote.</p>
+      {loading ? <p className="mt-4 text-sm text-[#6B7488]">A carregar lotes…</p> : error ? <p role="alert" className="mt-4 rounded-lg bg-amber-50 p-3 text-sm text-amber-900">{error}</p> : options.length === 0 ? <p className="mt-4 text-sm text-[#6B7488]">Não há lotes ativos deste tipo. <Link href="/modules/batches/create" className="font-semibold text-[#2FB394] underline">Criar lote</Link></p> : <label className="mt-4 block max-w-sm space-y-1 text-sm font-medium text-[#5F5E73]">Lote
+        <select value={batchId} onChange={(event) => setBatchId(event.target.value)} className="w-full rounded-lg border border-[#E3E9F5] bg-white px-3 py-2.5 text-sm">
           {options.map((option) => <option key={option.id} value={option.id}>{option.batch_code} · {option.alive_count} aves vivas</option>)}
         </select>
       </label>}

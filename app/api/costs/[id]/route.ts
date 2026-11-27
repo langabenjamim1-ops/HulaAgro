@@ -1,78 +1,67 @@
 export const dynamic = 'force-dynamic'
 
-import { createClient } from '@supabase/supabase-js'
 import { NextRequest, NextResponse } from 'next/server'
+import { getAuthenticatedFarmContext } from '@/lib/ai/farm-data'
+import { bad } from '@/lib/batches/records'
+import { cleanDate, cleanText, failure, getAdmin, toNumber } from '@/lib/batches/server'
+import { ownsBatch } from '@/lib/farm-scope'
 
-function getSupabase() {
-  return createClient(
-    process.env.NEXT_PUBLIC_SUPABASE_URL || '',
-    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || ''
-  )
-}
+type Ctx = { params: Promise<{ id: string }> }
 
-
-export async function GET(
-  request: NextRequest,
-  { params }: { params: Promise<{ id: string }> }
-) {
+// Todas as operações exigem que o custo pertença à quinta da sessão.
+export async function GET(_request: NextRequest, { params }: Ctx) {
   try {
+    const { farmId } = await getAuthenticatedFarmContext()
     const { id } = await params
-    const supabase = getSupabase()
-    const { data, error } = await supabase
-      .from('cost_records')
-      .select('*')
-      .eq('id', id)
-      .single()
-    
-    if (error) throw error
-    
+    const { data, error } = await getAdmin().from('cost_records').select('*').eq('id', id).eq('farm_id', farmId).maybeSingle()
+    if (error) return bad(error.message, 500)
+    if (!data) return bad('Custo não encontrado.', 404)
     return NextResponse.json(data)
   } catch (error) {
-    console.error('[v0] GET /api/costs/[id] error:', error)
-    return NextResponse.json({ error: 'Failed to fetch cost' }, { status: 500 })
+    return failure(error, 'Falha ao carregar o custo')
   }
 }
 
-export async function PUT(
-  request: NextRequest,
-  { params }: { params: Promise<{ id: string }> }
-) {
+export async function PUT(request: NextRequest, { params }: Ctx) {
   try {
-    const body = await request.json()
+    const { farmId } = await getAuthenticatedFarmContext()
     const { id } = await params
-    const supabase = getSupabase()
-    const { data, error } = await supabase
-      .from('cost_records')
-      .update(body)
-      .eq('id', id)
-      .select()
-    
-    if (error) throw error
-    
-    return NextResponse.json(data[0])
+    const body = await request.json().catch(() => null)
+    if (!body || typeof body !== 'object') return bad('Pedido inválido.')
+    const admin = getAdmin()
+
+    const update: Record<string, unknown> = {}
+    if ('cost_type' in body) { const v = cleanText(body.cost_type); if (!v) return bad('Indique o tipo de custo.'); update.cost_type = v }
+    if ('amount' in body) { const v = toNumber(body.amount); if (v === null || v < 0) return bad('O valor tem de ser um número igual ou maior que 0.'); update.amount = v }
+    if ('description' in body) update.description = cleanText(body.description)
+    if ('supplier_name' in body) update.supplier_name = cleanText(body.supplier_name)
+    if ('currency' in body) update.currency = (cleanText(body.currency) || 'MZN').toUpperCase().slice(0, 3)
+    if ('record_date' in body) { const v = cleanDate(body.record_date); if (!v) return bad('Data inválida.'); update.record_date = v }
+    if ('batch_id' in body) {
+      const batchId = cleanText(body.batch_id)
+      if (batchId && !(await ownsBatch(admin, farmId, batchId))) return bad('Lote não encontrado.', 404)
+      update.batch_id = batchId
+    }
+    if (Object.keys(update).length === 0) return bad('Nada para atualizar.')
+
+    const { data, error } = await admin.from('cost_records').update(update).eq('id', id).eq('farm_id', farmId).select().maybeSingle()
+    if (error) return bad(error.message, 400)
+    if (!data) return bad('Custo não encontrado.', 404)
+    return NextResponse.json(data)
   } catch (error) {
-    console.error('[v0] PUT /api/costs/[id] error:', error)
-    return NextResponse.json({ error: 'Failed to update cost' }, { status: 500 })
+    return failure(error, 'Falha ao atualizar o custo')
   }
 }
 
-export async function DELETE(
-  request: NextRequest,
-  { params }: { params: Promise<{ id: string }> }
-) {
+export async function DELETE(_request: NextRequest, { params }: Ctx) {
   try {
+    const { farmId } = await getAuthenticatedFarmContext()
     const { id } = await params
-    const supabase = getSupabase()
-    const { error } = await supabase
-      .from('cost_records')
-      .delete()
-      .eq('id', id)
-    
-    if (error) throw error
-    
+    const { data, error } = await getAdmin().from('cost_records').delete().eq('id', id).eq('farm_id', farmId).select('id')
+    if (error) return bad(error.message, 400)
+    if (!data || data.length === 0) return bad('Custo não encontrado.', 404)
     return NextResponse.json({ success: true })
   } catch (error) {
-    console.error('[v0] DELETE /api/costs/[id] error:', error)
-    return NextResponse.json({ error: 'Failed to delete cost' }, { status: 500 })
+    return failure(error, 'Falha ao eliminar o custo')
   }
 }
