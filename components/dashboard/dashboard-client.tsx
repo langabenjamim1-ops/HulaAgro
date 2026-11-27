@@ -7,6 +7,7 @@ import { TimelineChart } from '@/components/charts/timeline-chart'
 import { ChartCard, KpiTile, RangeBar, Section, addDaysIso, rangeFor, type Range } from '@/components/dashboard/dash-ui'
 import Sidebar from '@/components/sidebar/sidebar'
 import WialonMapPanel from '@/components/wialon/wialon-map-panel'
+import LayersAnalysisPanel from '@/components/dashboard/layers-analysis-panel'
 import ValuationPanel, { SERVICE_LABELS, defaultFilters, valuationUrl, type Filters, type Prices, type Service, type ValuationData } from '@/components/dashboard/valuation-panel'
 import { getClientJson, invalidateClientData } from '@/lib/client-data'
 
@@ -122,6 +123,10 @@ export default function DashboardClient() {
       return 'Não foi possível guardar os preços. Tente outra vez.'
     }
   }
+
+  // Depois de guardar o preço do ovo na análise de postura, a valorização lê os valores novos.
+  const refreshValuation = () => { invalidateClientData('/api/dashboard/valuation'); setFilters((current) => ({ ...current })) }
+  const selectedBatchType = filters.batch ? valuation?.batches.find((item) => item.id === filters.batch)?.type ?? null : null
 
   // Serviço escolhido: só entram lotes (e registos de lotes) desse tipo de ave. Custos sem lote só aparecem em "Todos".
   const scoped = useMemo<Summary>(() => {
@@ -318,6 +323,12 @@ export default function DashboardClient() {
         <Section id="custos" title="Custos e valorização" badge="MZN" icon={<Wallet className="h-4 w-4" />} right={<span>Segue o período da barra de topo</span>}>
           <ValuationPanel data={valuation} loading={valuationLoading} error={valuationError} service={service} filters={filters} onFilters={setFilters} onSavePrices={savePrices} followsBar />
         </Section>
+
+        {(service === 'all' || service === 'layers') && <Section id="postura" title="Análise de postura" badge="MZN" icon={<Egg className="h-4 w-4" />} right={<span>Valor, lucro, favos e previsão de ovos</span>}>
+          {selectedBatchType && selectedBatchType !== 'layers'
+            ? <p className="rounded-xl border border-dashed border-[#D9DEDC] bg-white px-5 py-6 text-center text-sm text-[#6B7488]">O lote escolhido em “Custos e valorização” não é de poedeiras. Escolha “Todos os lotes” ou um lote de postura para ver esta análise.</p>
+            : <LayersAnalysisPanel from={filters.from} to={filters.to} batch={filters.batch} onPricesSaved={refreshValuation} />}
+        </Section>}
 
         <Section id="acesso" title="Acesso rápido" icon={<Activity className="h-4 w-4" />}>
           <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">{quickLinks.map((item) => { const Icon = item.icon; return <Link key={item.href} href={item.href} className="group flex items-center gap-3 rounded-xl border border-[#E3E9F5] bg-white p-4 shadow-sm transition hover:border-primary/40 hover:shadow-md"><span className="flex h-10 w-10 items-center justify-center rounded-lg bg-brand-tint text-brand-ink"><Icon className="h-5 w-5" /></span><span className="text-sm font-semibold text-[#3A4256]">{item.name}</span><span className="ml-auto text-[#6B7488] transition group-hover:translate-x-1">→</span></Link>})}</div>

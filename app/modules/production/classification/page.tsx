@@ -1,5 +1,6 @@
-import { LiveRecordsPage } from '@/components/modules/live-records-page'
+import { Suspense } from 'react'
+import { ClassificationPage } from '@/components/production/classification-page'
 
-export default function ClassificationPage() {
-  return <LiveRecordsPage title="Classificação de bandos" description="Resultados reais de classificação registados por lote." endpoint="/api/flock-classification" columns={[{ key: 'classification_date', label: 'Data', kind: 'date' }, { key: 'batch_id', label: 'Lote' }, { key: 'classification_type', label: 'Tipo' }, { key: 'total_birds', label: 'Aves classificadas', kind: 'number' }, { key: 'grading_results', label: 'Resultado' }, { key: 'notes', label: 'Observações' }]} emptyMessage="Ainda não existem classificações registadas." />
+export default function Page() {
+  return <Suspense fallback={<div className="p-8 text-center text-sm text-[#6B7488]">A carregar…</div>}><ClassificationPage /></Suspense>
 }

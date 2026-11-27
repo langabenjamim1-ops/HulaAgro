@@ -26,13 +26,15 @@ type Props = {
   empty?: string
   height?: number
   color?: string
+  /** Falso para valores que não se somam (por exemplo percentagens): esconde o "Total do período". */
+  showTotal?: boolean
 }
 
 const fmt = (value: number, decimals: number) => value.toLocaleString('pt-MZ', { minimumFractionDigits: 0, maximumFractionDigits: decimals })
 const dayLabel = (iso: string, withYear: boolean) => new Date(`${iso}T12:00:00`).toLocaleDateString('pt-MZ', withYear ? { day: '2-digit', month: 'short', year: '2-digit' } : { day: '2-digit', month: 'short' })
 
 /** Gráfico temporal no estilo "Stock Timeline": painel de números à esquerda, menu de tipo de gráfico e deslizador de datas por baixo. */
-export function TimelineChart({ title, subtitle, data, unit = '', valueLabel = 'Valor', decimals = 0, empty = 'Ainda não há dados neste período.', height = 300, color = CHART_COLORS.navy }: Props) {
+export function TimelineChart({ title, subtitle, data, unit = '', valueLabel = 'Valor', decimals = 0, empty = 'Ainda não há dados neste período.', height = 300, color = CHART_COLORS.navy, showTotal = true }: Props) {
   const [kind, setKind] = useState<Kind>('area')
   const [menu, setMenu] = useState(false)
   const [slice, setSlice] = useState<[number, number] | null>(null)
@@ -61,8 +63,8 @@ export function TimelineChart({ title, subtitle, data, unit = '', valueLabel = '
   const last = [...visible].reverse().find((r) => typeof r.value === 'number')
   const stats = [
     { label: 'Último registo', value: last ? `${fmt(last.value as number, decimals)}${unit}` : '—', note: last ? dayLabel(last.date, true) : undefined, hero: true },
-    { label: 'Total do período', value: nums.length ? `${fmt(total, decimals)}${unit}` : '—' },
-    { label: 'Média por dia', value: nums.length ? `${fmt(total / nums.length, decimals)}${unit}` : '—', note: nums.length ? `${nums.length} ${nums.length === 1 ? 'dia' : 'dias'} com registo` : undefined },
+    ...(showTotal ? [{ label: 'Total do período', value: nums.length ? `${fmt(total, decimals)}${unit}` : '—', note: undefined as string | undefined, hero: false }] : []),
+    { label: showTotal ? 'Média por dia' : 'Média do período', value: nums.length ? `${fmt(total / nums.length, decimals)}${unit}` : '—', note: nums.length ? `${nums.length} ${nums.length === 1 ? 'dia' : 'dias'} com registo` : undefined },
     { label: 'Mínimo – Máximo', value: nums.length ? `${fmt(Math.min(...nums), decimals)} – ${fmt(Math.max(...nums), decimals)}` : '—' },
   ]
 

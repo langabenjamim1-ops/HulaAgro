@@ -123,13 +123,17 @@ export async function GET(request: NextRequest) {
     const inScope = (row: Row) => !batchFilter || String(row.batch_id) === batchFilter
     const broilerIds = [...batches.values()].filter((batch) => batch.type === 'broilers' && scoped(batch)).map((batch) => batch.id)
 
-    const [production, losses, legacy, costs, weights, pricesRes] = await Promise.all([
+    const [production, losses, legacy, costs, weights, prodWeights, pricesRes] = await Promise.all([
       fetchAll('produção', (a, b) => admin.from('production_records').select('batch_id,record_date,eggs_produced,eggs_broken,mortality_count').eq('farm_id', farmId).gte('record_date', fetchFrom).lte('record_date', to).range(a, b)),
       fetchAll('baixas', (a, b) => admin.from('batch_losses').select('batch_id,loss_date,quantity,loss_type').eq('farm_id', farmId).gte('loss_date', fetchFrom).lte('loss_date', to).range(a, b)),
       fetchAll('gestão diária', (a, b) => admin.from('daily_management_records').select('batch_id,record_date,mortality_count').eq('farm_id', farmId).is('batch_loss_id', null).gt('mortality_count', 0).gte('record_date', fetchFrom).lte('record_date', to).range(a, b)),
       fetchAll('custos', (a, b) => admin.from('cost_records').select('batch_id,record_date,amount,cost_type').eq('farm_id', farmId).gte('record_date', fetchFrom).lte('record_date', to).range(a, b)),
       broilerIds.length
         ? fetchAll('pesagens', (a, b) => admin.from('daily_management_records').select('batch_id,record_date,average_weight_grams').eq('farm_id', farmId).in('batch_id', broilerIds).not('average_weight_grams', 'is', null).lte('record_date', to).order('record_date', { ascending: true }).range(a, b))
+        : Promise.resolve([] as Row[]),
+      // Pesagens registadas em Produção → Frangos de corte (production_records). Antes só se lia o manejo diário, e o painel ignorava estas pesagens.
+      broilerIds.length
+        ? fetchAll('pesagens da produção', (a, b) => admin.from('production_records').select('batch_id,record_date,average_weight').eq('farm_id', farmId).in('batch_id', broilerIds).not('average_weight', 'is', null).lte('record_date', to).order('record_date', { ascending: true }).range(a, b))
         : Promise.resolve([] as Row[]),
       admin.from('farm_prices').select('egg_price,broiler_price_kg,layer_bird_value').eq('farm_id', farmId).maybeSingle(),
     ])
@@ -139,11 +143,21 @@ export async function GET(request: NextRequest) {
     const stored = (pricesRes.data ?? {}) as Row
     const prices = Object.fromEntries(PRICE_FIELDS.map(({ key }) => { const v = toNumber(stored[key]); return [key, v !== null && v > 0 ? v : null] })) as Record<PriceKey, number | null>
 
+    // Pesagens da produção prevalecem; as do manejo diário só entram nos dias em que a produção não tem pesagem (como nos indicadores do lote).
+    const weighedOn = new Set<string>()
+    for (const row of prodWeights) {
+      const batch = batches.get(String(row.batch_id))
+      const grams = num(row.average_weight)
+      if (!batch || grams <= 0) continue
+      batch.weights.push({ date: dayOf(row.record_date), g: grams })
+      weighedOn.add(`${batch.id}|${dayOf(row.record_date)}`)
+    }
     for (const row of weights) {
       const batch = batches.get(String(row.batch_id))
       const grams = num(row.average_weight_grams)
-      if (batch && grams > 0) batch.weights.push({ date: dayOf(row.record_date), g: grams })
+      if (batch && grams > 0 && !weighedOn.has(`${batch.id}|${dayOf(row.record_date)}`)) batch.weights.push({ date: dayOf(row.record_date), g: grams })
     }
+    for (const batch of batches.values()) if (batch.weights.length > 1) batch.weights.sort((x, y) => x.date.localeCompare(y.date))
     const lastWeightG = (batch: Batch) => batch.weights.length ? batch.weights[batch.weights.length - 1].g : null
 
     /** Calcula ganhos, perdas e custos de um período, a partir dos registos já lidos. */

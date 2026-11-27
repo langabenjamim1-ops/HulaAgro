@@ -77,3 +77,17 @@ export function batchPhase(birdType?: string | null, days?: number | null) {
   }
   return null
 }
+
+/**
+ * Fases do ciclo produtivo (intervalos típicos de referência, em dias de idade).
+ * `scale` é a idade usada para desenhar a barra do ciclo completo.
+ */
+export function phaseSegments(birdType?: string | null) {
+  if (birdType === 'broilers') {
+    return { scale: 42, segments: [{ name: 'Inicial', from: 0, to: 14 }, { name: 'Crescimento', from: 15, to: 28 }, { name: 'Acabamento', from: 29, to: 42 }] }
+  }
+  if (birdType === 'layers' || birdType === 'breeders') {
+    return { scale: 546, segments: [{ name: 'Cria', from: 0, to: 42 }, { name: 'Recria', from: 43, to: 119 }, { name: 'Produção', from: 120, to: 546 }] }
+  }
+  return null
+}

@@ -1,5 +1,5 @@
-import { ProductionEntryPage } from '@/components/production/production-entry-page'
+import { BroilersProductionPage } from '@/components/production/broilers-production-page'
 
 export default function BroilersPage() {
-  return <ProductionEntryPage birdTypes={['broilers']} title="Produção de frangos de corte" description="Registos de peso e consumo de todos os lotes de frangos de corte." endpoint="/api/production?cohort=broilers" columns={[{ key: 'record_date', label: 'Data', kind: 'date' }, { key: 'batch_id', label: 'Lote' }, { key: 'average_weight', label: 'Peso médio', kind: 'number', unit: 'g' }, { key: 'sample_size', label: 'Aves pesadas', kind: 'number' }, { key: 'feed_consumption', label: 'Ração', kind: 'number', unit: 'kg' }, { key: 'water_consumption', label: 'Água', kind: 'number', unit: 'L' }, { key: 'mortality_count', label: 'Mortes', kind: 'number', unit: 'aves' }, { key: 'notes', label: 'Observações' }]} emptyMessage="Ainda não existem registos de frangos de corte." />
+  return <BroilersProductionPage />
 }

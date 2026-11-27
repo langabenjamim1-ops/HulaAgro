@@ -12,6 +12,7 @@ interface ConfirmDialogProps {
   onConfirm: () => void
   onCancel: () => void
   isDangerous?: boolean
+  children?: React.ReactNode
 }
 
 export default function ConfirmDialog({
@@ -23,7 +24,8 @@ export default function ConfirmDialog({
   isLoading = false,
   onConfirm,
   onCancel,
-  isDangerous = false
+  isDangerous = false,
+  children
 }: ConfirmDialogProps) {
   if (!isOpen) return null
 
@@ -46,6 +48,7 @@ export default function ConfirmDialog({
 
         <div className="p-4 sm:p-6">
           <p className="text-xs sm:text-sm text-[#6B7488]">{message}</p>
+          {children && <div className="mt-4">{children}</div>}
         </div>
 
         <div className="flex gap-3 p-4 sm:p-6 border-t border-[#D5DDEE] justify-end">
