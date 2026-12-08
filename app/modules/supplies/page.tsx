@@ -1,137 +1,339 @@
 'use client'
 
-import { useState, useEffect } from 'react'
-import Link from 'next/link'
-import { Plus, Filter, Boxes, Truck } from 'lucide-react'
+import { FormEvent, useEffect, useMemo, useState } from 'react'
+import {
+  Boxes,
+  CheckCircle2,
+  Clock3,
+  Plus,
+  Search,
+  Truck,
+  Wallet,
+  X,
+} from 'lucide-react'
 import CRUDTable from '@/components/crud/crud-table'
 import ConfirmDialog from '@/components/crud/confirm-dialog'
 import PageHeader from '@/components/common/page-header'
 import { CLIENT_PAGE_SIZE, getClientJson, invalidateClientData, pagedEndpoint } from '@/lib/client-data'
-// Página completa da Frota Wialon, reutilizada aqui
 import WialonPage from '@/app/modules/wialon/page'
 
-interface Purchase {
+type SupplyStatus = 'pending' | 'ordered' | 'received' | 'cancelled'
+
+interface SupplyRecord {
   id: string
   purchase_date: string
-  supplier_name?: string
+  supplier_name?: string | null
   product_type: string
   quantity: number
+  unit?: string | null
+  unit_cost?: number | null
+  total_cost?: number | null
+  currency?: string | null
+  delivery_date?: string | null
+  status: SupplyStatus
+  notes?: string | null
+}
+
+interface FormState {
+  purchase_date: string
+  supplier_name: string
+  product_type: string
+  quantity: string
   unit: string
-  unit_cost: number
-  total_cost: number
-  status: string
-  notes?: string
+  unit_cost: string
+  status: SupplyStatus
+  notes: string
+  record_in_costs: boolean
+  cost_type: string
+}
+
+const STATUS_META: Record<SupplyStatus, { label: string; badgeClass: string }> = {
+  pending: { label: 'Pendente', badgeClass: 'bg-amber-50 text-amber-800 border-amber-200' },
+  ordered: { label: 'Em trânsito / Encomendado', badgeClass: 'bg-sky-50 text-sky-700 border-sky-200' },
+  received: { label: 'Recebido', badgeClass: 'bg-emerald-50 text-emerald-700 border-emerald-200' },
+  cancelled: { label: 'Cancelado', badgeClass: 'bg-slate-100 text-slate-600 border-slate-200' },
+}
+
+const FUEL_PRODUCTS = [
+  'Gasóleo (Diesel)',
+  'Gasolina',
+  'Gás GLP (Aquecimento / Campânulas)',
+  'Óleo de motor / Lubrificantes',
+  'AdBlue / Aditivo de combustível',
+]
+
+const UNITS = ['litros', 'kg', 'botijas', 'galões']
+
+function emptyForm(): FormState {
+  return {
+    purchase_date: new Date().toISOString().slice(0, 10),
+    supplier_name: '',
+    product_type: 'Gasóleo (Diesel)',
+    quantity: '1',
+    unit: 'litros',
+    unit_cost: '',
+    status: 'received',
+    notes: '',
+    record_in_costs: false,
+    cost_type: 'fuel_supplies',
+  }
+}
+
+function formatMoney(value: number, currency = 'MZN') {
+  return `${currency} ${Number(value || 0).toLocaleString('pt-MZ', {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
+  })}`
 }
 
 export default function SuppliesPage() {
   const [tab, setTab] = useState<'records' | 'fleet'>('records')
-  const [purchases, setPurchases] = useState<Purchase[]>([])
-  const [filteredPurchases, setFilteredPurchases] = useState<Purchase[]>([])
+  const [records, setRecords] = useState<SupplyRecord[]>([])
+  const [registeredSuppliers, setRegisteredSuppliers] = useState<string[]>([])
   const [loading, setLoading] = useState(true)
+  const [loadError, setLoadError] = useState('')
   const [hasMore, setHasMore] = useState(false)
   const [loadingMore, setLoadingMore] = useState(false)
+
+  const [search, setSearch] = useState('')
+  const [statusFilter, setStatusFilter] = useState<'all' | SupplyStatus>('all')
+  const [supplierFilter, setSupplierFilter] = useState<string>('all')
+  const [dateStart, setDateStart] = useState('')
+  const [dateEnd, setDateEnd] = useState('')
+
+  const [modalOpen, setModalOpen] = useState(false)
+  const [editingId, setEditingId] = useState<string | null>(null)
+  const [form, setForm] = useState<FormState>(emptyForm)
+  const [formError, setFormError] = useState('')
+  const [saving, setSaving] = useState(false)
+
   const [deleteId, setDeleteId] = useState<string | null>(null)
   const [isDeleting, setIsDeleting] = useState(false)
 
-  // Filters
-  const [statusFilter, setStatusFilter] = useState<string>('all')
-  const [dateStartFilter, setDateStartFilter] = useState<string>('')
-  const [dateEndFilter, setDateEndFilter] = useState<string>('')
-  const [productTypeFilter, setProductTypeFilter] = useState<string>('all')
-
   useEffect(() => {
-    fetchBatches()
+    void fetchSupplies()
+    void fetch('/api/suppliers')
+      .then((r) => (r.ok ? r.json() : []))
+      .then((list) => {
+        if (Array.isArray(list)) {
+          setRegisteredSuppliers(list.map((s: { supplier_name?: string }) => s.supplier_name || '').filter(Boolean))
+        }
+      })
+      .catch(() => {})
   }, [])
 
-  useEffect(() => {
-    // Apply filters
-    let filtered = purchases
-
-    // Status filter
-    if (statusFilter !== 'all') {
-      filtered = filtered.filter((purchase) => purchase.status === statusFilter)
-    }
-
-    // Bird type filter
-    if (productTypeFilter !== 'all') {
-      filtered = filtered.filter((purchase) => purchase.product_type === productTypeFilter)
-    }
-
-    // Date range filter
-    if (dateStartFilter) {
-      filtered = filtered.filter((purchase) => new Date(purchase.purchase_date) >= new Date(dateStartFilter))
-    }
-
-    if (dateEndFilter) {
-      filtered = filtered.filter((purchase) => new Date(purchase.purchase_date) <= new Date(dateEndFilter))
-    }
-
-    setFilteredPurchases(filtered)
-  }, [purchases, statusFilter, dateStartFilter, dateEndFilter, productTypeFilter])
-
-  async function fetchBatches(offset = 0, append = false) {
+  async function fetchSupplies(offset = 0, append = false) {
     try {
-      if (append) setLoadingMore(true); else setLoading(true)
+      if (append) setLoadingMore(true)
+      else setLoading(true)
+      setLoadError('')
       const data: unknown = await getClientJson(pagedEndpoint('/api/purchases', offset))
-      // Ensure data is always an array
       if (Array.isArray(data)) {
-        setPurchases((current) => append ? [...current, ...data] : data)
+        const fuelOnly = (data as SupplyRecord[]).filter((item) =>
+          /gas[oó]leo|diesel|gasolina|g[aá]s|glp|combust[ií]vel|lubrificante|[oó]leo|adblue/i.test(
+            item.product_type || ''
+          )
+        )
+        setRecords((current) => (append ? [...current, ...fuelOnly] : fuelOnly))
         setHasMore(data.length === CLIENT_PAGE_SIZE)
       } else {
-        console.error('[v0] API response is not an array:', data)
-        setPurchases([])
+        setRecords([])
       }
     } catch (error) {
-      console.error('[v0] Error fetching purchases:', error)
-      setPurchases([])
+      setLoadError(error instanceof Error ? error.message : 'Não foi possível carregar os abastecimentos.')
+      if (!append) setRecords([])
     } finally {
       setLoading(false)
       setLoadingMore(false)
     }
   }
 
-  async function handleDelete() {
-    if (!deleteId) return
+  function openCreateModal() {
+    setEditingId(null)
+    setForm(emptyForm())
+    setFormError('')
+    setModalOpen(true)
+  }
+
+  function openEditModal(id: string) {
+    const record = records.find((item) => item.id === id)
+    if (!record) return
+    setEditingId(id)
+    setForm({
+      purchase_date: record.purchase_date?.slice(0, 10) || new Date().toISOString().slice(0, 10),
+      supplier_name: record.supplier_name || '',
+      product_type: record.product_type || '',
+      quantity: String(record.quantity ?? 1),
+      unit: record.unit || 'litros',
+      unit_cost: record.unit_cost != null ? String(record.unit_cost) : '',
+      status: (record.status in STATUS_META ? record.status : 'received') as SupplyStatus,
+      notes: record.notes || '',
+      record_in_costs: false,
+      cost_type: 'fuel_supplies',
+    })
+    setFormError('')
+    setModalOpen(true)
+  }
+
+  const computedTotal = useMemo(() => {
+    const qty = Number(form.quantity || 0)
+    const unitCost = Number(form.unit_cost || 0)
+    if (!Number.isFinite(qty) || !Number.isFinite(unitCost)) return 0
+    return Math.round(qty * unitCost * 100) / 100
+  }, [form.quantity, form.unit_cost])
+
+  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault()
+    setFormError('')
+
+    const qty = Number(form.quantity)
+    const unitCost = Number(form.unit_cost || 0)
+    if (!form.supplier_name.trim()) {
+      setFormError('Indique o fornecedor ou posto de abastecimento.')
+      return
+    }
+    if (!form.product_type.trim()) {
+      setFormError('Indique o item ou insumo abastecido.')
+      return
+    }
+    if (!Number.isFinite(qty) || qty <= 0) {
+      setFormError('A quantidade deve ser maior que 0.')
+      return
+    }
+    if (!Number.isFinite(unitCost) || unitCost < 0) {
+      setFormError('O custo unitário não pode ser negativo.')
+      return
+    }
 
     try {
-      setIsDeleting(true)
-      const response = await fetch(`/api/purchases/${deleteId}`, {
-        method: 'DELETE'
+      setSaving(true)
+      const url = editingId ? `/api/purchases/${editingId}` : '/api/purchases'
+      const method = editingId ? 'PUT' : 'POST'
+      const response = await fetch(url, {
+        method,
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          purchase_date: form.purchase_date,
+          supplier_name: form.supplier_name.trim(),
+          product_type: form.product_type.trim(),
+          quantity: qty,
+          unit: form.unit || 'un',
+          unit_cost: unitCost,
+          total_cost: computedTotal,
+          currency: 'MZN',
+          status: form.status,
+          notes: form.notes.trim() || null,
+          record_in_costs: !editingId && form.record_in_costs,
+          cost_type: form.cost_type,
+        }),
       })
+      const payload = await response.json().catch(() => ({}))
+      if (!response.ok) throw new Error(payload?.error || 'Não foi possível guardar o abastecimento.')
 
-      if (!response.ok) throw new Error('Failed to delete')
       invalidateClientData('/api/purchases')
-      await fetchBatches()
+      if (!editingId && form.record_in_costs) invalidateClientData('/api/costs')
+      setModalOpen(false)
+      await fetchSupplies()
+    } catch (error) {
+      setFormError(error instanceof Error ? error.message : 'Erro ao guardar abastecimento.')
+    } finally {
+      setSaving(false)
+    }
+  }
+
+  async function handleDelete() {
+    if (!deleteId) return
+    try {
+      setIsDeleting(true)
+      const response = await fetch(`/api/purchases/${deleteId}`, { method: 'DELETE' })
+      if (!response.ok) throw new Error('Falha ao eliminar abastecimento.')
+      invalidateClientData('/api/purchases')
+      await fetchSupplies()
       setDeleteId(null)
     } catch (error) {
-      console.error('[v0] Error deleting batch:', error)
-      alert('Erro ao deletar lote')
+      alert(error instanceof Error ? error.message : 'Erro ao eliminar abastecimento.')
     } finally {
       setIsDeleting(false)
     }
   }
 
-  function handleEdit(id: string) {
-    window.location.href = `/modules/purchases/management?purchase=${encodeURIComponent(id)}`
-  }
+  const suppliers = useMemo(
+    () =>
+      Array.from(
+        new Set([...registeredSuppliers, ...records.map((r) => r.supplier_name || '').filter(Boolean)])
+      ).sort(),
+    [registeredSuppliers, records]
+  )
+
+  const filteredRecords = useMemo(() => {
+    const q = search.trim().toLowerCase()
+    return records.filter((r) => {
+      if (statusFilter !== 'all' && r.status !== statusFilter) return false
+      if (supplierFilter !== 'all' && (r.supplier_name || '') !== supplierFilter) return false
+      if (dateStart && r.purchase_date < dateStart) return false
+      if (dateEnd && r.purchase_date > dateEnd) return false
+      if (!q) return true
+      return [r.product_type, r.supplier_name, r.notes].filter(Boolean).join(' ').toLowerCase().includes(q)
+    })
+  }, [records, statusFilter, supplierFilter, dateStart, dateEnd, search])
+
+  const stats = useMemo(() => {
+    let totalCost = 0
+    let received = 0
+    let pending = 0
+    for (const r of filteredRecords) {
+      totalCost += Number(r.total_cost || 0)
+      if (r.status === 'received') received += 1
+      else if (r.status === 'pending' || r.status === 'ordered') pending += 1
+    }
+    return { count: filteredRecords.length, totalCost, received, pending }
+  }, [filteredRecords])
 
   const columns = [
-    { key: 'purchase_date', label: 'Data', render: (v: string) => v ? new Date(v).toLocaleDateString('pt-MZ') : '—' },
-    { key: 'product_type', label: 'Produto' },
+    {
+      key: 'purchase_date',
+      label: 'Data',
+      render: (v: string) => (v ? new Date(`${v.slice(0, 10)}T00:00:00`).toLocaleDateString('pt-MZ') : '—'),
+    },
+    {
+      key: 'product_type',
+      label: 'Insumo / Abastecimento',
+      render: (v: string) => <span className="font-semibold text-[#3A4256]">{v || '—'}</span>,
+    },
     { key: 'supplier_name', label: 'Fornecedor' },
-    { key: 'quantity', label: 'Quantidade', render: (v: number, row: Purchase) => `${v || 0} ${row.unit || ''}` },
-    { key: 'total_cost', label: 'Valor total', render: (v: number) => `MZN ${Number(v || 0).toLocaleString('pt-MZ', { minimumFractionDigits: 2 })}` },
-    { key: 'status', label: 'Estado' },
+    {
+      key: 'quantity',
+      label: 'Quantidade',
+      render: (v: number, row: SupplyRecord) => `${v ?? 0} ${row.unit || ''}`.trim(),
+    },
+    {
+      key: 'total_cost',
+      label: 'Valor total',
+      render: (v: number, row: SupplyRecord) => (
+        <strong className="text-[#3A4256]">{formatMoney(v, row.currency || 'MZN')}</strong>
+      ),
+    },
+    {
+      key: 'status',
+      label: 'Estado',
+      render: (value: SupplyStatus) => {
+        const meta = STATUS_META[value] || STATUS_META.received
+        return (
+          <span className={`inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-semibold ${meta.badgeClass}`}>
+            {meta.label}
+          </span>
+        )
+      },
+    },
   ]
 
   const tabs = [
     { id: 'records' as const, label: 'Abastecimentos', icon: Boxes },
-    { id: 'fleet' as const, label: 'Frota Wialon', icon: Truck },
+    { id: 'fleet' as const, label: 'Frota', icon: Truck },
   ]
 
   return (
-    <div className="space-y-4 sm:space-y-6 font-sans">
-      {/* Separadores */}
+    <div className="space-y-5 font-sans">
       <div role="tablist" className="flex gap-1 border-b border-[#D5DDEE]">
         {tabs.map(({ id, label, icon: Icon }) => (
           <button
@@ -156,117 +358,350 @@ export default function SuppliesPage() {
         <WialonPage />
       ) : (
         <>
-          <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 sm:gap-0">
+          <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
             <PageHeader
-              title="Suprimentos"
-              description="Controle de estoque e suprimentos"
+              title="Abastecimentos"
+              description="Registe e acompanhe abastecimentos de combustível (gasóleo, gasolina, gás GLP e lubrificantes) para viaturas, geradores e aquecimento."
             />
-            <Link
-              href="/modules/supplies"
-              className="w-full sm:w-auto flex items-center justify-center sm:justify-start gap-2 px-4 py-2 bg-[#3A4256] text-white rounded hover:bg-brand-hover transition-colors text-sm font-semibold"
+            <button
+              type="button"
+              onClick={openCreateModal}
+              className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-primary px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-brand-hover sm:w-auto"
             >
-              <Plus className="w-4 h-4" />
-              Novo Suprimento
-            </Link>
+              <Plus className="h-4 w-4" />
+              Novo abastecimento
+            </button>
           </div>
 
-          {/* Filters */}
-          <div className="bg-white border border-[#D5DDEE] p-4 rounded space-y-3 sm:space-y-0">
-            <div className="flex items-center gap-2 mb-3">
-              <Filter className="w-4 h-4 text-[#3A4256]" />
-              <span className="text-sm font-semibold text-[#3A4256]">Filtros</span>
+          {/* KPIs */}
+          <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+            <div className="rounded-[20px] bg-white p-4 shadow-card">
+              <div className="flex items-center justify-between text-xs font-semibold text-[#6B7488]">
+                <span>Total de abastecimentos</span>
+                <Boxes className="h-4 w-4 text-[#2FB394]" />
+              </div>
+              <p className="mt-2 text-2xl font-bold text-[#3A4256]">{stats.count}</p>
             </div>
-            <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3">
-              {/* Status Filter */}
-              <div>
-                <label className="block text-xs font-semibold text-[#3A4256] mb-1">Status</label>
-                <select
-                  value={statusFilter}
-                  onChange={(e) => setStatusFilter(e.target.value)}
-                  className="w-full px-3 py-2 border border-[#D5DDEE] rounded text-sm text-[#3A4256] bg-white hover:border-[#6B7488] transition-colors"
-                >
-                  <option value="all">Todos</option>
-                  <option value="pending">Pendente</option>
-                  <option value="delivered">Entregue</option>
-                  <option value="cancelled">Cancelado</option>
-                </select>
+            <div className="rounded-[20px] bg-white p-4 shadow-card">
+              <div className="flex items-center justify-between text-xs font-semibold text-[#6B7488]">
+                <span>Valor acumulado</span>
+                <Wallet className="h-4 w-4 text-[#2FB394]" />
               </div>
-
-              {/* Bird Type Filter */}
-              <div>
-                  <label className="block text-xs font-semibold text-[#3A4256] mb-1">Tipo de produto</label>
-                <select
-                  value={productTypeFilter}
-                  onChange={(e) => setProductTypeFilter(e.target.value)}
-                  className="w-full px-3 py-2 border border-[#D5DDEE] rounded text-sm text-[#3A4256] bg-white hover:border-[#6B7488] transition-colors"
-                >
-                  <option value="all">Todos</option>
-                  <option value="feed">Ração</option>
-                  <option value="medication">Medicamentos</option>
-                  <option value="supplies">Abastecimentos</option>
-                  <option value="equipment">Equipamentos</option>
-                </select>
-              </div>
-
-              {/* Start Date Filter */}
-              <div>
-                <label className="block text-xs font-semibold text-[#3A4256] mb-1">Data Início</label>
-                <input
-                  type="date"
-                  value={dateStartFilter}
-                  onChange={(e) => setDateStartFilter(e.target.value)}
-                  className="w-full px-3 py-2 border border-[#D5DDEE] rounded text-sm text-[#3A4256] bg-white"
-                />
-              </div>
-
-              {/* End Date Filter */}
-              <div>
-                <label className="block text-xs font-semibold text-[#3A4256] mb-1">Data Fim</label>
-                <input
-                  type="date"
-                  value={dateEndFilter}
-                  onChange={(e) => setDateEndFilter(e.target.value)}
-                  className="w-full px-3 py-2 border border-[#D5DDEE] rounded text-sm text-[#3A4256] bg-white"
-                />
-              </div>
+              <p className="mt-2 truncate text-xl font-bold text-[#3A4256]">{formatMoney(stats.totalCost)}</p>
             </div>
-
-            {/* Clear Filters Button */}
-            <div className="flex justify-end mt-3">
-              <button
-                onClick={() => {
-                  setStatusFilter('all')
-                  setProductTypeFilter('all')
-                  setDateStartFilter('')
-                  setDateEndFilter('')
-                }}
-                className="text-xs text-[#6B7488] hover:text-[#3A4256] transition-colors underline"
-              >
-                Limpar Filtros
-              </button>
+            <div className="rounded-[20px] bg-white p-4 shadow-card">
+              <div className="flex items-center justify-between text-xs font-semibold text-[#6B7488]">
+                <span>Recebidos</span>
+                <CheckCircle2 className="h-4 w-4 text-emerald-600" />
+              </div>
+              <p className="mt-2 text-2xl font-bold text-emerald-700">{stats.received}</p>
+            </div>
+            <div className="rounded-[20px] bg-white p-4 shadow-card">
+              <div className="flex items-center justify-between text-xs font-semibold text-[#6B7488]">
+                <span>Pendentes / trânsito</span>
+                <Clock3 className="h-4 w-4 text-amber-600" />
+              </div>
+              <p className="mt-2 text-2xl font-bold text-amber-700">{stats.pending}</p>
             </div>
           </div>
+
+          {/* Filtros */}
+          <div className="grid grid-cols-1 gap-3 rounded-[20px] bg-white p-4 shadow-card md:grid-cols-2 lg:grid-cols-5">
+            <div className="relative lg:col-span-2">
+              <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#6B7488]" />
+              <input
+                type="text"
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
+                placeholder="Pesquisar insumo, fornecedor ou notas..."
+                className="w-full rounded-xl border border-[#E3E9F5] bg-white py-2 pl-9 pr-3 text-sm text-[#3A4256] outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
+              />
+            </div>
+            <select
+              value={statusFilter}
+              onChange={(e) => setStatusFilter(e.target.value as 'all' | SupplyStatus)}
+              aria-label="Filtrar por estado"
+              className="w-full rounded-xl border border-[#E3E9F5] bg-white px-3 py-2 text-sm text-[#3A4256] outline-none focus:border-primary"
+            >
+              <option value="all">Todos os estados</option>
+              {Object.entries(STATUS_META).map(([k, m]) => (
+                <option key={k} value={k}>
+                  {m.label}
+                </option>
+              ))}
+            </select>
+            <select
+              value={supplierFilter}
+              onChange={(e) => setSupplierFilter(e.target.value)}
+              aria-label="Filtrar por fornecedor"
+              className="w-full rounded-xl border border-[#E3E9F5] bg-white px-3 py-2 text-sm text-[#3A4256] outline-none focus:border-primary"
+            >
+              <option value="all">Todos os fornecedores</option>
+              {suppliers.map((s) => (
+                <option key={s} value={s}>
+                  {s}
+                </option>
+              ))}
+            </select>
+            <div className="flex gap-2">
+              <input
+                type="date"
+                value={dateStart}
+                onChange={(e) => setDateStart(e.target.value)}
+                aria-label="Data inicial"
+                className="w-full rounded-xl border border-[#E3E9F5] bg-white px-2.5 py-2 text-xs text-[#3A4256] outline-none focus:border-primary"
+              />
+              <input
+                type="date"
+                value={dateEnd}
+                onChange={(e) => setDateEnd(e.target.value)}
+                aria-label="Data final"
+                className="w-full rounded-xl border border-[#E3E9F5] bg-white px-2.5 py-2 text-xs text-[#3A4256] outline-none focus:border-primary"
+              />
+            </div>
+          </div>
+
+          {loadError && (
+            <div role="alert" className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+              {loadError}
+            </div>
+          )}
 
           <CRUDTable
             columns={columns}
-            data={filteredPurchases}
-            onEdit={handleEdit}
+            data={filteredRecords}
+            onEdit={openEditModal}
             onDelete={(id) => setDeleteId(id)}
             loading={loading}
           />
-          {hasMore && <div className="flex justify-center"><button onClick={() => void fetchBatches(purchases.length, true)} disabled={loadingMore} className="rounded-lg border border-[#E3E9F5] bg-white px-5 py-2 text-sm font-semibold text-[#5F5E73] disabled:opacity-60">{loadingMore ? 'A carregar…' : 'Carregar mais registos'}</button></div>}
 
-          {filteredPurchases.length === 0 && !loading && (
-            <div className="text-center py-8">
-              <p className="text-[#6B7488] text-sm">Nenhum lote encontrado com os filtros selecionados</p>
+          {hasMore && (
+            <div className="flex justify-center">
+              <button
+                type="button"
+                onClick={() => void fetchSupplies(records.length, true)}
+                disabled={loadingMore}
+                className="rounded-xl border border-[#E3E9F5] bg-white px-5 py-2 text-sm font-semibold text-[#5F5E73] hover:bg-[#F4F7FE] disabled:opacity-60"
+              >
+                {loadingMore ? 'A carregar…' : 'Carregar mais registos'}
+              </button>
+            </div>
+          )}
+
+          {/* Modal Criar / Editar Abastecimento */}
+          {modalOpen && (
+            <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4 backdrop-blur-[1px]">
+              <div className="max-h-[92vh] w-full max-w-xl overflow-y-auto rounded-[20px] bg-white p-6 shadow-xl">
+                <div className="flex items-start justify-between gap-3 border-b border-[#EDF1FB] pb-4">
+                  <div>
+                    <h2 className="text-lg font-bold text-[#3A4256]">
+                      {editingId ? 'Editar abastecimento' : 'Novo abastecimento'}
+                    </h2>
+                    <p className="mt-0.5 text-xs text-[#6B7488]">
+                      Registe entradas de combustível (gasóleo, gasolina, gás GLP e lubrificantes).
+                    </p>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => setModalOpen(false)}
+                    aria-label="Fechar janela"
+                    className="rounded-lg p-1.5 text-[#6B7488] hover:bg-[#F4F7FE]"
+                  >
+                    <X className="h-5 w-5" />
+                  </button>
+                </div>
+
+                <form onSubmit={handleSubmit} className="mt-5 space-y-4">
+                  <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                    <label className="block text-sm font-medium text-[#3A4256]">
+                      Data
+                      <input
+                        type="date"
+                        required
+                        value={form.purchase_date}
+                        onChange={(e) => setForm((f) => ({ ...f, purchase_date: e.target.value }))}
+                        className="mt-1 w-full rounded-xl border border-[#E3E9F5] bg-white px-3 py-2 text-sm outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
+                      />
+                    </label>
+
+                    <label className="block text-sm font-medium text-[#3A4256]">
+                      Estado
+                      <select
+                        value={form.status}
+                        onChange={(e) => setForm((f) => ({ ...f, status: e.target.value as SupplyStatus }))}
+                        className="mt-1 w-full rounded-xl border border-[#E3E9F5] bg-white px-3 py-2 text-sm outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
+                      >
+                        {Object.entries(STATUS_META).map(([k, m]) => (
+                          <option key={k} value={k}>
+                            {m.label}
+                          </option>
+                        ))}
+                      </select>
+                    </label>
+                  </div>
+
+                  <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                    <label className="block text-sm font-medium text-[#3A4256]">
+                      Fornecedor / Posto
+                      <input
+                        type="text"
+                        required
+                        list="supply-suppliers-list"
+                        value={form.supplier_name}
+                        onChange={(e) => setForm((f) => ({ ...f, supplier_name: e.target.value }))}
+                        placeholder="Ex: Petromoc, Galp, Higest..."
+                        className="mt-1 w-full rounded-xl border border-[#E3E9F5] bg-white px-3 py-2 text-sm outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
+                      />
+                      <datalist id="supply-suppliers-list">
+                        {suppliers.map((s) => (
+                          <option key={s} value={s} />
+                        ))}
+                      </datalist>
+                    </label>
+
+                    <label className="block text-sm font-medium text-[#3A4256]">
+                      Produto de combustível
+                      <select
+                        required
+                        value={FUEL_PRODUCTS.includes(form.product_type) ? form.product_type : '__custom__'}
+                        onChange={(e) => {
+                          const val = e.target.value
+                          setForm((f) => ({
+                            ...f,
+                            product_type: val === '__custom__' ? '' : val,
+                          }))
+                        }}
+                        className="mt-1 w-full rounded-xl border border-[#E3E9F5] bg-white px-3 py-2 text-sm outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
+                      >
+                        {FUEL_PRODUCTS.map((item) => (
+                          <option key={item} value={item}>
+                            {item}
+                          </option>
+                        ))}
+                      </select>
+                    </label>
+                  </div>
+
+                  <div className="grid grid-cols-1 gap-4 sm:grid-cols-4">
+                    <label className="block text-sm font-medium text-[#3A4256]">
+                      Quantidade
+                      <input
+                        type="number"
+                        min={0.01}
+                        step="0.01"
+                        required
+                        value={form.quantity}
+                        onChange={(e) => setForm((f) => ({ ...f, quantity: e.target.value }))}
+                        className="mt-1 w-full rounded-xl border border-[#E3E9F5] bg-white px-3 py-2 text-sm outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
+                      />
+                    </label>
+
+                    <label className="block text-sm font-medium text-[#3A4256]">
+                      Unidade
+                      <select
+                        value={form.unit}
+                        onChange={(e) => setForm((f) => ({ ...f, unit: e.target.value }))}
+                        className="mt-1 w-full rounded-xl border border-[#E3E9F5] bg-white px-3 py-2 text-sm outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
+                      >
+                        {UNITS.map((u) => (
+                          <option key={u} value={u}>
+                            {u}
+                          </option>
+                        ))}
+                      </select>
+                    </label>
+
+                    <label className="block text-sm font-medium text-[#3A4256]">
+                      Preço unit. (MZN)
+                      <input
+                        type="number"
+                        min={0}
+                        step="0.01"
+                        required
+                        value={form.unit_cost}
+                        onChange={(e) => setForm((f) => ({ ...f, unit_cost: e.target.value }))}
+                        placeholder="0.00"
+                        className="mt-1 w-full rounded-xl border border-[#E3E9F5] bg-white px-3 py-2 text-sm outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
+                      />
+                    </label>
+
+                    <div className="flex flex-col justify-end">
+                      <span className="text-xs font-medium text-[#6B7488]">Total</span>
+                      <div className="mt-1 rounded-xl border border-[#E3E9F5] bg-[#F8FAFF] px-3 py-2 text-sm font-bold text-[#3A4256]">
+                        {formatMoney(computedTotal)}
+                      </div>
+                    </div>
+                  </div>
+
+                  {!editingId && (
+                    <div className="rounded-xl border border-[#E3E9F5] bg-[#F8FAFF] p-3">
+                      <label className="flex items-center gap-2 text-sm font-medium text-[#3A4256]">
+                        <input
+                          type="checkbox"
+                          checked={form.record_in_costs}
+                          onChange={(e) => setForm((f) => ({ ...f, record_in_costs: e.target.checked }))}
+                          className="h-4 w-4 rounded border-[#D5DDEE]"
+                        />
+                        Lançar automaticamente também em Custos
+                      </label>
+                      {form.record_in_costs && (
+                        <select
+                          value={form.cost_type}
+                          onChange={(e) => setForm((f) => ({ ...f, cost_type: e.target.value }))}
+                          aria-label="Categoria de custo"
+                          className="mt-2 w-full rounded-xl border border-[#E3E9F5] bg-white px-3 py-2 text-xs text-[#3A4256] outline-none focus:border-primary"
+                        >
+                          <option value="fuel_supplies">Abastecimentos e Combustível</option>
+                          <option value="deliveries">Entregas aos Clientes</option>
+                          <option value="utilities">Energia e Água</option>
+                        </select>
+                      )}
+                    </div>
+                  )}
+
+                  <label className="block text-sm font-medium text-[#3A4256]">
+                    Observações
+                    <textarea
+                      rows={2}
+                      value={form.notes}
+                      onChange={(e) => setForm((f) => ({ ...f, notes: e.target.value }))}
+                      placeholder="Matrícula da viatura, gerador, galpão de destino..."
+                      className="mt-1 w-full rounded-xl border border-[#E3E9F5] bg-white px-3 py-2 text-sm outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
+                    />
+                  </label>
+
+                  {formError && (
+                    <p role="alert" className="rounded-xl bg-red-50 px-3 py-2.5 text-sm text-red-700">
+                      {formError}
+                    </p>
+                  )}
+
+                  <div className="flex flex-col-reverse gap-2 pt-2 sm:flex-row sm:justify-end">
+                    <button
+                      type="button"
+                      onClick={() => setModalOpen(false)}
+                      className="rounded-xl border border-[#E3E9F5] px-4 py-2.5 text-sm font-semibold text-[#6B7488] hover:bg-[#F4F7FE]"
+                    >
+                      Cancelar
+                    </button>
+                    <button
+                      type="submit"
+                      disabled={saving}
+                      className="rounded-xl bg-primary px-5 py-2.5 text-sm font-semibold text-white hover:bg-brand-hover disabled:opacity-60"
+                    >
+                      {saving ? 'A guardar…' : editingId ? 'Guardar alterações' : 'Registar abastecimento'}
+                    </button>
+                  </div>
+                </form>
+              </div>
             </div>
           )}
 
           <ConfirmDialog
             isOpen={deleteId !== null}
-            title="Deletar Lote"
-            message="Tem certeza que deseja deletar este lote? Esta ação não pode ser desfeita."
-            confirmText="Deletar"
+            title="Eliminar abastecimento"
+            message="Tem certeza que deseja eliminar este registo de abastecimento? Esta ação não pode ser desfeita."
+            confirmText="Eliminar"
             cancelText="Cancelar"
             isDangerous
             isLoading={isDeleting}

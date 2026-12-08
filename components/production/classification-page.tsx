@@ -9,7 +9,7 @@ import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, D
 import { CLIENT_PAGE_SIZE, getClientJson, invalidateClientData, pagedEndpoint } from '@/lib/client-data'
 import { batchPhase, birdTypeLabel, formatAge, formatDate, formatNumber } from '@/lib/batches/labels'
 import {
-  CLASSIFICATION_TYPES, CRITERIA, classifyWeight, criterionById, defaultCriterion, gradesTotal, parseWeights, readCriterionId, readGrades, typeLabel,
+  CLASSIFICATION_TYPES, CRITERIA, classifyWeight, criterionById, defaultCriterion, gradesTotal, gradesValue, hasPrices, parseWeights, pricedQuantity, readCriterionId, readGrades, typeLabel,
   type ClassificationType, type Criterion, type Grade,
 } from '@/lib/classification'
 
@@ -27,6 +27,22 @@ const label = 'space-y-1 text-sm font-medium text-[#5F5E73]'
 const COLORS = ['#2FB394', '#2D62ED', '#E0A93B', '#80588D', '#D1556B', '#6B7488', '#3F7054', '#916F2A']
 const hasCullLoss = (row: Row) => !!(row.classification_details && typeof row.classification_details === 'object' && (row.classification_details as { cull_loss_id?: unknown }).cull_loss_id)
 const percent = (part: number, total: number) => (total > 0 ? Math.round((part / total) * 1000) / 10 : 0)
+const mzn = (value: number, digits = 2) => `MZN ${value.toLocaleString('pt-MZ', { minimumFractionDigits: 2, maximumFractionDigits: digits })}`
+const priceText = (value: number) => String(Math.round(value * 10000) / 10000).replace('.', ',')
+
+function parsePrice(text?: string) {
+  const clean = (text ?? '').trim().replace(/\s/g, '').replace(',', '.')
+  if (!clean) return undefined
+  const value = Number(clean)
+  return Number.isFinite(value) && value >= 0 ? value : NaN
+}
+
+function moneyOf(grades: Grade[]) {
+  if (!hasPrices(grades)) return null
+  const value = gradesValue(grades)
+  const priced = pricedQuantity(grades)
+  return { value, average: priced > 0 ? value / priced : 0, partial: priced < gradesTotal(grades) }
+}
 
 async function readJson(response: Response) {
   return response.json().catch(() => ({})) as Promise<{ error?: string }>
@@ -91,6 +107,10 @@ export function ClassificationPage() {
   const [editing, setEditing] = useState<Row | null>(null)
   const [form, setForm] = useState({ batch_id: '', type: 'eggs' as ClassificationType, criterion: 'egg-size', date: today(), notes: '' })
   const [quantities, setQuantities] = useState<Record<string, string>>({})
+  const [prices, setPrices] = useState<Record<string, string>>({})
+  const [priceBy, setPriceBy] = useState<'unit' | 'tray'>('unit')
+  const [perTray, setPerTray] = useState('30')
+  const [prefillFrom, setPrefillFrom] = useState<string | null>(null)
   const [extraNames, setExtraNames] = useState<string[]>([])
   const [sample, setSample] = useState('')
   const [production, setProduction] = useState<ProductionRow[]>([])
@@ -138,13 +158,26 @@ export function ClassificationPage() {
 
   const kpis = useMemo(() => {
     const sum = (type: string) => filtered.filter((row) => row.classification_type === type).reduce((total, row) => total + (row.total_birds ?? 0), 0)
-    return { count: filtered.length, eggs: sum('eggs'), birds: sum('birds'), last: filtered[0]?.classification_date ?? null }
+    const value = filtered.reduce((total, row) => total + gradesValue(readGrades(row.classification_details)), 0)
+    const hasValue = filtered.some((row) => hasPrices(readGrades(row.classification_details)))
+    return { count: filtered.length, eggs: sum('eggs'), birds: sum('birds'), last: filtered[0]?.classification_date ?? null, value, hasValue }
   }, [filtered])
 
   const criterion = criterionById(form.criterion) ?? defaultCriterion(form.type)
   const optionNames = [...criterion.options.map((option) => option.name), ...extraNames]
   const formTotal = optionNames.reduce((sum, name) => sum + (Number(quantities[name]) || 0), 0)
   const selectedBatch = batches.find((batch) => batch.id === form.batch_id)
+  const perTrayNum = Math.max(1, Math.floor(Number(perTray)) || 30)
+  const trayMode = form.type === 'eggs' && priceBy === 'tray'
+  const unitLabel = form.type === 'eggs' ? 'ovo' : 'ave'
+  const unitPriceOf = (name: string) => {
+    const value = parsePrice(prices[name])
+    if (value === undefined || Number.isNaN(value)) return undefined
+    return trayMode ? value / perTrayNum : value
+  }
+  const formValue = optionNames.reduce((sum, name) => sum + (Number(quantities[name]) || 0) * (unitPriceOf(name) ?? 0), 0)
+  const pricedQty = optionNames.reduce((sum, name) => sum + (unitPriceOf(name) !== undefined ? Number(quantities[name]) || 0 : 0), 0)
+  const hasAnyPrice = pricedQty > 0
 
   const context = useMemo(() => {
     const producedToday = production.filter((r) => r.record_date?.slice(0, 10) === form.date).reduce((sum, r) => sum + (r.eggs_produced ?? 0), 0)
@@ -154,13 +187,24 @@ export function ClassificationPage() {
 
   const parsedSample = useMemo(() => parseWeights(sample, form.type), [sample, form.type])
 
+  const prefillPrices = useCallback((criterionId: string) => {
+    const previous = rows.find((row) => readCriterionId(row.classification_details) === criterionId && hasPrices(readGrades(row.classification_details)))
+    setPriceBy('unit')
+    if (!previous) { setPrices({}); setPrefillFrom(null); return }
+    const map: Record<string, string> = {}
+    for (const grade of readGrades(previous.classification_details)) if (grade.price !== undefined) map[grade.name] = priceText(grade.price)
+    setPrices(map); setPrefillFrom(previous.classification_date)
+  }, [rows])
+
   const openCreate = useCallback((batchId?: string) => {
     const batch = batches.find((item) => item.id === batchId) ?? batches.find((item) => item.status === 'active')
     const type: ClassificationType = batch?.bird_type === 'broilers' ? 'birds' : 'eggs'
+    const crit = defaultCriterion(type)
     setEditing(null); setFormError(''); setSample(''); setExtraNames([]); setQuantities({}); setRegisterCull(true)
-    setForm({ batch_id: batch?.id ?? '', type, criterion: defaultCriterion(type).id, date: today(), notes: '' })
+    setPerTray('30'); prefillPrices(crit.id)
+    setForm({ batch_id: batch?.id ?? '', type, criterion: crit.id, date: today(), notes: '' })
     setFormOpen(true)
-  }, [batches])
+  }, [batches, prefillPrices])
 
   // Ligação vinda da página de bandos: /classification?batch=ID abre o assistente já com o lote.
   useEffect(() => {
@@ -179,18 +223,31 @@ export function ClassificationPage() {
     const grades = readGrades(row.classification_details)
     setForm({ batch_id: row.batch_id, type, criterion: crit.id, date: row.classification_date?.slice(0, 10) ?? today(), notes: row.notes ?? '' })
     setQuantities(Object.fromEntries(grades.map((grade) => [grade.name, String(grade.quantity)])))
+    setPrices(Object.fromEntries(grades.filter((grade) => grade.price !== undefined).map((grade) => [grade.name, priceText(grade.price!)])))
+    setPriceBy('unit'); setPerTray('30'); setPrefillFrom(null)
     setExtraNames(grades.map((grade) => grade.name).filter((name) => !crit.options.some((option) => option.name === name)))
     setFormOpen(true)
   }
 
   function changeType(type: ClassificationType) {
-    setForm((current) => ({ ...current, type, criterion: defaultCriterion(type).id }))
-    setQuantities({}); setSample(''); setExtraNames([])
+    const id = defaultCriterion(type).id
+    setForm((current) => ({ ...current, type, criterion: id }))
+    setQuantities({}); setSample(''); setExtraNames([]); prefillPrices(id)
   }
 
   function changeCriterion(id: string) {
     setForm((current) => ({ ...current, criterion: id }))
-    setQuantities({}); setSample(''); setExtraNames([])
+    setQuantities({}); setSample(''); setExtraNames([]); prefillPrices(id)
+  }
+
+  function changePriceBy(next: 'unit' | 'tray') {
+    if (next === priceBy) return
+    const factor = next === 'tray' ? perTrayNum : 1 / perTrayNum
+    setPrices((current) => Object.fromEntries(Object.entries(current).map(([name, text]) => {
+      const value = parsePrice(text)
+      return [name, value === undefined || Number.isNaN(value) ? text : priceText(value * factor)]
+    })))
+    setPriceBy(next)
   }
 
   function applySample() {
@@ -206,7 +263,12 @@ export function ClassificationPage() {
   async function submit() {
     setFormError('')
     if (!form.batch_id) { setFormError('Escolha o lote.'); return }
-    const grades = optionNames.map((name) => ({ name, quantity: Number(quantities[name]) || 0 })).filter((grade) => grade.quantity > 0)
+    if (trayMode && (!Number.isInteger(Number(perTray)) || Number(perTray) < 1)) { setFormError('Indique um número válido de ovos por favo.'); return }
+    for (const name of optionNames) {
+      if ((Number(quantities[name]) || 0) > 0 && Number.isNaN(parsePrice(prices[name]))) { setFormError(`Preço inválido em «${name}». Escreva só números, por exemplo 7,50.`); return }
+    }
+    const grades = optionNames.map((name) => ({ name, quantity: Number(quantities[name]) || 0, price: unitPriceOf(name) })).filter((grade) => grade.quantity > 0)
+      .map(({ price, ...grade }) => (price !== undefined ? { ...grade, price: Math.round(price * 10000) / 10000 } : grade))
     if (!grades.length) { setFormError('Indique a quantidade de pelo menos uma classe.'); return }
     setSaving(true)
     try {
@@ -219,6 +281,7 @@ export function ClassificationPage() {
       const data = await readJson(response)
       if (!response.ok) throw new Error(data.error || 'Não foi possível guardar a classificação.')
       invalidateClientData('/api/batches')
+      invalidateClientData('/api/dashboard/summary')
       setNotice((editing ? 'Classificação atualizada.' : 'Classificação registada.') + (showCull && registerCull ? ` ${formatNumber(cullQty)} aves de refugo registadas como baixa no bando.` : ''))
       setFormOpen(false)
       await load(0, true)
@@ -235,6 +298,7 @@ export function ClassificationPage() {
       const data = await readJson(response)
       if (!response.ok) throw new Error(data.error || 'Não foi possível apagar.')
       invalidateClientData('/api/batches')
+      invalidateClientData('/api/dashboard/summary')
       setNotice('Classificação apagada.' + (removeLoss ? ' A baixa de refugo também foi removida.' : ''))
       setDeleting(null)
       await load(0, true)
@@ -253,18 +317,14 @@ export function ClassificationPage() {
   const eggsAbove = form.type === 'eggs' && context.producedToday > 0 && formTotal > context.producedToday
 
   return <div className="space-y-6 pb-8">
-    <section className="flex flex-col justify-between gap-4 rounded-[20px] bg-primary p-6 text-white sm:flex-row sm:items-center sm:p-8">
-      <div className="flex items-start gap-3">
-        <span className="rounded-xl bg-white/10 p-3"><Activity className="h-5 w-5" /></span>
-        <div>
-          <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#D5DDEE]">Gestão integrada</p>
-          <h1 className="mt-1 text-2xl font-bold sm:text-3xl">Classificação de bandos</h1>
-          <p className="mt-2 max-w-2xl text-sm leading-6 text-[#E3E9F5]">Separe ovos e aves por peso, tamanho, cor ou qualidade. Escolha as opções e o sistema calcula e guarda.</p>
-        </div>
+    <section className="flex flex-col justify-between gap-4 border-b border-[#E3E9F5] pb-4 sm:flex-row sm:items-center">
+      <div>
+        <h1 className="text-2xl font-bold text-[#3A4256]">Classificação de bandos</h1>
+        <p className="mt-1 max-w-2xl text-sm leading-6 text-[#6B7488]">Separe ovos e aves por peso, tamanho, cor ou qualidade. Escolha as opções e o sistema calcula e guarda.</p>
       </div>
       <div className="flex shrink-0 flex-wrap gap-3">
-        <button onClick={() => void load(0, true)} disabled={loading} className="inline-flex items-center gap-2 rounded-lg border border-white/30 px-4 py-2.5 text-sm font-semibold text-white hover:bg-white/10 disabled:opacity-60"><RefreshCw className={`h-4 w-4 ${loading ? 'animate-spin' : ''}`} />Atualizar</button>
-        <button onClick={() => openCreate()} className="inline-flex items-center gap-2 rounded-lg bg-[#CDEFE7] px-4 py-2.5 text-sm font-bold text-[#3A4256] hover:bg-white"><Plus className="h-4 w-4" />Nova classificação</button>
+        <button onClick={() => void load(0, true)} disabled={loading} className="inline-flex items-center gap-2 rounded-lg border border-[#E3E9F5] bg-white px-4 py-2.5 text-sm font-semibold text-[#3A4256] hover:bg-[#F4F7FE] disabled:opacity-60"><RefreshCw className={`h-4 w-4 ${loading ? 'animate-spin' : ''}`} />Atualizar</button>
+        <button onClick={() => openCreate()} className="inline-flex items-center gap-2 rounded-lg bg-green-500 px-4 py-2.5 text-sm font-semibold text-white hover:bg-green-600"><Plus className="h-4 w-4" />Nova classificação</button>
       </div>
     </section>
 
@@ -282,7 +342,7 @@ export function ClassificationPage() {
           {[
             ['1', 'Escolha o lote', 'E diga se classifica ovos (lotes de postura) ou aves (lotes de corte ou fim de ciclo).'],
             ['2', 'Escolha o critério', 'Peso/tamanho, cor da casca, ou qualidade. Cada opção traz uma explicação simples.'],
-            ['3', 'Indique quantos há em cada classe', 'Ou cole os pesos de uma amostra e o sistema conta por si. Depois é só guardar.'],
+            ['3', 'Indique a quantidade e o preço de cada classe', 'Ou cole os pesos de uma amostra e o sistema conta por si. O valor total é calculado automaticamente.'],
           ].map(([n, title, text]) => <li key={n} className="rounded-lg bg-[#F4F7FE] p-4"><span className="flex h-6 w-6 items-center justify-center rounded-full bg-[#3A4256] text-xs font-bold text-white">{n}</span><p className="mt-2 font-semibold text-[#3A4256]">{title}</p><p className="mt-1">{text}</p></li>)}
         </ol>
         <div className="grid gap-4 md:grid-cols-2">
@@ -293,10 +353,11 @@ export function ClassificationPage() {
       </div>}
     </section>
 
-    <section className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+    <section className="grid gap-4 sm:grid-cols-2 xl:grid-cols-5">
       <div className={kpiCard}><p className="text-sm text-[#6B7488]">Classificações</p><p className="mt-2 text-2xl font-bold text-[#3A4256]">{loading ? '…' : formatNumber(kpis.count)}</p></div>
       <div className={kpiCard}><p className="text-sm text-[#6B7488]">Ovos classificados</p><p className="mt-2 text-2xl font-bold text-[#3A4256]">{loading ? '…' : formatNumber(kpis.eggs)}</p></div>
       <div className={kpiCard}><p className="text-sm text-[#6B7488]">Aves classificadas</p><p className="mt-2 text-2xl font-bold text-[#3A4256]">{loading ? '…' : formatNumber(kpis.birds)}</p></div>
+      <div className={kpiCard}><p className="text-sm text-[#6B7488]">Valor classificado</p><p className="mt-2 text-2xl font-bold text-[#3A4256]">{loading ? '…' : kpis.hasValue ? mzn(kpis.value) : '—'}</p></div>
       <div className={kpiCard}><p className="text-sm text-[#6B7488]">Última classificação</p><p className="mt-2 text-2xl font-bold text-[#3A4256]">{loading ? '…' : formatDate(kpis.last)}</p></div>
     </section>
 
@@ -312,16 +373,18 @@ export function ClassificationPage() {
       {loading ? <div className="p-8 text-center text-sm text-[#6B7488]">A carregar classificações…</div>
         : filtered.length === 0 ? <div className="p-10 text-center"><Activity className="mx-auto h-8 w-8 text-[#9AA4BA]" /><p className="mt-3 text-sm font-semibold text-[#2FB394]">{rows.length === 0 ? 'Ainda não existem classificações registadas.' : 'Nenhuma classificação corresponde aos filtros.'}</p>{rows.length === 0 && <button onClick={() => openCreate()} className="mt-3 text-sm font-semibold text-[#2FB394] underline">Registar a primeira</button>}</div>
         : <div className="overflow-x-auto"><table className="w-full text-sm">
-          <thead className="bg-[#F4F7FE] text-left text-xs uppercase tracking-wide text-[#6B7488]"><tr>{['Data', 'Lote', 'Critério', 'Total', 'Distribuição', 'Observações', 'Ações'].map((h) => <th key={h} className="px-4 py-3">{h}</th>)}</tr></thead>
+          <thead className="bg-[#F4F7FE] text-left text-xs uppercase tracking-wide text-[#6B7488]"><tr>{['Data', 'Lote', 'Critério', 'Total', 'Distribuição', 'Valor', 'Observações', 'Ações'].map((h) => <th key={h} className="px-4 py-3">{h}</th>)}</tr></thead>
           <tbody>{filtered.map((row) => {
             const rowGrades = readGrades(row.classification_details)
             const rowCriterion = criterionById(readCriterionId(row.classification_details))
+            const money = moneyOf(rowGrades)
             return <tr key={row.id} className="border-t border-[#EDF1FB] align-top hover:bg-[#F4F7FE]">
               <td className="px-4 py-3 text-[#5F5E73]">{formatDate(row.classification_date)}</td>
               <td className="px-4 py-3 font-semibold text-[#3A4256]">{row.batch_code ?? '—'}{row.bird_type && <p className="text-xs font-normal text-[#6B7488]">{birdTypeLabel(row.bird_type)}</p>}</td>
               <td className="px-4 py-3 text-[#5F5E73]">{typeLabel(row.classification_type)}<p className="text-xs text-[#6B7488]">{rowCriterion?.label ?? '—'}</p></td>
               <td className="px-4 py-3 font-semibold text-[#3A4256]">{formatNumber(row.total_birds)}</td>
               <td className="px-4 py-3">{rowGrades.length ? <GradeBar grades={rowGrades} /> : <span className="text-[#5F5E73]">{row.grading_results || '—'}</span>}</td>
+              <td className="whitespace-nowrap px-4 py-3">{money ? <><span className="font-semibold tabular-nums text-[#1E7F66]">{mzn(money.value)}</span><p className="text-xs text-[#6B7488]">média {mzn(money.average, 4)}/{row.classification_type === 'eggs' ? 'ovo' : 'ave'}{money.partial ? ' · parcial' : ''}</p></> : <span className="text-[#9AA4BA]">—</span>}</td>
               <td className="max-w-xs px-4 py-3 text-[#5F5E73]">{row.notes || '—'}</td>
               <td className="px-4 py-3"><div className="flex gap-1.5"><button type="button" onClick={() => openEdit(row)} className={actionBtn}><Pencil className="h-3.5 w-3.5" />Editar</button><button type="button" onClick={() => { setRemoveLoss(false); setDeleting(row) }} className={`${actionBtn} text-red-700`}><Trash2 className="h-3.5 w-3.5" />Apagar</button></div></td>
             </tr>
@@ -342,7 +405,7 @@ export function ClassificationPage() {
       <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-3xl">
         <DialogHeader>
           <DialogTitle>{editing ? 'Editar classificação' : 'Nova classificação'}</DialogTitle>
-          <DialogDescription>Siga os 3 passos. O sistema calcula o total e as percentagens.</DialogDescription>
+          <DialogDescription>Siga os 3 passos. O sistema calcula o total, as percentagens e o valor da produção classificada.</DialogDescription>
         </DialogHeader>
 
         <div className="space-y-5">
@@ -374,7 +437,7 @@ export function ClassificationPage() {
           </section>
 
           <section className="space-y-3">
-            <h3 className="text-sm font-bold text-[#3A4256]">3. Quantos há em cada classe?</h3>
+            <h3 className="text-sm font-bold text-[#3A4256]">3. Quantos há em cada classe, e a que preço?</h3>
             <p className="text-sm text-[#5F5E73]">{criterion.howTo}</p>
             {criterion.byWeight && <div className="space-y-2 rounded-lg border border-dashed border-[#9DB5F7] bg-[#F7F9FF] p-3">
               <label className={label}>Colar pesos da amostra ({form.type === 'eggs' ? 'em gramas, ex.: 58 61 49 66' : 'em gramas ou kg, ex.: 2100 1850 2,3'})
@@ -384,21 +447,48 @@ export function ClassificationPage() {
                 <span className="text-xs text-[#6B7488]">{parsedSample.length ? `${parsedSample.length} pesos lidos` : 'Nenhum peso lido'}</span>
               </div>
             </div>}
+            <div className="space-y-2 rounded-lg border border-[#E3E9F5] bg-[#FBFCFF] p-3">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <p className="text-sm font-semibold text-[#3A4256]">Preço de venda de cada classe <span className="font-normal text-[#6B7488]">(opcional)</span></p>
+                {form.type === 'eggs' && <div role="group" aria-label="Escrever o preço por" className="inline-flex rounded-full border border-[#E3E9F5] bg-white p-0.5 text-xs font-semibold">
+                  {([['unit', 'Por ovo'], ['tray', 'Por favo']] as const).map(([value, text]) => <button key={value} type="button" aria-pressed={priceBy === value} onClick={() => changePriceBy(value)} className={`rounded-full px-3 py-1.5 ${priceBy === value ? 'bg-[#3A4256] text-white' : 'text-[#5F5E73] hover:bg-[#F4F7FE]'}`}>{text}</button>)}
+                </div>}
+              </div>
+              <p className="text-xs leading-5 text-[#6B7488]">Cada classe pode ter um preço diferente, em MZN. O sistema calcula o valor total por quantidade. {form.type === 'eggs' ? 'O preço é guardado por ovo.' : 'O preço é por ave.'}</p>
+              {trayMode && <label className="flex flex-wrap items-center gap-2 text-xs font-medium text-[#5F5E73]">Ovos por favo<input aria-label="Ovos por favo" className={`${field} w-20 py-1.5`} type="number" min={1} step={1} inputMode="numeric" value={perTray} onChange={(e) => setPerTray(e.target.value)} /></label>}
+              {prefillFrom && !editing && <p className="rounded-md bg-[#E3F5F0] px-2.5 py-1.5 text-xs text-[#1E7F66]">Preços preenchidos com os da última classificação ({formatDate(prefillFrom)}). Confirme ou altere.</p>}
+            </div>
             <div className="space-y-2">
               {optionNames.map((name) => {
                 const option = criterion.options.find((item) => item.name === name)
                 const quantity = Number(quantities[name]) || 0
-                return <div key={name} className="flex items-center gap-3 rounded-lg border border-[#E3E9F5] p-3">
-                  <div className="min-w-0 flex-1">
+                const unitPrice = unitPriceOf(name)
+                const invalidPrice = Number.isNaN(parsePrice(prices[name]))
+                return <div key={name} className="grid grid-cols-2 gap-3 rounded-lg border border-[#E3E9F5] p-3 sm:grid-cols-[minmax(0,1fr)_6rem_8rem_7rem]">
+                  <div className="col-span-2 min-w-0 sm:col-span-1">
                     <p className="text-sm font-semibold text-[#3A4256]">{name}{option && criterion.byWeight ? <span className="font-normal text-[#6B7488]"> · {rangeText(option)}</span> : ''}</p>
                     <p className="text-xs text-[#5F5E73]">{option?.meaning ?? 'Classe registada anteriormente.'}</p>
                   </div>
-                  <input aria-label={`Quantidade ${name}`} className={`${field} w-24 shrink-0`} type="number" min={0} step={1} inputMode="numeric" placeholder="0" value={quantities[name] ?? ''} onChange={(e) => setQuantities({ ...quantities, [name]: e.target.value })} />
-                  <span className="w-14 shrink-0 text-right text-xs text-[#6B7488]">{formTotal > 0 && quantity > 0 ? `${percent(quantity, formTotal).toLocaleString('pt-MZ')}%` : ''}</span>
+                  <label className="text-xs font-medium text-[#6B7488]">Quantidade
+                    <input aria-label={`Quantidade ${name}`} className={`${field} mt-1`} type="number" min={0} step={1} inputMode="numeric" placeholder="0" value={quantities[name] ?? ''} onChange={(e) => setQuantities({ ...quantities, [name]: e.target.value })} />
+                  </label>
+                  <label className="text-xs font-medium text-[#6B7488]">Preço / {trayMode ? 'favo' : unitLabel} (MZN)
+                    <input className={`${field} mt-1 ${invalidPrice ? 'border-red-400' : ''}`} type="text" inputMode="decimal" placeholder="0,00" aria-invalid={invalidPrice} value={prices[name] ?? ''} onChange={(e) => setPrices({ ...prices, [name]: e.target.value })} />
+                  </label>
+                  <div className="col-span-2 flex items-center justify-between gap-2 text-right sm:col-span-1 sm:block">
+                    <span className="text-xs font-medium text-[#6B7488]">Valor</span>
+                    <span className="text-sm font-semibold tabular-nums text-[#3A4256]">{unitPrice !== undefined && quantity > 0 ? mzn(quantity * unitPrice) : '—'}</span>
+                  </div>
+                  {hasAnyPrice && quantity > 0 && unitPrice === undefined && <p className="col-span-2 text-xs text-amber-700 sm:col-span-4">Sem preço: esta classe fica fora do valor total.</p>}
                 </div>
               })}
             </div>
-            <p className="text-right text-sm text-[#5F5E73]">Total: <strong className="text-[#3A4256]">{formatNumber(formTotal)}</strong></p>
+            <dl className="grid gap-2 rounded-lg bg-[#F4F7FE] p-3 text-sm text-[#5F5E73] sm:grid-cols-3">
+              <div className="flex items-baseline justify-between gap-2 sm:block"><dt className="text-xs text-[#6B7488]">Total classificado</dt><dd className="font-bold text-[#3A4256]">{formatNumber(formTotal)} {form.type === 'eggs' ? 'ovos' : 'aves'}{trayMode && formTotal > 0 ? <span className="block text-xs font-normal text-[#6B7488]">≈ {(formTotal / perTrayNum).toLocaleString('pt-MZ', { maximumFractionDigits: 1 })} favos</span> : null}</dd></div>
+              <div className="flex items-baseline justify-between gap-2 sm:block"><dt className="text-xs text-[#6B7488]">Valor total</dt><dd className="font-bold tabular-nums text-[#1E7F66]">{hasAnyPrice ? mzn(formValue) : '—'}</dd></div>
+              <div className="flex items-baseline justify-between gap-2 sm:block"><dt className="text-xs text-[#6B7488]">Preço médio por {unitLabel}</dt><dd className="font-bold tabular-nums text-[#3A4256]">{hasAnyPrice ? mzn(formValue / pricedQty, 4) : '—'}</dd></div>
+            </dl>
+            {hasAnyPrice && pricedQty < formTotal && <p role="status" className="rounded-lg bg-amber-50 px-3 py-2 text-sm text-amber-900">{formatNumber(formTotal - pricedQty)} {unitLabel === 'ovo' ? 'ovos' : 'aves'} estão em classes sem preço, por isso o valor total é parcial.</p>}
             {eggsAbove && <p role="status" className="rounded-lg bg-amber-50 px-3 py-2 text-sm text-amber-900">Atenção: classificou mais ovos ({formatNumber(formTotal)}) do que os registados na produção desse dia ({formatNumber(context.producedToday)}). Confirme os números.</p>}
             {form.type === 'birds' && selectedBatch && formTotal > (selectedBatch.alive_count ?? selectedBatch.birds_count) && <p role="status" className="rounded-lg bg-amber-50 px-3 py-2 text-sm text-amber-900">O total é maior do que as aves vivas do lote ({formatNumber(selectedBatch.alive_count ?? selectedBatch.birds_count)}).</p>}
             {showCull && <label className="flex items-start gap-3 rounded-lg border border-[#E3E9F5] bg-[#FFF8EC] p-3 text-sm text-[#5F5E73]"><input type="checkbox" className="mt-1 h-4 w-4" checked={registerCull} onChange={(e) => setRegisterCull(e.target.checked)} /><span><strong className="text-[#3A4256]">Registar {formatNumber(cullQty)} {cullQty === 1 ? 'ave' : 'aves'} de refugo como baixa (descarte) no bando.</strong><span className="mt-0.5 block">As aves vivas do lote são atualizadas automaticamente. Se mais tarde corrigir ou apagar esta classificação, a baixa acompanha.</span></span></label>}

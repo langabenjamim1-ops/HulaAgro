@@ -1,72 +1,641 @@
 'use client'
 
 import { useEffect, useMemo, useState } from 'react'
-import { Activity, BarChart3, RefreshCw, TrendingUp } from 'lucide-react'
+import { Activity, AlertTriangle, BarChart3, Brain, Loader2, RefreshCw, TrendingDown, TrendingUp } from 'lucide-react'
 import { AreaDotChart } from '@/components/charts/area-dot-chart'
-import { getClientJson, pagedEndpoint } from '@/lib/client-data'
+import { getClientJson, invalidateClientData, pagedEndpoint } from '@/lib/client-data'
+import { LAYERS_ENDPOINT } from '@/components/production/layers-kit'
+import { forecastTimeSeries, type PredictionObservation } from '@/lib/ai/prediction-model'
 
-type RecordRow = Record<string, unknown>
-const metrics = [
-  { id: 'mortality_count', label: 'Mortalidade', unit: 'aves', endpoint: '/api/production' },
-  { id: 'feed_consumption', label: 'Consumo de ração', unit: 'kg', endpoint: '/api/production' },
-  { id: 'average_weight', label: 'Peso médio', unit: 'g', endpoint: '/api/production' },
-  { id: 'laying_rate', label: 'Taxa de postura', unit: '%', endpoint: '/api/production' },
-  { id: 'eggs_produced', label: 'Ovos produzidos', unit: 'ovos', endpoint: '/api/production' },
+type DataRow = Record<string, unknown>
+type Batch = { id: string; batch_code: string; bird_type: string; status: string }
+type Metric = {
+  id: string
+  label: string
+  unit: string
+  source: 'production' | 'laying-rate'
+  aggregation: 'sum' | 'average' | 'weighted-average'
+  precision: number
+  cohort?: 'layers'
+  maxValue?: number
+}
+type AiRisk = {
+  category: string
+  level: string
+  confidence: string
+  title: string
+  explanation: string
+  horizon: string
+  evidence: string[]
+  affected_batches: string[]
+  actions: string[]
+}
+type AiForecast = {
+  category: string
+  direction: string
+  confidence: string
+  title: string
+  horizon: string
+  explanation: string
+  evidence: string[]
+  affected_batches: string[]
+  projected_value: number | null
+  unit: string | null
+}
+type AiInsight = {
+  category: string
+  title: string
+  explanation: string
+  evidence: string[]
+  actions: string[]
+}
+type AiCostCategory = { category: string; total: number; records: number; share_pct: number | null }
+type AiCostAnalysis = {
+  currency: string
+  total: number
+  records: number
+  highest_spend: AiCostCategory | null
+  categories: AiCostCategory[]
+}
+type AiPredictionResponse = {
+  analysis: {
+    summary: string
+    overall_risk: string
+    confidence: string
+    risks: AiRisk[]
+    forecasts: AiForecast[]
+    insights: AiInsight[]
+    data_gaps: string[]
+    veterinary_review_required: boolean
+  }
+  metadata: {
+    scope: string
+    period: { from: string; to: string; days: number }
+    data_counts: Record<string, number>
+    cost_analysis: AiCostAnalysis[]
+    truncated_sources: string[]
+    coverage_note: string
+  }
+}
+
+const metrics: Metric[] = [
+  { id: 'mortality_count', label: 'Mortalidade', unit: 'aves', source: 'production', aggregation: 'sum', precision: 0 },
+  { id: 'feed_consumption', label: 'Consumo de ração', unit: 'kg', source: 'production', aggregation: 'sum', precision: 1 },
+  { id: 'average_weight', label: 'Peso médio', unit: 'g', source: 'production', aggregation: 'weighted-average', precision: 1 },
+  { id: 'laying_rate', label: 'Taxa de postura', unit: '%', source: 'laying-rate', aggregation: 'average', precision: 1, cohort: 'layers', maxValue: 100 },
+  { id: 'eggs_produced', label: 'Ovos produzidos', unit: 'ovos', source: 'production', aggregation: 'sum', precision: 0, cohort: 'layers' },
 ]
+
+const periods = [30, 90, 180, 365]
+const horizons = [7, 14, 30]
+const API_PAGE_SIZE = 100
+const MAX_API_ROWS = 1000
+
+function maputoToday() {
+  return new Intl.DateTimeFormat('en-CA', { timeZone: 'Africa/Maputo' }).format(new Date())
+}
+
+function daysAgo(date: string, days: number) {
+  return new Date(Date.parse(`${date}T00:00:00Z`) - days * 86400000).toISOString().slice(0, 10)
+}
+
+function formatDate(value: string) {
+  return new Date(`${value}T00:00:00Z`).toLocaleDateString('pt-MZ', { day: '2-digit', month: 'short', year: 'numeric' })
+}
+
+function number(value: number, precision: number) {
+  return value.toLocaleString('pt-MZ', { maximumFractionDigits: precision })
+}
+
+function costCategoryLabel(value: string) {
+  const labels: Record<string, string> = {
+    feed: 'Ração e nutrição',
+    health: 'Saúde / veterinária',
+    operational: 'Outros operacionais',
+    personnel: 'Pessoal',
+    utilities: 'Energia e água',
+    cleaning: 'Limpeza',
+    bedding: 'Cama / forração',
+    fuel_supplies: 'Combustível e consumíveis',
+    deliveries: 'Entregas',
+    packaging: 'Embalagens',
+    labor: 'Mão de obra',
+    maintenance: 'Manutenção',
+    other: 'Outros',
+  }
+  return labels[value.toLowerCase()] ?? value
+}
+
+function isAiCostAnalysis(value: unknown): value is AiCostAnalysis[] {
+  return Array.isArray(value) && value.every((item) =>
+    !!item && typeof item === 'object'
+    && typeof item.currency === 'string'
+    && typeof item.total === 'number'
+    && typeof item.records === 'number'
+    && Array.isArray(item.categories)
+    && (item.highest_spend === null || typeof item.highest_spend === 'object'),
+  )
+}
+
+function isAiPredictionResponse(value: unknown): value is AiPredictionResponse {
+  if (!value || typeof value !== 'object') return false
+  const result = value as Partial<AiPredictionResponse>
+  return !!result.analysis && typeof result.analysis.summary === 'string'
+    && Array.isArray(result.analysis.risks) && Array.isArray(result.analysis.forecasts)
+    && Array.isArray(result.analysis.insights) && Array.isArray(result.analysis.data_gaps) && !!result.metadata
+    && typeof result.metadata.scope === 'string' && Array.isArray(result.metadata.cost_analysis)
+    && Array.isArray(result.metadata.truncated_sources)
+}
+
+function riskTone(level: string) {
+  if (level === 'crítico' || level === 'elevado') return 'border-red-200 bg-red-50 text-red-800'
+  if (level === 'moderado') return 'border-amber-200 bg-amber-50 text-amber-800'
+  if (level === 'baixo') return 'border-green-200 bg-green-50 text-green-800'
+  return 'border-slate-200 bg-slate-50 text-slate-700'
+}
+
+function aggregateDaily(rows: DataRow[], metric: Metric): PredictionObservation[] {
+  const grouped = new Map<string, { total: number; weight: number }>()
+
+  for (const row of rows) {
+    const date = typeof row.record_date === 'string' ? row.record_date.slice(0, 10) : ''
+    const rawValue = row[metric.id]
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || rawValue === null || rawValue === undefined || rawValue === '') continue
+    const value = Number(rawValue)
+    if (!Number.isFinite(value) || value < 0) continue
+
+    const sampleSize = metric.aggregation === 'weighted-average' ? Number(row.sample_size) : 1
+    const weight = Number.isFinite(sampleSize) && sampleSize > 0 ? sampleSize : 1
+    const entry = grouped.get(date) ?? { total: 0, weight: 0 }
+    entry.total += value * (metric.aggregation === 'sum' ? 1 : weight)
+    entry.weight += metric.aggregation === 'sum' ? 1 : weight
+    grouped.set(date, entry)
+  }
+
+  return [...grouped.entries()]
+    .sort(([dateA], [dateB]) => dateA.localeCompare(dateB))
+    .map(([date, value]) => ({
+      date,
+      value: metric.aggregation === 'sum' ? value.total : value.total / value.weight,
+    }))
+}
+
+async function loadProductionRows(metric: Metric, batchId: string, from: string, activeBatchIds: Set<string>) {
+  const params = new URLSearchParams({ from, active_only: 'true' })
+  if (metric.cohort) params.set('cohort', metric.cohort)
+  if (batchId) params.set('batch_id', batchId)
+  const baseUrl = `/api/production?${params.toString()}`
+  const rows: DataRow[] = []
+  let truncated = false
+
+  for (let offset = 0; offset < MAX_API_ROWS; offset += API_PAGE_SIZE) {
+    const page: unknown = await getClientJson(pagedEndpoint(baseUrl, offset, API_PAGE_SIZE), 0)
+    if (!Array.isArray(page)) throw new Error('Formato de registos de produção inválido.')
+    rows.push(...page.filter((row): row is DataRow => !!row && typeof row === 'object'))
+    if (page.length < API_PAGE_SIZE) break
+    if (offset + API_PAGE_SIZE >= MAX_API_ROWS) truncated = true
+  }
+
+  const activeRows = rows.filter((row) => {
+    const rowBatchId = typeof row.batch_id === 'string' ? row.batch_id : ''
+    return batchId ? rowBatchId === batchId : activeBatchIds.has(rowBatchId)
+  })
+  return { rows: activeRows, truncated }
+}
+
+async function loadLayingRate(batchId: string, from: string, to: string) {
+  const params = new URLSearchParams({ from, to, active_only: 'true' })
+  if (batchId) params.set('batch', batchId)
+  const payload = await getClientJson<{ series?: { dates?: unknown; rate?: unknown } }>(`${LAYERS_ENDPOINT}?${params.toString()}`, 0)
+  const dates = payload.series?.dates
+  const rates = payload.series?.rate
+  if (!Array.isArray(dates) || !Array.isArray(rates)) throw new Error('Formato da análise de postura inválido.')
+  return dates.flatMap((date, index) => {
+    const rate = rates[index]
+    return typeof date === 'string' && rate !== null && rate !== undefined
+      ? [{ record_date: date, laying_rate: rate }]
+      : []
+  })
+}
 
 export default function AIPredictionsPage() {
   const [metricId, setMetricId] = useState(metrics[0].id)
-  const [records, setRecords] = useState<RecordRow[]>([])
+  const [batchId, setBatchId] = useState('')
+  const [periodDays, setPeriodDays] = useState(90)
+  const [horizon, setHorizon] = useState(7)
+  const [batches, setBatches] = useState<Batch[]>([])
+  const [batchesTruncated, setBatchesTruncated] = useState(false)
+  const [batchLoading, setBatchLoading] = useState(true)
+  const [batchError, setBatchError] = useState('')
+  const [records, setRecords] = useState<DataRow[]>([])
+  const [truncated, setTruncated] = useState(false)
   const [loading, setLoading] = useState(true)
+  const [refreshKey, setRefreshKey] = useState(0)
   const [error, setError] = useState('')
+  const [aiLoading, setAiLoading] = useState(false)
+  const [aiError, setAiError] = useState('')
+  const [aiResult, setAiResult] = useState<AiPredictionResponse | null>(null)
+  const [costAnalysisFallback, setCostAnalysisFallback] = useState<AiCostAnalysis[] | null>(null)
+
   const metric = metrics.find((item) => item.id === metricId) ?? metrics[0]
+  const availableBatches = useMemo(
+    () => batches.filter((batch) => batch.status === 'active' && (!metric.cohort || ['layers', 'breeders'].includes(batch.bird_type))),
+    [batches, metric.cohort],
+  )
+  const activeBatchIds = useMemo(
+    () => new Set(availableBatches.map((batch) => batch.id)),
+    [availableBatches],
+  )
+  const selectedBatchId = availableBatches.some((batch) => batch.id === batchId) ? batchId : ''
+  const today = maputoToday()
+  const from = daysAgo(today, periodDays - 1)
 
   useEffect(() => {
-    const controller = new AbortController()
-    setLoading(true); setError('')
-    getClientJson<unknown>(pagedEndpoint(metric.endpoint, 0))
-      .then((payload) => {
-        if (!Array.isArray(payload)) throw new Error('Formato de registos inválido.')
-        setRecords(payload.filter((item): item is RecordRow => !!item && typeof item === 'object'))
+    setAiResult(null)
+    setAiError('')
+  }, [horizon, periodDays, selectedBatchId])
+
+  useEffect(() => {
+    let cancelled = false
+    setBatchLoading(true)
+    const loadBatches = async () => {
+      const rows: Batch[] = []
+      let truncated = false
+      for (let offset = 0; offset < MAX_API_ROWS; offset += API_PAGE_SIZE) {
+        const page: unknown = await getClientJson(pagedEndpoint(`/api/batches?active_only=true`, offset, API_PAGE_SIZE), 0)
+        if (!Array.isArray(page)) throw new Error('Formato da lista de lotes inválido.')
+        rows.push(...page.filter((item): item is Batch =>
+          !!item && typeof item === 'object' &&
+          typeof (item as Batch).id === 'string' &&
+          typeof (item as Batch).batch_code === 'string' &&
+          typeof (item as Batch).bird_type === 'string' &&
+          typeof (item as Batch).status === 'string',
+        ))
+        if (page.length < API_PAGE_SIZE) break
+        if (offset + API_PAGE_SIZE >= MAX_API_ROWS) truncated = true
+      }
+      return { rows, truncated }
+    }
+
+    loadBatches()
+      .then(({ rows, truncated }) => {
+        if (!cancelled) {
+          setBatches(rows)
+          setBatchesTruncated(truncated)
+          setBatchError('')
+        }
       })
-      .catch((cause) => { if (!controller.signal.aborted) { setRecords([]); setError(cause instanceof Error ? cause.message : 'Falha ao carregar os dados.') } })
-      .finally(() => { if (!controller.signal.aborted) setLoading(false) })
-    return () => controller.abort()
-  }, [metric.endpoint])
+      .catch((cause) => {
+        if (!cancelled) setBatchError(cause instanceof Error ? cause.message : 'Não foi possível carregar os lotes.')
+      })
+      .finally(() => { if (!cancelled) setBatchLoading(false) })
+    return () => { cancelled = true }
+  }, [])
 
-  const series = useMemo(() => {
-    const history = records.flatMap((row) => {
-      const value = Number(row[metric.id])
-      const date = row.record_date ? new Date(String(row.record_date)) : null
-      if (!Number.isFinite(value) || value < 0 || !date || Number.isNaN(date.getTime())) return []
-      return [{ date: date.toLocaleDateString('pt-MZ', { day: '2-digit', month: 'short' }), timestamp: date.getTime(), actual: value, estimate: null as number | null }]
-    }).sort((a, b) => a.timestamp - b.timestamp).slice(-20)
-    if (history.length < 3) return history
-    const window = history.slice(-Math.min(7, history.length))
-    const mean = window.reduce((sum, row) => sum + row.actual, 0) / window.length
-    const lastDate = new Date(history[history.length - 1].timestamp)
-    const forecast = [1, 2, 3].map((offset) => {
-      const date = new Date(lastDate)
-      date.setDate(date.getDate() + offset)
-      return { date: date.toLocaleDateString('pt-MZ', { day: '2-digit', month: 'short' }), timestamp: date.getTime(), actual: null as number | null, estimate: mean }
-    })
-    history[history.length - 1].estimate = history[history.length - 1].actual
-    return [...history, ...forecast]
-  }, [records, metric])
+  useEffect(() => {
+    let cancelled = false
+    if (batchLoading) return
+    if (batchError) {
+      setLoading(false)
+      setError(batchError)
+      return
+    }
 
-  const observations = records.filter((row) => Number.isFinite(Number(row[metric.id])) && Number(row[metric.id]) >= 0)
-  const latest = observations.length ? Number(observations[0][metric.id]) : null
-  const mean = observations.length ? observations.slice(0, 7).reduce((sum, row) => sum + Number(row[metric.id]), 0) / Math.min(observations.length, 7) : null
+    setLoading(true)
+    setError('')
+    setRecords([])
+    setTruncated(false)
 
-  return <div className="space-y-6 pb-8">
-    <section className="flex flex-col justify-between gap-4 rounded-[20px] bg-primary p-6 text-white sm:flex-row sm:items-center sm:p-8"><div><div className="flex items-center gap-2 text-[#D5DDEE]"><Activity className="h-4 w-4" /><span className="text-xs font-bold uppercase tracking-[0.16em]">Análise de tendências</span></div><h1 className="mt-2 text-2xl font-bold sm:text-3xl">Indicadores e projeções</h1><p className="mt-2 max-w-2xl text-sm leading-6 text-[#E3E9F5]">Acompanha os valores registados e uma referência de tendência calculada a partir dos últimos dados disponíveis.</p></div><div className="rounded-xl bg-white/10 p-4"><p className="text-xs text-[#D5DDEE]">Registos usados</p><p className="mt-1 text-2xl font-bold">{loading ? '…' : observations.length}</p></div></section>
+    const request = metric.source === 'laying-rate'
+      ? loadLayingRate(selectedBatchId, from, today).then((rows) => ({ rows: rows as DataRow[], truncated: false }))
+      : availableBatches.length === 0
+        ? Promise.resolve({ rows: [] as DataRow[], truncated: false })
+        : loadProductionRows(metric, selectedBatchId, from, activeBatchIds)
 
-    <section className="grid gap-3 sm:grid-cols-2 xl:grid-cols-5">{metrics.map((item) => <button key={item.id} onClick={() => setMetricId(item.id)} className={`rounded-xl border p-4 text-left transition ${metricId === item.id ? 'border-[#2FB394] bg-[#E3F5F0] shadow-sm' : 'border-[#E3E9F5] bg-white hover:border-[#6B7488]'}`}><span className="text-xs font-medium text-[#6B7488]">{item.label}</span><span className="mt-2 block text-xl font-bold text-[#3A4256]">{metricId === item.id && latest !== null ? latest.toLocaleString('pt-MZ', { maximumFractionDigits: 1 }) : '—'}<span className="ml-1 text-xs font-medium text-[#6B7488]">{item.unit}</span></span></button>)}</section>
+    request
+      .then((result) => {
+        if (!cancelled) {
+          setRecords(result.rows)
+          setTruncated(result.truncated)
+        }
+      })
+      .catch((cause) => {
+        if (!cancelled) {
+          setRecords([])
+          setError(cause instanceof Error ? cause.message : 'Falha ao carregar os dados para a previsão.')
+        }
+      })
+      .finally(() => { if (!cancelled) setLoading(false) })
+    return () => { cancelled = true }
+  }, [activeBatchIds, availableBatches.length, batchError, batchLoading, from, metric, refreshKey, selectedBatchId, today])
 
-    <section className="rounded-2xl border border-[#E3E9F5] bg-white p-5 shadow-sm sm:p-6"><div className="mb-5 flex flex-wrap items-start justify-between gap-3"><div><div className="flex items-center gap-2 text-[#2FB394]"><BarChart3 className="h-4 w-4" /><h2 className="font-bold">{metric.label}: histórico e tendência</h2></div><p className="mt-1 text-sm text-[#6B7488]">A linha tracejada mostra a média simples dos últimos registos, projetada para três dias.</p></div>{mean !== null && <div className="rounded-lg bg-[#F4F7FE] px-3 py-2"><span className="text-xs text-[#6B7488]">Média recente</span><p className="font-bold text-[#3A4256]">{mean.toLocaleString('pt-MZ', { maximumFractionDigits: 1 })} {metric.unit}</p></div>}</div>
-      {loading ? <div className="flex h-64 items-center justify-center gap-2 text-sm text-[#6B7488]"><RefreshCw className="h-4 w-4 animate-spin" />A carregar histórico…</div> : error ? <div role="alert" className="rounded-lg bg-amber-50 p-4 text-sm text-amber-900">{error}</div> : series.length === 0 ? <div className="flex h-64 flex-col items-center justify-center rounded-xl bg-[#F4F7FE] text-center"><TrendingUp className="h-8 w-8 text-[#9AA4BA]" /><p className="mt-3 text-sm font-medium text-[#2FB394]">Ainda não há dados para projetar esta métrica.</p><p className="mt-1 text-xs text-[#6B7488]">Regista dados de produção para gerar uma análise.</p></div> : series.length < 3 ? <div className="rounded-lg bg-[#F4F7FE] p-3 text-sm text-[#6B7488]">São necessários pelo menos três registos para calcular uma tendência. Os dados disponíveis continuam apresentados no gráfico.</div> : null}
-      {!loading && !error && series.length > 0 && <AreaDotChart valueLabel="Registado" targetLabel="Referência projetada" unit={` ${metric.unit}`} decimals={1} height={300} data={series.map((row) => ({ label: row.date, value: row.actual, target: row.estimate }))} />}
-      <p className="mt-4 border-t border-[#EDF1FB] pt-3 text-xs leading-5 text-[#6B7488]">A projeção é uma média estatística simples dos dados disponíveis, não um modelo treinado nem uma garantia de resultado. Verifica a tendência com os registos da exploração.</p>
+  const history = useMemo(() => aggregateDaily(records, metric), [records, metric])
+  const forecast = useMemo(
+    () => forecastTimeSeries(history, { asOfDate: today, horizon, precision: metric.precision, maxValue: metric.maxValue }),
+    [history, horizon, metric.maxValue, metric.precision, today],
+  )
+  const latest = history[history.length - 1] ?? null
+  const recent = history.slice(-7)
+  const recentAverage = recent.length ? recent.reduce((sum, point) => sum + point.value, 0) / recent.length : null
+  const summary = useMemo(() => {
+    if (!forecast.ready || forecast.points.length === 0) return null
+    if (metric.aggregation === 'sum') {
+      return {
+        label: `Total previsto · próximos ${horizon} dias`,
+        expected: forecast.points.reduce((sum, point) => sum + point.expected, 0),
+        low: forecast.points.reduce((sum, point) => sum + point.low, 0),
+        high: forecast.points.reduce((sum, point) => sum + point.high, 0),
+        comparison: recentAverage === null ? null : recentAverage * horizon,
+      }
+    }
+    const last = forecast.points[forecast.points.length - 1]
+    return {
+      label: `Estimativa · daqui a ${horizon} dias`,
+      expected: last.expected,
+      low: last.low,
+      high: last.high,
+      comparison: latest?.value ?? null,
+    }
+  }, [forecast, horizon, latest, metric.aggregation, recentAverage])
+
+  const chartData = useMemo(() => {
+    const actual = history.slice(-60).map((point) => ({
+      label: formatDate(point.date),
+      value: point.value,
+      target: null as number | null,
+    }))
+    if (!forecast.ready || actual.length === 0) return actual
+    actual[actual.length - 1].target = actual[actual.length - 1].value
+    return [
+      ...actual,
+      ...forecast.points.map((point) => ({
+        label: formatDate(point.date),
+        value: null,
+        target: point.expected,
+      })),
+    ]
+  }, [forecast, history])
+
+  function refresh() {
+    invalidateClientData('/api/production')
+    invalidateClientData('/api/batches')
+    invalidateClientData(LAYERS_ENDPOINT)
+    setRefreshKey((value) => value + 1)
+  }
+
+  async function generateAiAnalysis() {
+    setAiLoading(true)
+    setAiError('')
+    setAiResult(null)
+    setCostAnalysisFallback(null)
+    try {
+      const response = await fetch('/api/ai/predictions', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ period_days: periodDays, horizon_days: horizon, batch_id: selectedBatchId || null }),
+      })
+      const payload: unknown = await response.json()
+      const errorMessage = payload && typeof payload === 'object' && 'error' in payload && typeof payload.error === 'string'
+        ? payload.error
+        : 'Não foi possível gerar a análise com IA.'
+      if (!response.ok) {
+        if (payload && typeof payload === 'object' && 'cost_analysis' in payload && isAiCostAnalysis(payload.cost_analysis)) {
+          setCostAnalysisFallback(payload.cost_analysis)
+        }
+        throw new Error(errorMessage)
+      }
+      if (!isAiPredictionResponse(payload)) throw new Error('A resposta da IA está incompleta. Tente novamente.')
+      setAiResult(payload)
+    } catch (cause) {
+      setAiError(cause instanceof Error ? cause.message : 'Falha ao gerar a análise com IA.')
+    } finally {
+      setAiLoading(false)
+    }
+  }
+
+  const trendIcon = forecast.trend === 'descida' ? TrendingDown : forecast.trend === 'subida' ? TrendingUp : Activity
+  const TrendIcon = trendIcon
+  const changePercent = summary?.comparison && summary.comparison > 0
+    ? ((summary.expected - summary.comparison) / summary.comparison) * 100
+    : null
+
+  return <div className="space-y-5 pb-8">
+    <section className="flex flex-col justify-between gap-4 border-b border-[#E3E9F5] pb-4 sm:flex-row sm:items-center">
+      <div>
+        <p className="text-xs font-semibold uppercase tracking-wide text-[#53602E]">Análise integrada do histórico da exploração</p>
+        <h1 className="mt-1 text-2xl font-bold text-[#3A4256]">Previsões com IA</h1>
+        <p className="mt-1 max-w-3xl text-sm leading-6 text-[#6B7488]">A IA analisa produção, postura, crescimento, peso, saúde, ambiência e gestão para revelar previsões e oportunidades da exploração.</p>
+      </div>
+      <div className="flex shrink-0 flex-wrap gap-2">
+        <button type="button" onClick={generateAiAnalysis} disabled={aiLoading || batchLoading} className="inline-flex items-center justify-center gap-2 rounded-lg bg-[#53602E] px-4 py-2.5 text-sm font-semibold text-white hover:bg-[#414B25] disabled:opacity-60">
+          {aiLoading ? <Loader2 className="h-4 w-4 animate-spin" /> : <Brain className="h-4 w-4" />}
+          {aiLoading ? 'A analisar histórico…' : 'Analisar com IA'}
+        </button>
+        <button type="button" onClick={refresh} disabled={loading || batchLoading || aiLoading} className="inline-flex items-center justify-center gap-2 rounded-lg border border-[#E3E9F5] bg-white px-4 py-2.5 text-sm font-semibold text-[#3A4256] hover:bg-[#F4F7FE] disabled:opacity-60">
+          <RefreshCw className={`h-4 w-4 ${loading || batchLoading ? 'animate-spin' : ''}`} />Atualizar dados
+        </button>
+      </div>
+    </section>
+    <p className="text-xs leading-5 text-[#6B7488]">A análise é executada apenas quando clicas. Envia à Gemini métricas agregadas da produção, saúde, ambiência, custos, compras, stock e folha; não envia notas livres nem dados pessoais.</p>
+
+    <section className="grid gap-3 sm:grid-cols-2 xl:grid-cols-5" aria-label="Indicadores previstos">
+      {metrics.map((item) => {
+        const active = metricId === item.id
+        return <button key={item.id} type="button" aria-pressed={active} disabled={aiLoading} onClick={() => setMetricId(item.id)} className={`rounded-xl border p-4 text-left transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-green-500 disabled:cursor-not-allowed disabled:opacity-60 ${active ? 'border-green-500 bg-green-50 shadow-sm' : 'border-[#E3E9F5] bg-white hover:bg-[#F8FAFC]'}`}>
+          <span className="text-xs font-medium text-[#6B7488]">{item.label}</span>
+          <span className="mt-2 block text-xl font-bold text-[#3A4256]">
+            {active && !loading && !error && latest ? number(latest.value, item.precision) : '—'}
+            <span className="ml-1 text-xs font-medium text-[#6B7488]">{item.unit}</span>
+          </span>
+          <span className="mt-1 block text-xs text-[#9AA4BA]">{active && !loading && !error && latest ? `Último registo · ${formatDate(latest.date)}` : 'Ver previsão'}</span>
+        </button>
+      })}
+    </section>
+
+    <section className="flex flex-wrap items-end gap-3 rounded-xl border border-[#E3E9F5] bg-white p-4">
+      <label className="min-w-[220px] flex-1 space-y-1 text-sm font-medium text-[#5F5E73]">
+        Lote
+        <select value={selectedBatchId} onChange={(event) => setBatchId(event.target.value)} disabled={aiLoading || batchLoading || availableBatches.length === 0} className="w-full rounded-lg border border-[#E3E9F5] bg-white px-3 py-2.5 text-sm text-[#3A4256]">
+          <option value="">Todos os lotes ativos</option>
+          {availableBatches.map((batch) => <option key={batch.id} value={batch.id}>{batch.batch_code}</option>)}
+        </select>
+      </label>
+      <label className="min-w-[150px] space-y-1 text-sm font-medium text-[#5F5E73]">
+        Histórico
+        <select value={periodDays} onChange={(event) => setPeriodDays(Number(event.target.value))} disabled={aiLoading} className="w-full rounded-lg border border-[#E3E9F5] bg-white px-3 py-2.5 text-sm text-[#3A4256]">
+          {periods.map((days) => <option key={days} value={days}>{days} dias</option>)}
+        </select>
+      </label>
+      <div className="space-y-1">
+        <span className="block text-sm font-medium text-[#5F5E73]">Período previsto</span>
+        <div className="flex rounded-lg border border-[#E3E9F5] p-1" role="group" aria-label="Período previsto">
+          {horizons.map((days) => <button key={days} type="button" aria-pressed={horizon === days} disabled={aiLoading} onClick={() => setHorizon(days)} className={`rounded-md px-3 py-1.5 text-sm font-medium disabled:cursor-not-allowed disabled:opacity-60 ${horizon === days ? 'bg-green-100 text-green-800' : 'text-[#6B7488] hover:bg-[#F4F7FE]'}`}>{days} dias</button>)}
+        </div>
+      </div>
+    </section>
+
+    {availableBatches.length === 0 && !batchLoading && !batchError && <p role="status" className="rounded-lg bg-[#F4F7FE] p-4 text-sm text-[#6B7488]">Não existem lotes ativos para gerar previsões. Crie ou ative um lote e registe os dados diários.</p>}
+    {batchesTruncated && <p role="status" className="rounded-lg bg-amber-50 p-3 text-sm text-amber-900">A lista foi limitada aos 1.000 lotes ativos mais recentes.</p>}
+    {truncated && <p role="status" className="rounded-lg bg-amber-50 p-3 text-sm text-amber-900">Foram considerados os 1.000 registos mais recentes dentro do período selecionado.</p>}
+
+    {aiError && <p role="alert" className="rounded-lg border border-red-200 bg-red-50 p-4 text-sm text-red-800">{aiError}</p>}
+    {!aiResult && costAnalysisFallback !== null && <section className="rounded-xl border border-[#E3E9F5] bg-white p-4" aria-label="Resumo de custos disponível sem análise Gemini">
+      <h3 className="text-sm font-bold text-[#3A4256]">Despesas registadas no período</h3>
+      <p className="mt-1 text-xs text-[#6B7488]">A IA não concluiu a análise, mas o ranking de custos foi calculado. Totais separados por moeda:</p>
+      {costAnalysisFallback.length === 0
+        ? <p className="mt-3 text-sm text-[#6B7488]">Não há custos registados neste período para analisar.</p>
+        : <ul className="mt-3 space-y-2">
+          {costAnalysisFallback.map((currency) => <li key={currency.currency} className="text-sm text-[#5F5E73]">
+            {currency.currency}: maior despesa — <strong>{currency.highest_spend ? costCategoryLabel(currency.highest_spend.category) : 'sem custos positivos'}</strong>
+            {currency.highest_spend && <> ({number(currency.highest_spend.total, 2)}, {currency.highest_spend.share_pct ?? 0}% do total)</>}
+          </li>)}
+        </ul>}
+    </section>}
+    {aiLoading && <div role="status" className="flex items-center gap-3 rounded-xl border border-[#E3E9F5] bg-white p-5 text-sm text-[#6B7488]"><Loader2 className="h-5 w-5 animate-spin text-[#53602E]" />A cruzar o histórico operacional com a IA integrada…</div>}
+    {aiResult && <section className="space-y-4 rounded-2xl border border-[#E3E9F5] bg-white p-5 shadow-sm sm:p-6" aria-label="Análise integrada com IA">
+      <header className="flex flex-wrap items-start justify-between gap-3 border-b border-[#EDF1FB] pb-4">
+        <div>
+          <div className="flex items-center gap-2 text-[#53602E]"><Brain className="h-5 w-5" /><h2 className="text-lg font-bold text-[#3A4256]">Análise integrada com IA</h2></div>
+          <p className="mt-1 text-sm text-[#6B7488]">{aiResult.metadata.scope} · {aiResult.metadata.period.days} dias de histórico · previsão de {horizon} dias</p>
+        </div>
+        <span className={`rounded-full border px-3 py-1 text-xs font-bold capitalize ${riskTone(aiResult.analysis.overall_risk)}`}>Risco geral: {aiResult.analysis.overall_risk}</span>
+      </header>
+      <p className="text-sm leading-6 text-[#3A4256]">{aiResult.analysis.summary}</p>
+      <div className="flex flex-wrap gap-2 text-xs text-[#6B7488]" aria-label="Cobertura de dados da análise">
+        <span className="rounded-full bg-[#F4F7FE] px-3 py-1">Ambiência: {aiResult.metadata.data_counts.environmental_readings}</span>
+        <span className="rounded-full bg-[#F4F7FE] px-3 py-1">Produção/consumo: {aiResult.metadata.data_counts.production_records}</span>
+        <span className="rounded-full bg-[#F4F7FE] px-3 py-1">Saúde: {aiResult.metadata.data_counts.health_records}</span>
+        <span className="rounded-full bg-[#F4F7FE] px-3 py-1">Baixas: {aiResult.metadata.data_counts.loss_records}</span>
+        <span className="rounded-full bg-[#F4F7FE] px-3 py-1">Vacinação: {aiResult.metadata.data_counts.vaccination_records}</span>
+        <span className="rounded-full bg-[#F4F7FE] px-3 py-1">Custos: {aiResult.metadata.data_counts.cost_records}</span>
+        <span className="rounded-full bg-[#F4F7FE] px-3 py-1">Compras: {aiResult.metadata.data_counts.purchase_records}</span>
+        <span className="rounded-full bg-[#F4F7FE] px-3 py-1">Stock: {aiResult.metadata.data_counts.medication_items}</span>
+        <span className="rounded-full bg-[#F4F7FE] px-3 py-1">Folha: {aiResult.metadata.data_counts.payroll_records}</span>
+        <span className="rounded-full bg-[#F4F7FE] px-3 py-1">Pessoal: {aiResult.metadata.data_counts.employee_records}</span>
+      </div>
+
+      <section className="rounded-xl border border-[#E3E9F5] bg-[#FAFBFD] p-4" aria-label="Análise de custos">
+        <h3 className="text-sm font-bold text-[#3A4256]">Onde está a maior despesa</h3>
+        <p className="mt-1 text-xs text-[#6B7488]">Custos registados no período, separados por moeda. Compras são apresentadas à IA como contexto separado para evitar dupla contagem.</p>
+        {aiResult.metadata.cost_analysis.length === 0
+          ? <p className="mt-3 text-sm text-[#6B7488]">Não há custos registados neste período para analisar.</p>
+          : <div className="mt-3 grid gap-3 lg:grid-cols-2">
+            {aiResult.metadata.cost_analysis.map((currency) => <article key={currency.currency} className="rounded-lg border border-[#E3E9F5] bg-white p-4">
+              <div className="flex items-start justify-between gap-3">
+                <div>
+                  <p className="text-xs font-semibold uppercase tracking-wide text-[#6B7488]">{currency.currency} · total {number(currency.total, 2)}</p>
+                  {currency.highest_spend
+                    ? <h4 className="mt-1 font-bold text-[#3A4256]">Maior despesa: {costCategoryLabel(currency.highest_spend.category)}</h4>
+                    : <h4 className="mt-1 font-bold text-[#3A4256]">Sem despesas categorizadas</h4>}
+                </div>
+                {currency.highest_spend && <span className="shrink-0 rounded-full bg-amber-50 px-3 py-1 text-xs font-bold text-amber-800">{number(currency.highest_spend.total, 2)} · {currency.highest_spend.share_pct ?? 0}%</span>}
+              </div>
+              <ol className="mt-3 space-y-2">
+                {currency.categories.map((category, index) => <li key={category.category} className="flex items-center justify-between gap-3 text-sm">
+                  <span className="text-[#5F5E73]">{index + 1}. {costCategoryLabel(category.category)} <span className="text-xs text-[#9AA4BA]">({category.records} reg.)</span></span>
+                  <span className="shrink-0 font-semibold tabular-nums text-[#3A4256]">{number(category.total, 2)} <span className="text-xs font-normal text-[#6B7488]">{category.share_pct === null ? '' : `${category.share_pct}%`}</span></span>
+                </li>)}
+              </ol>
+            </article>)}
+          </div>}
+      </section>
+
+      {aiResult.analysis.insights.length > 0 && <div>
+        <h3 className="mb-3 text-sm font-bold text-[#3A4256]">Insights da exploração</h3>
+        <div className="grid gap-3 lg:grid-cols-2">
+          {aiResult.analysis.insights.map((item, index) => <article key={`${item.category}-${index}`} className="rounded-xl border border-[#E3E9F5] p-4">
+            <p className="text-xs font-semibold uppercase tracking-wide text-[#6B7488]">{item.category}</p>
+            <h4 className="mt-1 font-bold text-[#3A4256]">{item.title}</h4>
+            <p className="mt-2 text-sm leading-5 text-[#5F5E73]">{item.explanation}</p>
+            {item.evidence.length > 0 && <ul className="mt-2 list-inside list-disc space-y-1 text-xs text-[#6B7488]">{item.evidence.map((entry, itemIndex) => <li key={itemIndex}>{entry}</li>)}</ul>}
+            {item.actions.length > 0 && <ul className="mt-3 list-inside list-disc space-y-1 rounded-lg bg-[#F4F7FE] p-3 text-xs text-[#5F5E73]">{item.actions.map((action, itemIndex) => <li key={itemIndex}>{action}</li>)}</ul>}
+          </article>)}
+        </div>
+      </div>}
+
+      {aiResult.analysis.risks.length > 0 && <div>
+        <h3 className="mb-3 text-sm font-bold text-[#3A4256]">Riscos e sinais a acompanhar</h3>
+        <div className="grid gap-3 lg:grid-cols-2">
+          {aiResult.analysis.risks.map((risk, index) => <article key={`${risk.category}-${index}`} className="rounded-xl border border-[#E3E9F5] p-4">
+            <div className="flex flex-wrap items-start justify-between gap-2">
+              <div><p className="text-xs font-semibold uppercase tracking-wide text-[#6B7488]">{risk.category} · {risk.horizon}</p><h4 className="mt-1 font-bold text-[#3A4256]">{risk.title}</h4></div>
+              <span className={`rounded-full border px-2.5 py-1 text-xs font-semibold capitalize ${riskTone(risk.level)}`}>{risk.level} · confiança {risk.confidence}</span>
+            </div>
+            <p className="mt-2 text-sm leading-5 text-[#5F5E73]">{risk.explanation}</p>
+            {risk.affected_batches.length > 0 && <p className="mt-2 text-xs text-[#6B7488]">Lotes: {risk.affected_batches.join(', ')}</p>}
+            {risk.evidence.length > 0 && <ul className="mt-2 list-inside list-disc space-y-1 text-xs text-[#6B7488]">{risk.evidence.map((entry, itemIndex) => <li key={itemIndex}>{entry}</li>)}</ul>}
+            {risk.actions.length > 0 && <div className="mt-3 rounded-lg bg-[#F4F7FE] p-3"><p className="mb-1 text-xs font-bold text-[#3A4256]">Ações sugeridas</p><ul className="list-inside list-disc space-y-1 text-xs text-[#5F5E73]">{risk.actions.map((action, itemIndex) => <li key={itemIndex}>{action}</li>)}</ul></div>}
+          </article>)}
+        </div>
+      </div>}
+
+      {aiResult.analysis.forecasts.length > 0 && <div>
+        <h3 className="mb-3 text-sm font-bold text-[#3A4256]">Tendências previstas</h3>
+        <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+          {aiResult.analysis.forecasts.map((item, index) => <article key={`${item.category}-${index}`} className="rounded-xl bg-[#F4F7FE] p-4">
+            <p className="text-xs font-semibold uppercase tracking-wide text-[#6B7488]">{item.category} · {item.horizon}</p>
+            <h4 className="mt-1 font-bold text-[#3A4256]">{item.title}</h4>
+            <p className="mt-2 text-sm leading-5 text-[#5F5E73]">{item.explanation}</p>
+            <p className="mt-2 text-xs capitalize text-[#6B7488]">Tendência: {item.direction} · confiança {item.confidence}</p>
+            {item.projected_value !== null && item.unit && <p className="mt-2 text-sm font-semibold text-[#3A4256]">Estimativa: {number(item.projected_value, item.projected_value >= 100 ? 0 : 1)} {item.unit}</p>}
+            {item.affected_batches.length > 0 && <p className="mt-2 text-xs text-[#6B7488]">Lotes: {item.affected_batches.join(', ')}</p>}
+            {item.evidence.length > 0 && <ul className="mt-2 list-inside list-disc space-y-1 text-xs text-[#6B7488]">{item.evidence.map((entry, itemIndex) => <li key={itemIndex}>{entry}</li>)}</ul>}
+          </article>)}
+        </div>
+      </div>}
+
+      <footer className="space-y-2 border-t border-[#EDF1FB] pt-3">
+        {aiResult.analysis.data_gaps.length > 0 && <div><p className="text-xs font-bold text-[#3A4256]">Limitações dos dados</p><ul className="mt-1 list-inside list-disc text-xs text-[#6B7488]">{aiResult.analysis.data_gaps.map((gap, index) => <li key={index}>{gap}</li>)}</ul></div>}
+        {aiResult.metadata.truncated_sources.length > 0 && <p role="status" className="text-xs text-amber-800">Histórico limitado para algumas fontes: {aiResult.metadata.truncated_sources.join(', ')}.</p>}
+        <p className="text-xs leading-5 text-[#6B7488]">{aiResult.metadata.coverage_note} Confiança geral: {aiResult.analysis.confidence}. Sinais de doença não são diagnóstico; confirma suspeitas com um veterinário. Análise baseada em registos, não em monitorização contínua.</p>
+        {aiResult.analysis.veterinary_review_required && <p className="flex items-center gap-2 text-xs font-semibold text-amber-800"><AlertTriangle className="h-4 w-4 shrink-0" />A IA recomenda avaliação veterinária para os sinais de saúde identificados.</p>}
+      </footer>
+    </section>}
+
+    {summary && <section className="grid gap-3 sm:grid-cols-3">
+      <div className="rounded-xl border border-[#E3E9F5] bg-white p-4">
+        <p className="text-xs font-medium text-[#6B7488]">{summary.label}</p>
+        <p className="mt-1 text-2xl font-bold text-[#3A4256]">{number(summary.expected, metric.precision)} <span className="text-sm font-medium">{metric.unit}</span></p>
+        {changePercent !== null && <p className={`mt-1 flex items-center gap-1 text-xs font-semibold ${changePercent < 0 ? 'text-amber-700' : 'text-green-700'}`}><TrendIcon className="h-3.5 w-3.5" />{changePercent > 0 ? '+' : ''}{number(changePercent, 1)}% face à referência recente</p>}
+      </div>
+      <div className="rounded-xl border border-[#E3E9F5] bg-white p-4">
+        <p className="text-xs font-medium text-[#6B7488]">Intervalo estimado</p>
+        <p className="mt-1 text-2xl font-bold text-[#3A4256]">{number(summary.low, metric.precision)}–{number(summary.high, metric.precision)} <span className="text-sm font-medium">{metric.unit}</span></p>
+        <p className="mt-1 text-xs text-[#9AA4BA]">Faixa aproximada; não é uma garantia.</p>
+      </div>
+      <div className="rounded-xl border border-[#E3E9F5] bg-white p-4">
+        <p className="text-xs font-medium text-[#6B7488]">Confiança e amostra</p>
+        <p className="mt-1 text-2xl font-bold capitalize text-[#3A4256]">{forecast.confidence}</p>
+        <p className="mt-1 text-xs text-[#9AA4BA]">{forecast.sampleDays} dias com registos · atualizado {forecast.lastDate ? formatDate(forecast.lastDate) : '—'}</p>
+      </div>
+    </section>}
+
+    <section className="rounded-2xl border border-[#E3E9F5] bg-white p-5 shadow-sm sm:p-6">
+      <div className="mb-4 flex flex-wrap items-start justify-between gap-3">
+        <div>
+          <div className="flex items-center gap-2 text-[#53602E]"><BarChart3 className="h-4 w-4" /><h2 className="font-bold text-[#3A4256]">{metric.label}: tendência estatística</h2></div>
+          <p className="mt-1 text-sm text-[#6B7488]">{selectedBatchId ? `Lote ${availableBatches.find((batch) => batch.id === selectedBatchId)?.batch_code}` : 'Todos os lotes ativos'} · últimos {periodDays} dias</p>
+        </div>
+        <div className="rounded-lg bg-[#F4F7FE] px-3 py-2 text-right">
+          <span className="text-xs text-[#6B7488]">Dias com dados</span>
+          <p className="font-bold text-[#3A4256]">{history.length}</p>
+        </div>
+      </div>
+
+      {loading ? <div className="flex h-64 items-center justify-center gap-2 text-sm text-[#6B7488]"><RefreshCw className="h-4 w-4 animate-spin" />A carregar histórico…</div>
+        : error ? <div role="alert" className="rounded-lg bg-amber-50 p-4 text-sm text-amber-900">{error}</div>
+          : history.length === 0 ? <div className="flex h-64 flex-col items-center justify-center rounded-xl bg-[#F4F7FE] text-center"><Activity className="h-8 w-8 text-[#9AA4BA]" /><p className="mt-3 text-sm font-medium text-[#3A4256]">Ainda não há dados para esta previsão.</p><p className="mt-1 text-xs text-[#6B7488]">Registe {metric.label.toLowerCase()} no período selecionado e tente novamente.</p></div>
+            : <>
+              {!forecast.ready && <p role="status" className="mb-3 rounded-lg bg-amber-50 p-3 text-sm text-amber-900">{forecast.reason}</p>}
+              <AreaDotChart valueLabel="Registado" targetLabel="Previsão" unit={` ${metric.unit}`} decimals={metric.precision} height={300} data={chartData} />
+              {forecast.ready && <div className="mt-5 overflow-x-auto rounded-lg border border-[#E3E9F5]">
+                <table className="w-full text-sm">
+                  <thead className="bg-[#F4F7FE] text-left text-xs uppercase text-[#6B7488]"><tr><th className="px-4 py-3">Data</th><th className="px-4 py-3 text-right">Previsto</th><th className="px-4 py-3 text-right">Intervalo</th></tr></thead>
+                  <tbody>{forecast.points.map((point) => <tr key={point.date} className="border-t border-[#EDF1FB]"><td className="px-4 py-3 text-[#3A4256]">{formatDate(point.date)}</td><td className="px-4 py-3 text-right font-semibold text-[#3A4256]">{number(point.expected, metric.precision)} {metric.unit}</td><td className="px-4 py-3 text-right text-[#6B7488]">{number(point.low, metric.precision)}–{number(point.high, metric.precision)} {metric.unit}</td></tr>)}</tbody>
+                </table>
+              </div>}
+            </>}
+      <p className="mt-4 border-t border-[#EDF1FB] pt-3 text-xs leading-5 text-[#6B7488]">Esta projeção matemática local complementa a análise integrada com IA. A previsão é uma referência, não uma garantia; a análise Gemini só é executada quando solicitada acima.</p>
     </section>
   </div>
 }

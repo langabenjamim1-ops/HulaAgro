@@ -69,7 +69,7 @@ export async function getFarmData(input: { topic?: Topic; days?: number; batch_c
   const matchingBatchId = input.batch_code ? batchIds[0] : undefined
   const include = (value: Topic) => topic === 'overview' || topic === value
   const result: Record<string, unknown> = { topic, period_days: days, batches: selected }
-  if (include('production')) result.production = await rows('production_records', 'batch_id,record_date,eggs_produced,laying_rate,mortality_count,average_weight,feed_consumption,water_consumption,notes', days, farmId, matchingBatchId)
+  if (include('production')) result.production = await rows('production_records', 'batch_id,record_date,eggs_produced,mortality_count,average_weight,feed_consumption,water_consumption,notes', days, farmId, matchingBatchId)
   if (include('health')) result.health = await rows('health_records', 'batch_id,record_date,health_status,disease_name,medication_applied,birds_affected,birds_recovered,notes', days, farmId, matchingBatchId)
   if (include('environment')) {
     result.environment = await rows('environmental_monitoring', 'batch_id,record_date,record_time,temperature,humidity,ventilation_status,air_quality,energy_consumption,water_temperature,notes', days, farmId, matchingBatchId)
@@ -107,4 +107,44 @@ export async function getSystemStatus(farmId: string, platformAdmin = false) {
   else if (!process.env.WIALON_TOKEN?.trim()) status.wialon = 'não configurado'
   else try { const session = await getWialonSession(); const units = await getWialonUnits(session); status.wialon = 'conectado'; status.wialon_units = units.length; status.connected_units = units.filter((u) => u.connected).length } catch (error) { status.wialon = `erro de conexão: ${error instanceof Error ? error.message : 'desconhecido'}` }
   return status
+}
+
+export async function generateFarmSummary() {
+  const { farmId, platformAdmin } = await getAuthenticatedFarmContext()
+  const data = await getFarmData({ topic: 'overview', days: 30 }, farmId, platformAdmin)
+  const batches = Array.isArray(data.batches) ? data.batches : []
+  const production = Array.isArray(data.production) ? data.production : []
+  const costs = Array.isArray(data.costs) ? data.costs : []
+
+  const activeBatches = batches.filter((batch) => {
+    if (typeof batch !== 'object' || batch === null) return false
+    const status = (batch as { status?: string }).status
+    return status !== 'closed' && status !== 'completed'
+  })
+  const activeBirds = activeBatches.reduce((total, batch) => {
+    const count = (batch as { birds_count?: number }).birds_count
+    return total + (typeof count === 'number' ? count : 0)
+  }, 0)
+  const recentMortality = production.filter((record) => {
+    if (typeof record !== 'object' || record === null) return false
+    const count = (record as { mortality_count?: number }).mortality_count
+    return typeof count === 'number' && count > 0
+  })
+  const feedStatus = production.filter((record) => {
+    if (typeof record !== 'object' || record === null) return false
+    const consumption = (record as { feed_consumption?: number }).feed_consumption
+    return typeof consumption === 'number' && consumption > 0
+  })
+  const financial = costs.map((record) => {
+    if (typeof record !== 'object' || record === null) return { amount: 0 }
+    return record as { amount?: number }
+  })
+
+  return {
+    flocks: activeBatches.length,
+    activeBirds,
+    recentMortality,
+    feedStatus,
+    financial,
+  }
 }

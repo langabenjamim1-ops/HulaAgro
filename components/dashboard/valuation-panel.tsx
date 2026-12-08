@@ -316,7 +316,7 @@ export default function ValuationPanel({ data, loading, error, service, filters,
 
   return <section aria-label="Custos e valorização" className="space-y-5">
     {/* Barra de filtros fixa */}
-    <div className="z-10 -mx-1 rounded-xl border md:sticky border-[#E3E9F5] bg-white/90 px-4 py-3 shadow-[0_4px_18px_rgba(65,65,77,0.07)] backdrop-blur supports-[backdrop-filter]:bg-white/75" style={{ top: 'calc(var(--dash-bar-h, 3.5rem) + var(--dash-sec-h, 2.9rem))' }}>
+    <div className="z-10 -mx-1 rounded-xl border border-[#E7EAE5] bg-white/95 px-4 py-3 backdrop-blur supports-[backdrop-filter]:bg-white/90 md:sticky" style={{ top: 'var(--dash-bar-h, 3.5rem)' }}>
       {!followsBar && <div className="flex flex-wrap items-center gap-2" role="group" aria-label="Período">
         <CalendarDays className="mr-1 h-4 w-4 text-[#6B7488]" aria-hidden="true" />
         {([['7', '7 dias'], ['14', '14 dias'], ['30', '30 dias'], ['90', '90 dias'], ['month', 'Este mês']] as [Exclude<Preset, 'custom'>, string][]).map(([key, label]) => <Chip key={key} active={filters.preset === key} onClick={() => setPreset(key)}>{label}</Chip>)}

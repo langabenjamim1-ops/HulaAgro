@@ -11,3 +11,13 @@ export function getSupabaseClient() {
   }
   return client
 }
+
+export function isSupabaseNetworkError(err: unknown): boolean {
+  if (!err || typeof err !== 'object') return false
+  const e = err as { name?: string; status?: number; message?: string }
+  return (
+    e.name === 'AuthRetryableFetchError' ||
+    e.status === 0 ||
+    /failed to fetch|network/i.test(e.message || '')
+  )
+}

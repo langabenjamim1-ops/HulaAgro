@@ -35,6 +35,7 @@ export async function PUT(request: NextRequest, { params }: Ctx) {
     if ('amount' in body) { const v = toNumber(body.amount); if (v === null || v < 0) return bad('O valor tem de ser um número igual ou maior que 0.'); update.amount = v }
     if ('description' in body) update.description = cleanText(body.description)
     if ('supplier_name' in body) update.supplier_name = cleanText(body.supplier_name)
+    if ('notes' in body) update.notes = cleanText(body.notes)
     if ('currency' in body) update.currency = (cleanText(body.currency) || 'MZN').toUpperCase().slice(0, 3)
     if ('record_date' in body) { const v = cleanDate(body.record_date); if (!v) return bad('Data inválida.'); update.record_date = v }
     if ('batch_id' in body) {
@@ -44,10 +45,11 @@ export async function PUT(request: NextRequest, { params }: Ctx) {
     }
     if (Object.keys(update).length === 0) return bad('Nada para atualizar.')
 
-    const { data, error } = await admin.from('cost_records').update(update).eq('id', id).eq('farm_id', farmId).select().maybeSingle()
+    const { data, error } = await admin.from('cost_records').update(update).eq('id', id).eq('farm_id', farmId).select('*, batches(id, batch_code)').maybeSingle()
     if (error) return bad(error.message, 400)
     if (!data) return bad('Custo não encontrado.', 404)
-    return NextResponse.json(data)
+    const batch = (data as Record<string, unknown>).batches as { batch_code?: string } | null | undefined
+    return NextResponse.json({ ...data, batch_code: batch?.batch_code ?? null })
   } catch (error) {
     return failure(error, 'Falha ao atualizar o custo')
   }

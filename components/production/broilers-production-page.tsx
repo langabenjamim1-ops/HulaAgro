@@ -268,14 +268,11 @@ export function BroilersProductionPage() {
   const rangeText = data ? `${shortDate(data.from)} a ${shortDate(data.to)}` : ''
 
   return <div className="space-y-6 pb-8">
-    <section className="flex flex-col justify-between gap-4 rounded-[20px] bg-primary p-6 text-white sm:flex-row sm:items-center sm:p-8">
-      <div className="flex items-start gap-3">
-        <span className="rounded-xl bg-white/10 p-3"><Activity className="h-5 w-5" aria-hidden="true" /></span>
-        <div><p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#D5DDEE]">Gestão integrada</p><h1 className="mt-1 text-2xl font-bold sm:text-3xl">Produção de frangos de corte</h1><p className="mt-2 max-w-2xl text-sm leading-6 text-[#E3E9F5]">Registos de peso, ração, água e mortalidade de todos os lotes de corte, com os indicadores que alimentam o painel.</p></div>
-      </div>
+    <section className="flex flex-col justify-between gap-4 border-b border-[#E3E9F5] pb-4 sm:flex-row sm:items-center">
+      <div><h1 className="text-2xl font-bold text-[#3A4256]">Produção de frangos de corte</h1><p className="mt-1 max-w-2xl text-sm leading-6 text-[#6B7488]">Registos de peso, ração, água e mortalidade de todos os lotes de corte, com os indicadores que alimentam o painel.</p></div>
       <div className="flex flex-wrap gap-2">
-        <button type="button" onClick={reload} disabled={loading} className="inline-flex items-center justify-center gap-2 rounded-lg bg-white/15 px-4 py-2.5 text-sm font-bold text-white hover:bg-white/25 disabled:opacity-60"><RefreshCw className={`h-4 w-4 ${loading ? 'animate-spin' : ''}`} aria-hidden="true" />Atualizar</button>
-        <button type="button" onClick={() => { setEntryBatch(batch); setEntryOpen((value) => !value) }} className="inline-flex items-center justify-center gap-2 rounded-lg bg-white px-4 py-2.5 text-sm font-bold text-brand-ink hover:bg-brand-tint">{entryOpen ? <X className="h-4 w-4" aria-hidden="true" /> : <Plus className="h-4 w-4" aria-hidden="true" />}{entryOpen ? 'Fechar registo' : 'Novo registo'}</button>
+        <button type="button" onClick={reload} disabled={loading} className="inline-flex items-center justify-center gap-2 rounded-lg border border-[#E3E9F5] bg-white px-4 py-2.5 text-sm font-semibold text-[#3A4256] hover:bg-[#F4F7FE] disabled:opacity-60"><RefreshCw className={`h-4 w-4 ${loading ? 'animate-spin' : ''}`} aria-hidden="true" />Atualizar</button>
+        <button type="button" onClick={() => { setEntryBatch(batch); setEntryOpen((value) => !value) }} className="inline-flex items-center justify-center gap-2 rounded-lg bg-green-500 px-4 py-2.5 text-sm font-semibold text-white hover:bg-green-600">{entryOpen ? <X className="h-4 w-4" aria-hidden="true" /> : <Plus className="h-4 w-4" aria-hidden="true" />}{entryOpen ? 'Fechar registo' : 'Novo registo'}</button>
       </div>
     </section>
 

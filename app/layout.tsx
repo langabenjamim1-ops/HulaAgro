@@ -1,15 +1,15 @@
 import React from "react"
 import type { Metadata, Viewport } from 'next'
-import { Montserrat, JetBrains_Mono, Bitter } from 'next/font/google'
+import { Inter, Manrope, JetBrains_Mono } from 'next/font/google'
 import { Analytics } from '@vercel/analytics/next'
 import { AviculturaChatbot } from '@/components/ai/avicultura-chatbot'
 import { InstallButton } from '@/components/pwa/install-button'
 import { OfflineIndicator } from '@/components/pwa/offline-indicator'
 import './globals.css'
 
-const montserrat = Montserrat({ subsets: ["latin"], variable: '--font-montserrat' });
+const manrope = Manrope({ subsets: ['latin'], variable: '--font-manrope' })
+const inter = Inter({ subsets: ['latin'], variable: '--font-inter' });
 const jetbrainsMono = JetBrains_Mono({ subsets: ["latin"], variable: '--font-mono' });
-const bitter = Bitter({ subsets: ["latin"], weight: ['600', '700'], variable: '--font-serif' });
 
 export const metadata: Metadata = {
   title: 'HULA AGRO - Gestão Avícola Inteligente',
@@ -41,7 +41,7 @@ export const metadata: Metadata = {
 }
 
 export const viewport: Viewport = {
-  themeColor: '#3A4256',
+  themeColor: '#34472D',
   width: 'device-width',
   initialScale: 1,
   viewportFit: 'cover',
@@ -54,7 +54,7 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="pt-BR" className="bg-background">
-      <body className={`${montserrat.variable} ${jetbrainsMono.variable} ${bitter.variable} font-sans antialiased overflow-hidden`}>
+      <body className={`${inter.variable} ${manrope.variable} ${jetbrainsMono.variable} font-sans antialiased overflow-hidden`}>
         <OfflineIndicator />
         {children}
         <InstallButton />

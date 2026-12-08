@@ -15,7 +15,6 @@ import {
   LayoutDashboard,
   Settings,
   ShoppingCart,
-  Sparkles,
   Stethoscope,
   Store,
   Thermometer,
@@ -41,8 +40,8 @@ const NAV: NavGroup[] = [
     items: [
       { label: 'Lotes', href: '/modules/batches', icon: Layers },
       { label: 'Produção', href: '/modules/production', icon: Egg },
-      { label: 'Análise da produção', href: '/modules/production-analysis/overview', match: '/modules/production-analysis', icon: TrendingUp },
-      { label: 'Manejo diário', href: '/modules/daily-management/records', match: '/modules/daily-management', icon: ClipboardList },
+      { label: 'Análise da produção', href: '/modules/production-analysis', match: '/modules/production-analysis', icon: TrendingUp },
+      { label: 'Manejo diário', href: '/modules/daily-management', match: '/modules/daily-management', icon: ClipboardList },
       { label: 'Nutrição', href: '/modules/nutrition', icon: Wheat },
     ],
   },
@@ -61,14 +60,14 @@ const NAV: NavGroup[] = [
       { label: 'Compras', href: '/modules/purchases', icon: ShoppingCart },
       { label: 'Abastecimentos', href: '/modules/supplies', icon: Fuel },
       { label: 'Recursos humanos', href: '/modules/hr', icon: Users },
-      { label: 'Frota Wialon', href: '/modules/wialon', icon: Truck },
+      { label: 'Frota', href: '/modules/wialon', icon: Truck },
     ],
   },
   {
     title: 'Inteligência',
     items: [
       { label: 'Análises', href: '/modules/analysis', icon: Activity },
-      { label: 'Previsões com IA', href: '/modules/ai-predictions', icon: Sparkles, badge: 'IA' },
+      { label: 'Previsões com IA', href: '/modules/ai-predictions', icon: TrendingUp, badge: 'IA' },
     ],
   },
   {

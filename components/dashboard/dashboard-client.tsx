@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState } from 'react'
 import Link from 'next/link'
-import { Activity, AlertTriangle, Bell, BellOff, Bird, Boxes, ChartNoAxesCombined, ClipboardList, Egg, Menu, Percent, Scale, Settings, SlidersHorizontal, Stethoscope, Truck, Wallet, X } from 'lucide-react'
+import { Activity, AlertTriangle, Bell, BellOff, Bird, Boxes, ChartNoAxesCombined, ClipboardList, Droplets, Egg, Menu, Percent, Scale, Settings, SlidersHorizontal, Stethoscope, Truck, Wallet, X } from 'lucide-react'
 import { TimelineChart } from '@/components/charts/timeline-chart'
 import { ChartCard, KpiTile, RangeBar, Section, addDaysIso, rangeFor, type Range } from '@/components/dashboard/dash-ui'
 import Sidebar from '@/components/sidebar/sidebar'
@@ -10,14 +10,19 @@ import WialonMapPanel from '@/components/wialon/wialon-map-panel'
 import LayersAnalysisPanel from '@/components/dashboard/layers-analysis-panel'
 import ValuationPanel, { SERVICE_LABELS, defaultFilters, valuationUrl, type Filters, type Prices, type Service, type ValuationData } from '@/components/dashboard/valuation-panel'
 import { getClientJson, invalidateClientData } from '@/lib/client-data'
+import { criterionById, gradesTotal, readCriterionId, readGrades } from '@/lib/classification'
 
 type Row = Record<string, unknown>
-type Summary = { batches: Row[]; production: Row[]; daily: Row[]; costs: Row[]; nutrition: Row[]; alerts: Row[]; lastDay: Row[] }
+type Summary = { batches: Row[]; production: Row[]; management: Row[]; classifications: Row[]; daily: Row[]; costs: Row[]; nutrition: Row[]; alerts: Row[]; lastDay: Row[] }
+type ClassStat = { key: string; label: string; quantity: number; value: number; pricedUnits: number }
 
-const emptySummary: Summary = { batches: [], production: [], daily: [], costs: [], nutrition: [], alerts: [], lastDay: [] }
+const emptySummary: Summary = { batches: [], production: [], management: [], classifications: [], daily: [], costs: [], nutrition: [], alerts: [], lastDay: [] }
+const KPI_ICON_CLASS = 'bg-[#F1F3EB] text-[#53602E]'
+const DASHBOARD_CARD_CLASS = '!rounded-xl !border !border-[#E7EAE5] !shadow-none !p-4'
 const localDate = (date = new Date()) => `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`
 const numeric = (value: unknown) => Number(value) || 0
 const dateOf = (row: Row) => String(row.record_date || '').slice(0, 10)
+const classificationDateOf = (row: Row) => String(row.classification_date || '').slice(0, 10)
 const sumBy = (rows: Row[], field: string) => rows.reduce((sum, row) => sum + numeric(row[field]), 0)
 const shortDate = (date: string) => new Date(`${date}T12:00:00`).toLocaleDateString('pt-MZ', { day: '2-digit', month: '2-digit' })
 const number = (value: number, digits = 0) => value.toLocaleString('pt-MZ', { minimumFractionDigits: digits, maximumFractionDigits: digits })
@@ -31,7 +36,7 @@ const quickLinks = [
   { name: 'Manejo diário', href: '/modules/daily-management', icon: ClipboardList },
   { name: 'Compras e stock', href: '/modules/purchases', icon: Boxes },
   { name: 'Custos', href: '/modules/costs', icon: Wallet },
-  { name: 'Frota Wialon', href: '/modules/wialon', icon: Truck },
+  { name: 'Frota', href: '/modules/wialon', icon: Truck },
   { name: 'Análises', href: '/modules/analysis', icon: ChartNoAxesCombined },
 ]
 
@@ -72,17 +77,17 @@ export default function DashboardClient() {
   useEffect(() => {
     let cancelled = false
     setRefetching(true)
-    getClientJson<Partial<Summary>>(`/api/dashboard/summary?from=${fetchFrom}`)
+    getClientJson<Partial<Summary>>(`/api/dashboard/summary?from=${fetchFrom}&to=${range.to}`)
       .then((summary) => { if (!cancelled) setData({
-        batches: asArray(summary.batches), production: asArray(summary.production), daily: asArray(summary.daily),
+        batches: asArray(summary.batches), production: asArray(summary.production), management: asArray(summary.management), classifications: asArray(summary.classifications), daily: asArray(summary.daily),
         costs: asArray(summary.costs), nutrition: asArray(summary.nutrition), alerts: asArray(summary.alerts), lastDay: asArray(summary.lastDay),
       }) })
       .catch((error) => console.error('Falha ao carregar o resumo do painel:', error))
       .finally(() => { if (!cancelled) { setLoading(false); setRefetching(false) } })
     return () => { cancelled = true }
-  }, [fetchFrom])
+  }, [fetchFrom, range.to])
 
-  // A barra fixa pode quebrar em várias linhas: mede-se a altura real para os cabeçalhos de secção ficarem logo por baixo.
+  // A barra de filtros fixa pode quebrar em várias linhas; mede-se a altura para o filtro da valorização não a cobrir.
   useEffect(() => {
     const bar = barRef.current, main = mainRef.current
     if (!bar || !main) return
@@ -137,7 +142,8 @@ export default function DashboardClient() {
     return {
       ...data,
       batches: data.batches.filter((row) => String(row.bird_type || '') === service),
-      production: data.production.filter(inScope), daily: data.daily.filter(inScope), costs: data.costs.filter(inScope),
+      production: data.production.filter(inScope), management: data.management.filter(inScope), daily: data.daily.filter(inScope), costs: data.costs.filter(inScope),
+      classifications: data.classifications.filter((row) => String(row.bird_type || '') === service),
       nutrition: data.nutrition.filter(inScope), lastDay: data.lastDay.filter(inScope),
     }
   }, [data, service])
@@ -147,12 +153,53 @@ export default function DashboardClient() {
     return (['all', 'layers', 'broilers', ...(hasBreeders || service === 'breeders' ? ['breeders'] : [])] as Service[])
   }, [data.batches, service])
 
+  const classificationStats = useMemo(() => {
+    const records = scoped.classifications.filter((row) => {
+      const date = classificationDateOf(row)
+      return date && date >= range.from && date <= range.to
+    })
+    const classes = new Map<string, ClassStat>()
+    let totalUnits = 0
+    let pricedUnits = 0
+    let totalValue = 0
+
+    for (const row of records) {
+      const grades = readGrades(row.classification_details)
+      totalUnits += numeric(row.total_birds) || gradesTotal(grades)
+      const criterionId = readCriterionId(row.classification_details)
+      const criterion = criterionById(criterionId)
+      const typeLabel = row.classification_type === 'eggs' ? 'Ovos' : 'Aves'
+
+      for (const grade of grades) {
+        const key = `${String(row.classification_type)}:${criterionId ?? 'other'}:${grade.name}`
+        const label = `${criterion?.label ?? typeLabel} · ${grade.name}`
+        const item = classes.get(key) ?? { key, label, quantity: 0, value: 0, pricedUnits: 0 }
+        item.quantity += grade.quantity
+        if (grade.price !== undefined) {
+          const value = grade.quantity * grade.price
+          item.value += value
+          item.pricedUnits += grade.quantity
+          pricedUnits += grade.quantity
+          totalValue += value
+        }
+        classes.set(key, item)
+      }
+    }
+
+    const hasPrices = pricedUnits > 0
+    const classRows = [...classes.values()]
+      .sort((a, b) => hasPrices ? b.value - a.value || b.quantity - a.quantity : b.quantity - a.quantity)
+      .slice(0, 8)
+
+    return { classificationCount: records.length, totalUnits, pricedUnits, totalValue, hasPrices, classes: classRows }
+  }, [scoped.classifications, range.from, range.to])
+
   const metrics = useMemo(() => {
     const today = localDate()
     const activeBatches = scoped.batches.filter((row) => row.status === 'active')
     const activeBirds = sumBy(activeBatches, 'alive_count')
-    // A taxa de postura usa só as poedeiras; se não houver lotes de poedeiras, usa todos os lotes ativos.
-    const layerBirds = service === 'all' ? sumBy(activeBatches.filter((row) => String(row.bird_type || '').toLowerCase() === 'layers'), 'alive_count') || activeBirds : activeBirds
+    // Poedeiras e reprodutoras contribuem para a taxa de postura.
+    const layerBirds = service === 'all' ? sumBy(activeBatches.filter((row) => ['layers', 'breeders'].includes(String(row.bird_type || '').toLowerCase())), 'alive_count') || activeBirds : activeBirds
 
     // Produção: se hoje ainda não há registos, mostra o último dia com registos.
     const allProduction = [...scoped.production, ...scoped.lastDay]
@@ -191,7 +238,7 @@ export default function DashboardClient() {
 
   // Primeiro dia com registos (para o "Tudo" e para o campo "De").
   const earliest = useMemo(() => {
-    const dates = [...data.production, ...data.nutrition, ...data.daily].map(dateOf).filter(Boolean).sort()
+    const dates = [...data.production, ...data.nutrition, ...data.daily, ...data.management].map(dateOf).filter(Boolean).sort()
     return dates[0] ?? null
   }, [data])
   const effectiveFrom = range.preset === 'ALL' ? earliest || range.to : range.from
@@ -200,6 +247,7 @@ export default function DashboardClient() {
   const series = useMemo(() => {
     const sumMap = (rows: Row[], field: string) => { const map = new Map<string, number>(); for (const row of rows) { const d = dateOf(row); if (d) map.set(d, (map.get(d) || 0) + numeric(row[field])) } return map }
     const eggs = sumMap(scoped.production, 'eggs_produced'), prodDead = sumMap(scoped.production, 'mortality_count'), dailyDead = sumMap(scoped.daily, 'mortality_count')
+    const managementWater = sumMap(scoped.management, 'water_consumption_liters')
     const nutrition = sumMap(scoped.nutrition, 'consumption_kg'), prodFeed = sumMap(scoped.production, 'feed_consumption')
     const nutritionDates = new Set(scoped.nutrition.map(dateOf))
     const dates: string[] = []
@@ -210,8 +258,27 @@ export default function DashboardClient() {
       mortes: dates.map((date) => ({ date, value: Math.max(prodDead.get(date) || 0, dailyDead.get(date) || 0) || null })),
       // Nutrição, se houver registos nesse dia; senão a ração registada no formulário do lote (sem somar as duas).
       ração: dates.map((date) => ({ date, value: (nutritionDates.has(date) ? nutrition.get(date) : prodFeed.get(date)) || null })),
+      águaManejo: dates.map((date) => ({ date, value: managementWater.get(date) || null })),
     }
   }, [scoped, effectiveFrom, range.to])
+
+  const managementMetrics = useMemo(() => {
+    const rows = scoped.management.filter((row) => {
+      const date = dateOf(row)
+      return date >= range.from && date <= range.to
+    })
+    const newest = (items: Row[]) => items.sort((a, b) => dateOf(b).localeCompare(dateOf(a)))[0] ?? null
+    const latestWeight = newest(rows.filter((row) => row.average_weight_grams != null))
+    const latestWaterStatus = newest(rows.filter((row) => Boolean(row.water_quality_status)))
+    return {
+      recordCount: rows.length,
+      waterLiters: sumBy(rows, 'water_consumption_liters'),
+      hasWater: rows.some((row) => row.water_consumption_liters != null),
+      mortality: sumBy(rows, 'mortality_count'),
+      latestWeight,
+      latestWaterStatus: latestWaterStatus ? String(latestWaterStatus.water_quality_status) : null,
+    }
+  }, [scoped.management, range.from, range.to])
   const rangeDays = series.ovos.length
   const rangeText = `${rangeDays} ${rangeDays === 1 ? 'dia' : 'dias'} · ${shortDate(effectiveFrom)} a ${shortDate(range.to)}`
 
@@ -236,20 +303,21 @@ export default function DashboardClient() {
     ? { label: 'Aves alojadas', value: loading ? '—' : number(metrics.activeBirds), delta: null as number | null, good: true }
     : { label: `Ovos ${dayLabel}`, value: loading || !metrics.hasProduction ? '—' : number(metrics.eggs), delta: metrics.prevEggs ? ((metrics.eggs - metrics.prevEggs) / metrics.prevEggs) * 100 : null, good: true }
   const loadingTile = loading
+  const maxClassMetric = Math.max(0, ...classificationStats.classes.map((item) => classificationStats.hasPrices ? item.value : item.quantity))
 
-  return <div className="fixed inset-0 flex bg-background font-sans text-foreground">
+  return <div className="fixed inset-0 flex bg-white font-dashboard text-foreground">
     <div className="hidden h-full lg:block"><Sidebar /></div>
     {mobileOpen && <div className="fixed inset-0 z-50 flex lg:hidden"><button aria-label="Fechar navegação" className="absolute inset-0 bg-black/40" onClick={() => setMobileOpen(false)} /><div className="relative h-full"><button onClick={() => setMobileOpen(false)} aria-label="Fechar menu" className="absolute right-2 top-2 z-10 rounded bg-[#5F5E73] p-2 text-white"><X className="h-4 w-4" /></button><Sidebar /></div></div>}
     <div className="flex min-w-0 flex-1 flex-col overflow-hidden">
-      <header className="flex h-16 shrink-0 items-center justify-between border-b border-[#E3E9F5] bg-white px-4 shadow-sm sm:px-6 lg:px-8"><div className="flex items-center gap-3"><button className="rounded-lg p-2 hover:bg-[#F4F7FE] lg:hidden" aria-label="Abrir navegação" onClick={() => setMobileOpen(true)}><Menu className="h-5 w-5" /></button><span className="text-sm font-bold">HULA Agro</span><span className="text-sm text-[#6B7488]">/</span><span className="text-sm text-[#6B7488]">Painel de gestão</span></div><Link href="/modules/configuration" className="rounded-lg p-2 text-[#6B7488] hover:bg-[#F4F7FE]" aria-label="Configurações"><Settings className="h-5 w-5" /></Link></header>
-      <main ref={mainRef} className="flex-1 overflow-y-auto px-4 pb-6 sm:px-6 lg:px-8 lg:pb-8" style={{ ['--dash-bar-h' as string]: '3.5rem', ['--dash-sec-h' as string]: '2.9rem' }}>
-        <div className="mx-auto max-w-[1680px]">
+      <header className="flex h-14 shrink-0 items-center justify-between border-b border-[#E7EAE5] bg-white px-3 sm:px-5 lg:px-6"><div className="flex items-center gap-3"><button className="rounded-lg p-2 hover:bg-[#F4F7FE] lg:hidden" aria-label="Abrir navegação" onClick={() => setMobileOpen(true)}><Menu className="h-5 w-5" /></button><span className="text-sm font-bold">HULA Agro</span><span className="text-sm text-[#6B7488]">/</span><span className="text-sm text-[#6B7488]">Painel de gestão</span></div><Link href="/modules/configuration" className="rounded-lg p-2 text-[#6B7488] hover:bg-[#F4F7FE]" aria-label="Configurações"><Settings className="h-5 w-5" /></Link></header>
+      <main ref={mainRef} className="flex-1 overflow-y-auto px-3 pb-5 sm:px-5 lg:px-6 lg:pb-6" style={{ ['--dash-bar-h' as string]: '3.5rem' }}>
+        <div className="mx-auto max-w-[1440px]">
 
         {/* Barra fixa: número principal + tipo de serviço + período. Fica sempre visível ao rolar. */}
-        <div ref={barRef} className="sticky top-0 z-30 -mx-4 border-b border-[#E3E9F5] bg-white/95 px-4 py-2.5 shadow-[0_4px_16px_rgba(65,65,77,0.08)] backdrop-blur supports-[backdrop-filter]:bg-white/85 sm:-mx-6 sm:px-6 lg:-mx-8 lg:px-8" aria-label="Filtros do painel">
+        <div ref={barRef} className="sticky top-0 z-30 -mx-3 border-b border-[#E7EAE5] bg-white/95 px-3 py-2 backdrop-blur supports-[backdrop-filter]:bg-white/90 sm:-mx-5 sm:px-5 lg:-mx-6 lg:px-6" aria-label="Filtros do painel">
           <div className="flex flex-wrap items-center gap-x-6 gap-y-2">
             <div className="flex min-w-0 items-baseline gap-2.5" aria-live="polite">
-              <span className="text-[26px] font-bold leading-none tabular-nums" style={{ color: '#272D3B' }}>{keyFigure.value}</span>
+              <span className="text-[23px] font-bold leading-none tabular-nums" style={{ color: '#272D3B' }}>{keyFigure.value}</span>
               {keyFigure.delta !== null && Math.abs(keyFigure.delta) >= 0.05 && <span className={`text-xs font-semibold ${keyFigure.delta > 0 ? 'text-[#1E9E7E]' : 'text-[#D96970]'}`}>{keyFigure.delta > 0 ? '▲' : '▼'} {number(Math.abs(keyFigure.delta), 1)}%</span>}
               <span className="truncate text-sm font-semibold text-[#272D3B]">{keyFigure.label}<span className="hidden sm:inline"><span className="mx-1.5 text-[#B9C6C3]">|</span><span className="font-bold text-brand-ink">{SERVICE_LABELS[service]}</span></span></span>
             </div>
@@ -262,8 +330,8 @@ export default function DashboardClient() {
           </div>
         </div>
 
-        <div className="space-y-8 pt-6">
-        <section className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end"><div><p className="text-xs font-semibold uppercase tracking-[0.16em] text-brand-ink">{new Intl.DateTimeFormat('pt-MZ', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }).format(new Date())}</p><h1 className="mt-2 text-2xl font-bold tracking-tight text-[#272D3B] sm:text-3xl">Resumo da exploração</h1><p className="mt-2 text-sm text-[#6B7488]">Indicadores calculados a partir dos registos do sistema · {SERVICE_LABELS[service]}.</p></div><Link href="/modules/batches/create" className="inline-flex items-center justify-center gap-2 rounded-lg bg-primary px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-brand-hover sm:hidden">+ Novo lote</Link></section>
+        <div className="space-y-6 pt-5">
+        <section className="flex flex-col justify-between gap-3 sm:flex-row sm:items-end"><div><p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-brand-ink">{new Intl.DateTimeFormat('pt-MZ', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }).format(new Date())}</p><h1 className="mt-1.5 text-xl font-bold tracking-tight text-[#272D3B] sm:text-2xl">Resumo da exploração</h1><p className="mt-1.5 text-sm text-[#6B7488]">Indicadores calculados a partir dos registos do sistema · {SERVICE_LABELS[service]}.</p></div><Link href="/modules/batches/create" className="inline-flex items-center justify-center gap-2 rounded-lg bg-primary px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-brand-hover sm:hidden">+ Novo lote</Link></section>
 
         {!loading && (alerts.length > 0
           ? <Section id="alertas" title="Alertas ativos" badge={String(alerts.length)} icon={<Bell className={`h-4 w-4 ${criticalCount > 0 ? 'text-[#C0383F]' : 'text-[#B85F0A]'}`} />}
@@ -276,35 +344,35 @@ export default function DashboardClient() {
           : <section className="flex items-center gap-2 rounded-xl border border-[#D5EFE6] bg-[#F3FBF8] px-4 py-3 text-sm text-[#1E7F66]"><BellOff className="h-4 w-4" />Sem alertas ativos neste momento.</section>)}
 
         <Section id="indicadores" title="Indicadores-chave" icon={<Activity className="h-4 w-4" />} right={<span>{SERVICE_LABELS[service]}</span>}>
-          <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-5">
-            <KpiTile label="Aves alojadas em lotes ativos" value={loading ? '—' : number(metrics.activeBirds)} icon={<Bird />} iconClass="bg-brand-tint text-brand-ink" tone="blue" loading={loadingTile}>
+          <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-5">
+            <KpiTile label="Aves alojadas em lotes ativos" value={loading ? '—' : number(metrics.activeBirds)} icon={<Bird />} iconClass={KPI_ICON_CLASS} loading={loadingTile} className={DASHBOARD_CARD_CLASS}>
               <p className="text-xs text-[#9AA4BA]">Soma das aves vivas nos lotes ativos</p>
             </KpiTile>
 
             {service === 'broilers' ? <>
-              <KpiTile label="Biomassa viva de corte" value={valuationLoading || !valuation ? '—' : valuation.broilers.weight.biomass_kg > 0 ? `${number(valuation.broilers.weight.biomass_kg, 1)} kg` : '—'} icon={<Scale />} iconClass="bg-[#E1F7F0] text-[#1E9E7E]" loading={loading || valuationLoading}>
+              <KpiTile label="Biomassa viva de corte" value={valuationLoading || !valuation ? '—' : valuation.broilers.weight.biomass_kg > 0 ? `${number(valuation.broilers.weight.biomass_kg, 1)} kg` : '—'} icon={<Scale />} iconClass={KPI_ICON_CLASS} loading={loading || valuationLoading} className={DASHBOARD_CARD_CLASS}>
                 <p className="text-xs text-[#9AA4BA]">Aves vivas × último peso médio</p>
               </KpiTile>
-              <KpiTile label="Peso médio atual" value={valuationLoading || !valuation ? '—' : valuation.broilers.weight.avg_g ? `${number(valuation.broilers.weight.avg_g)} g` : '—'} icon={<Percent />} iconClass="bg-[#E8F0FB] text-[#3B6FB8]" loading={loading || valuationLoading}>
+              <KpiTile label="Peso médio atual" value={valuationLoading || !valuation ? '—' : valuation.broilers.weight.avg_g ? `${number(valuation.broilers.weight.avg_g)} g` : '—'} icon={<Percent />} iconClass={KPI_ICON_CLASS} loading={loading || valuationLoading} className={DASHBOARD_CARD_CLASS}>
                 <p className="text-xs text-[#9AA4BA]">{valuation && valuation.broilers.weight.batches_without_weight > 0 ? `${valuation.broilers.weight.batches_without_weight} lote(s) sem pesagem` : 'Média ponderada pelas aves vivas'}</p>
               </KpiTile>
             </> : <>
-              <KpiTile label={`Ovos registados ${dayLabel}`} value={loading ? '—' : metrics.hasProduction ? number(metrics.eggs) : '—'} icon={<Egg />} iconClass="bg-[#E1F7F0] text-[#1E9E7E]" loading={loadingTile}>
+              <KpiTile label={`Ovos registados ${dayLabel}`} value={loading ? '—' : metrics.hasProduction ? number(metrics.eggs) : '—'} icon={<Egg />} iconClass={KPI_ICON_CLASS} loading={loadingTile} className={DASHBOARD_CARD_CLASS}>
                 {metrics.hasProduction ? <Delta current={metrics.eggs} previous={metrics.prevEggs} upIsGood label={compareLabel} /> : <p className="text-xs text-[#9AA4BA]">Ainda sem registos de postura</p>}
                 {lastRecordNote && <p className="mt-1 text-xs text-[#B85F0A]">{lastRecordNote}</p>}
               </KpiTile>
-              <KpiTile label={`Taxa de postura ${dayLabel}`} value={loading ? '—' : metrics.hasProduction && metrics.activeBirds > 0 ? `${number(metrics.rate, 1)}%` : '—'} icon={<Percent />} iconClass="bg-[#E8F0FB] text-[#3B6FB8]" loading={loadingTile}>
+              <KpiTile label={`Taxa de postura ${dayLabel}`} value={loading ? '—' : metrics.hasProduction && metrics.activeBirds > 0 ? `${number(metrics.rate, 1)}%` : '—'} icon={<Percent />} iconClass={KPI_ICON_CLASS} loading={loadingTile} className={DASHBOARD_CARD_CLASS}>
                 {metrics.hasProduction && metrics.activeBirds > 0 && <Delta current={metrics.rate} previous={metrics.prevRate} upIsGood label={compareLabel} />}
                 <p className="mt-1 text-xs text-[#9AA4BA]">Ovos ÷ aves em lotes ativos</p>
               </KpiTile>
             </>}
 
-            <KpiTile label={`Mortalidade ${dayLabel}`} value={loading ? '—' : number(metrics.mortality)} icon={<AlertTriangle />} iconClass="bg-[#FCEBEC] text-[#D96970]" tone="pink" loading={loadingTile}>
+            <KpiTile label={`Mortalidade ${dayLabel}`} value={loading ? '—' : number(metrics.mortality)} icon={<AlertTriangle />} iconClass={KPI_ICON_CLASS} loading={loadingTile} className={DASHBOARD_CARD_CLASS}>
               <Delta current={metrics.mortality} previous={metrics.prevMortality} upIsGood={false} label={compareLabel} />
               <p className="mt-1 text-xs text-[#9AA4BA]">7 dias: {number(metrics.weekMortality)} aves ({number(metrics.weekMortalityRate, 2)}%)</p>
             </KpiTile>
 
-            <KpiTile label="Custos registados hoje" value={loading ? '—' : `MZN ${number(metrics.todayCosts, 2)}`} icon={<Wallet />} iconClass="bg-[#F0E9FB] text-[#7A55B8]" tone="violet" loading={loadingTile}>
+            <KpiTile label="Custos registados hoje" value={loading ? '—' : `MZN ${number(metrics.todayCosts, 2)}`} icon={<Wallet />} iconClass={KPI_ICON_CLASS} loading={loadingTile} className={DASHBOARD_CARD_CLASS}>
               <Delta current={metrics.todayCosts} previous={metrics.yesterdayCosts} upIsGood={false} label="vs ontem" />
               <p className="mt-1 text-xs text-[#9AA4BA]">7 dias: MZN {number(metrics.weekCosts, 2)}</p>
             </KpiTile>
@@ -312,11 +380,92 @@ export default function DashboardClient() {
         </Section>
 
         <Section id="producao" title="Produção e consumo" icon={<ChartNoAxesCombined className="h-4 w-4" />} right={<span aria-live="polite">{rangeText}</span>}>
-          <div className={`grid gap-4 xl:grid-cols-2 ${refetching ? 'opacity-70 transition-opacity' : ''}`}>
-            <ChartCard>{service === 'broilers'
+          <div className={`grid gap-3 xl:grid-cols-2 ${refetching ? 'opacity-70 transition-opacity' : ''}`}>
+            <ChartCard className={DASHBOARD_CARD_CLASS}>{service === 'broilers'
               ? <TimelineChart title="Mortalidade diária" subtitle={`Aves mortas · ${rangeText}`} data={series.mortes} unit=" aves" valueLabel="Mortes" decimals={0} empty="Sem mortalidade registada neste período." color="#D96970" />
               : <TimelineChart title="Produção de ovos" subtitle={`Registos · ${rangeText}`} data={series.ovos} valueLabel="Ovos" decimals={0} empty="Ainda não há dados de postura neste período." />}</ChartCard>
-            <ChartCard><TimelineChart title="Consumo de ração" subtitle={`Consumo diário em kg · ${rangeText}`} data={series['ração']} unit=" kg" valueLabel="Ração" decimals={1} empty="Ainda não há dados de consumo neste período." color="#1E9E7E" /></ChartCard>
+            <ChartCard className={DASHBOARD_CARD_CLASS}><TimelineChart title="Consumo de ração" subtitle={`Consumo diário em kg · ${rangeText}`} data={series['ração']} unit=" kg" valueLabel="Ração" decimals={1} empty="Ainda não há dados de consumo neste período." color="#1E9E7E" /></ChartCard>
+          </div>
+        </Section>
+
+        <Section id="manejo" title="Manejo diário" icon={<ClipboardList className="h-4 w-4" />} right={<><span>{rangeText}</span><Link href="/modules/daily-management" className="font-semibold text-brand-ink hover:underline">Abrir manejo →</Link></>}>
+          <div className={`space-y-3 ${refetching ? 'opacity-70 transition-opacity' : ''}`}>
+            <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-5">
+              <KpiTile label="Registos de manejo" value={loading ? '—' : number(managementMetrics.recordCount)} icon={<ClipboardList />} iconClass={KPI_ICON_CLASS} loading={loading || refetching} className={DASHBOARD_CARD_CLASS}>
+                <p className="text-xs text-[#9AA4BA]">Observações e medições no período</p>
+              </KpiTile>
+              <KpiTile label="Água registada no manejo" value={loading || !managementMetrics.hasWater ? '—' : `${number(managementMetrics.waterLiters, 1)} L`} icon={<Droplets />} iconClass={KPI_ICON_CLASS} loading={loading || refetching} className={DASHBOARD_CARD_CLASS}>
+                <p className="text-xs text-[#9AA4BA]">{managementMetrics.hasWater ? 'Total de registos de água no período' : 'Sem medições de água no período'}</p>
+              </KpiTile>
+              <KpiTile label="Último peso observado" value={loading || !managementMetrics.latestWeight ? '—' : `${number(numeric(managementMetrics.latestWeight.average_weight_grams), 0)} g`} icon={<Scale />} iconClass={KPI_ICON_CLASS} loading={loading || refetching} className={DASHBOARD_CARD_CLASS}>
+                <p className="text-xs text-[#9AA4BA]">{managementMetrics.latestWeight ? `Manejo · ${shortDate(dateOf(managementMetrics.latestWeight))}${managementMetrics.latestWeight.weight_uniformity != null ? ` · uniformidade ${number(numeric(managementMetrics.latestWeight.weight_uniformity), 1)}%` : ''}` : 'Sem pesagens de manejo no período'}</p>
+              </KpiTile>
+              <KpiTile label="Mortalidade registada no manejo" value={loading ? '—' : number(managementMetrics.mortality)} icon={<AlertTriangle />} iconClass={KPI_ICON_CLASS} loading={loading || refetching} className={DASHBOARD_CARD_CLASS}>
+                <p className="text-xs text-[#9AA4BA]">Detalhe da origem; não é somado outra vez ao KPI global</p>
+              </KpiTile>
+              <KpiTile label="Qualidade da água (último registo)" value={loading ? '—' : managementMetrics.latestWaterStatus ?? '—'} icon={<Droplets />} iconClass={KPI_ICON_CLASS} loading={loading || refetching} className={DASHBOARD_CARD_CLASS}>
+                <p className="text-xs text-[#9AA4BA]">Estado informado durante o manejo</p>
+              </KpiTile>
+            </div>
+            <ChartCard className={DASHBOARD_CARD_CLASS}>
+              <TimelineChart title="Consumo de água registado no manejo" subtitle={`Litros por dia · ${rangeText}`} data={series.águaManejo} unit=" L" valueLabel="Água" decimals={1} empty="Ainda não há registos de água neste período." color="#00A9C9" />
+            </ChartCard>
+          </div>
+        </Section>
+
+        <Section id="classificacao" title="Análise da classificação" icon={<Scale className="h-4 w-4" />} right={<><span>{rangeText}</span><Link href="/modules/production/classification" className="font-semibold text-brand-ink hover:underline">Ver classificações →</Link></>}>
+          <div className={`space-y-4 ${refetching ? 'opacity-70 transition-opacity' : ''}`}>
+            <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+              <KpiTile label="Registos de classificação" value={loading ? '—' : number(classificationStats.classificationCount)} icon={<Activity />} iconClass={KPI_ICON_CLASS} loading={loading || refetching} className={DASHBOARD_CARD_CLASS}>
+                <p className="text-xs text-[#9AA4BA]">No período e exploração selecionados</p>
+              </KpiTile>
+              <KpiTile label="Unidades classificadas" value={loading ? '—' : number(classificationStats.totalUnits)} icon={<Egg />} iconClass={KPI_ICON_CLASS} loading={loading || refetching} className={DASHBOARD_CARD_CLASS}>
+                <p className="text-xs text-[#9AA4BA]">Ovos e aves distribuídos por classe</p>
+              </KpiTile>
+              <KpiTile label="Valor potencial de venda" value={loading ? '—' : classificationStats.hasPrices ? `MZN ${number(classificationStats.totalValue, 2)}` : '—'} icon={<Wallet />} iconClass={KPI_ICON_CLASS} loading={loading || refetching} className={DASHBOARD_CARD_CLASS}>
+                {classificationStats.hasPrices
+                  ? <p className="text-xs text-[#6B7488]">Preço médio: MZN {number(classificationStats.totalValue / classificationStats.pricedUnits, 2)} por unidade</p>
+                  : <p className="text-xs text-[#9AA4BA]">Registe preços por classe para calcular o valor</p>}
+              </KpiTile>
+            </div>
+
+            <ChartCard className={DASHBOARD_CARD_CLASS}>
+              <div className="mb-4">
+                <h3 className="font-bold text-[#3A4256]">{classificationStats.hasPrices ? 'Valor estimado por classe' : 'Quantidade por classe'}</h3>
+                <p className="mt-1 text-xs text-[#6B7488]">Principais classes no período selecionado · até 8 classes</p>
+              </div>
+              {loading ? <div className="flex h-40 items-center justify-center text-sm text-[#6B7488]">A carregar classificações…</div>
+                : classificationStats.classes.length === 0 ? <div className="flex h-40 flex-col items-center justify-center gap-2 rounded-lg bg-[#F4F7FE] text-center text-sm text-[#6B7488]">
+                  <p>{classificationStats.classificationCount > 0 ? 'Há registos sem detalhe das classes neste período.' : 'Não há classificações neste período para estes filtros.'}</p>
+                  <Link href="/modules/production/classification" className="font-semibold text-brand-ink hover:underline">{classificationStats.classificationCount > 0 ? 'Consultar registos' : 'Registar classificação'}</Link>
+                </div>
+                : <div className="space-y-4">
+                  {classificationStats.classes.map((item) => {
+                    const metric = classificationStats.hasPrices ? item.value : item.quantity
+                    const width = maxClassMetric > 0 ? (metric / maxClassMetric) * 100 : 0
+                    return <div key={item.key}>
+                      <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+                        <div className="min-w-0">
+                          <p className="truncate text-sm font-semibold text-[#3A4256]" title={item.label}>{item.label}</p>
+                          <p className="text-xs text-[#6B7488]">{number(item.quantity)} unidades classificadas</p>
+                        </div>
+                        <div className="shrink-0 text-right">
+                          {classificationStats.hasPrices
+                            ? <><p className="text-sm font-bold tabular-nums text-[#1E7F66]">MZN {number(item.value, 2)}</p>{item.pricedUnits > 0 && <p className="text-xs text-[#6B7488]">MZN {number(item.value / item.pricedUnits, 2)} por unidade</p>}</>
+                            : <p className="text-sm font-bold tabular-nums text-[#3A4256]">{number(item.quantity)} unidades</p>}
+                        </div>
+                      </div>
+                      <div className="mt-2 h-2 overflow-hidden rounded-full bg-[#EDF1FB]" role="img" aria-label={`${item.label}: ${classificationStats.hasPrices ? `MZN ${number(item.value, 2)}` : `${number(item.quantity)} unidades`}`}>
+                        <div className="h-full rounded-full bg-[#2FB394] transition-[width]" style={{ width: `${width}%` }} />
+                      </div>
+                    </div>
+                  })}
+                  {classificationStats.hasPrices && <p className="border-t border-[#EDF1FB] pt-3 text-xs text-[#6B7488]">
+                    Valor calculado com os preços guardados nas classificações; não representa vendas confirmadas.
+                    {classificationStats.pricedUnits < classificationStats.totalUnits && ` Parcial: ${number(Math.max(0, classificationStats.totalUnits - classificationStats.pricedUnits))} unidades sem preço.`}
+                  </p>}
+                </div>}
+            </ChartCard>
           </div>
         </Section>
 
@@ -324,14 +473,14 @@ export default function DashboardClient() {
           <ValuationPanel data={valuation} loading={valuationLoading} error={valuationError} service={service} filters={filters} onFilters={setFilters} onSavePrices={savePrices} followsBar />
         </Section>
 
-        {(service === 'all' || service === 'layers') && <Section id="postura" title="Análise de postura" badge="MZN" icon={<Egg className="h-4 w-4" />} right={<span>Valor, lucro, favos e previsão de ovos</span>}>
-          {selectedBatchType && selectedBatchType !== 'layers'
+        {(service === 'all' || service === 'layers' || service === 'breeders') && <Section id="postura" title="Análise de postura" badge="MZN" icon={<Egg className="h-4 w-4" />} right={<Link href="/modules/production/laying-rate" className="font-semibold text-brand-ink hover:underline">Ver taxa detalhada</Link>}>
+          {selectedBatchType && selectedBatchType !== 'layers' && selectedBatchType !== 'breeders'
             ? <p className="rounded-xl border border-dashed border-[#D9DEDC] bg-white px-5 py-6 text-center text-sm text-[#6B7488]">O lote escolhido em “Custos e valorização” não é de poedeiras. Escolha “Todos os lotes” ou um lote de postura para ver esta análise.</p>
             : <LayersAnalysisPanel from={filters.from} to={filters.to} batch={filters.batch} onPricesSaved={refreshValuation} />}
         </Section>}
 
         <Section id="acesso" title="Acesso rápido" icon={<Activity className="h-4 w-4" />}>
-          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">{quickLinks.map((item) => { const Icon = item.icon; return <Link key={item.href} href={item.href} className="group flex items-center gap-3 rounded-xl border border-[#E3E9F5] bg-white p-4 shadow-sm transition hover:border-primary/40 hover:shadow-md"><span className="flex h-10 w-10 items-center justify-center rounded-lg bg-brand-tint text-brand-ink"><Icon className="h-5 w-5" /></span><span className="text-sm font-semibold text-[#3A4256]">{item.name}</span><span className="ml-auto text-[#6B7488] transition group-hover:translate-x-1">→</span></Link>})}</div>
+          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">{quickLinks.map((item) => { const Icon = item.icon; return <Link key={item.href} href={item.href} className="group flex items-center gap-3 rounded-xl border border-[#E7EAE5] bg-white p-3 transition hover:border-primary/40 hover:bg-[#FCFDFB]"><span className={`flex h-9 w-9 items-center justify-center rounded-lg ${KPI_ICON_CLASS}`}><Icon className="h-4 w-4" /></span><span className="text-sm font-semibold text-[#3A4256]">{item.name}</span><span className="ml-auto text-[#6B7488] transition group-hover:translate-x-1">→</span></Link>})}</div>
         </Section>
 
         <Section id="frota" title="Frota e telemetria" icon={<Truck className="h-4 w-4" />}>

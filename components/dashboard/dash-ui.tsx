@@ -4,9 +4,6 @@ import type { ReactNode } from 'react'
 import { CalendarDays } from 'lucide-react'
 import { CHART_COLORS } from '@/components/charts/area-dot-chart'
 
-/** Altura da barra fixa de topo (contexto + período). Os cabeçalhos de secção ficam encostados por baixo dela. */
-export const BAR_H = 'var(--dash-bar-h, 3.5rem)'
-
 // ───────────────────────── Período ─────────────────────────
 export type RangePreset = '1D' | '5D' | '1M' | '3M' | '6M' | '1A' | 'ALL' | 'custom'
 export type Range = { preset: RangePreset; from: string; to: string }
@@ -72,20 +69,16 @@ export function RangeBar({ range, onChange, earliest, busy }: RangeBarProps) {
   </div>
 }
 
-// ───────────────────────── Cabeçalho de secção fixo ─────────────────────────
+// ───────────────────────── Cabeçalho de secção ─────────────────────────
 type SectionProps = { id?: string; title: string; badge?: string; icon?: ReactNode; right?: ReactNode; children: ReactNode; className?: string }
 
-/**
- * Secção com cabeçalho que fica fixo (por baixo da barra de topo) enquanto se percorre o conteúdo dela,
- * e é empurrado pelo cabeçalho da secção seguinte. O sticky só funciona porque o cabeçalho é filho direto da <section>.
- */
 export function Section({ id, title, badge, icon, right, children, className = '' }: SectionProps) {
   return <section id={id} aria-labelledby={id ? `${id}-title` : undefined} className={`relative ${className}`}>
-    <div className="sticky z-20 -mx-4 mb-4 flex flex-wrap items-center justify-between gap-2 border-b border-[#E3E9F5] bg-[#F4F7FE]/90 px-4 py-2.5 backdrop-blur supports-[backdrop-filter]:bg-[#F4F7FE]/75 sm:-mx-6 sm:px-6 lg:-mx-8 lg:px-8" style={{ top: BAR_H }}>
-      <h2 id={id ? `${id}-title` : undefined} className="flex items-center gap-2.5 text-[15px] font-extrabold uppercase tracking-wide" style={{ color: CHART_COLORS.navy }}>
-        {icon && <span className="text-primary" aria-hidden="true">{icon}</span>}
-        <span className="border-b-[3px] pb-0.5" style={{ borderColor: CHART_COLORS.navy }}>{title}</span>
-        {badge && <span className="rounded bg-primary px-1.5 py-0.5 text-[10px] font-bold leading-none tracking-wider text-white">{badge}</span>}
+    <div className="mb-3 flex flex-wrap items-center justify-between gap-2 border-b border-[#E9ECE7] pb-2.5">
+      <h2 id={id ? `${id}-title` : undefined} className="flex items-center gap-2.5 text-base font-bold tracking-tight" style={{ color: CHART_COLORS.navy }}>
+        {icon && <span className="text-[#53602E]" aria-hidden="true">{icon}</span>}
+        <span>{title}</span>
+        {badge && <span className="rounded-full bg-[#F1F3EB] px-2 py-0.5 text-[10px] font-semibold leading-none text-[#53602E]">{badge}</span>}
       </h2>
       {right && <div className="flex flex-wrap items-center gap-2 text-xs text-[#6B7488]">{right}</div>}
     </div>
@@ -97,7 +90,7 @@ export function Section({ id, title, badge, icon, right, children, className = '
 export const tile = 'rounded-[20px] bg-white shadow-card'
 
 export type TileTone = 'default' | 'blue' | 'pink' | 'violet'
-type TileProps = { label: string; value: ReactNode; icon: ReactNode; iconClass: string; tone?: TileTone; loading?: boolean; children?: ReactNode }
+type TileProps = { label: string; value: ReactNode; icon: ReactNode; iconClass: string; tone?: TileTone; loading?: boolean; children?: ReactNode; className?: string }
 
 // Cartões sólidos do kit xdDash: fundo colorido, texto branco. 'default' = cartão branco.
 const TONES: Record<Exclude<TileTone, 'default'>, string> = {
@@ -107,9 +100,9 @@ const TONES: Record<Exclude<TileTone, 'default'>, string> = {
 }
 
 /** Indicador: etiqueta pequena em cima, número grande, linha fina e notas por baixo. Use tone="blue|pink|violet" para o cartão colorido do kit. */
-export function KpiTile({ label, value, icon, iconClass, tone = 'default', loading, children }: TileProps) {
+export function KpiTile({ label, value, icon, iconClass, tone = 'default', loading, children, className = '' }: TileProps) {
   const solid = tone !== 'default'
-  return <article className={`${solid ? `${TONES[tone]} rounded-[20px] shadow-card text-white` : tile} flex flex-col p-5`}>
+  return <article className={`${solid ? `${TONES[tone]} rounded-[20px] shadow-card text-white` : tile} flex flex-col p-5 ${className}`}>
     <div className="flex items-start justify-between gap-2">
       <p className={`text-[11px] font-semibold uppercase leading-snug tracking-wider ${solid ? 'text-white/85' : 'text-[#6B7488]'}`}>{label}</p>
       <span className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-[10px] [&>svg]:h-4 [&>svg]:w-4 ${solid ? 'bg-white/20 text-white' : iconClass}`} aria-hidden="true">{icon}</span>

@@ -11,7 +11,7 @@ export async function GET(request: NextRequest) {
   const search = request.nextUrl.searchParams.get('q')?.trim().slice(0,100)
   const category = request.nextUrl.searchParams.get('category')
   const scope = request.nextUrl.searchParams.get('scope')
-  let query = supabase.from('marketplace_listings').select('id,seller_tenant_id,seller_user_id,title,description,category,listing_type,item_condition,quantity,unit,unit_price,currency,location,image_url,status,created_at,updated_at')
+  let query = supabase.from('marketplace_listings').select('id,seller_tenant_id,seller_user_id,title,description,category,listing_type,item_condition,quantity,unit,unit_price,currency,location,image_url,contact_phone,status,created_at,updated_at')
   if (scope === 'mine') query = query.eq('seller_user_id',user.id)
   else query = query.eq('status','active')
   if (category && categories.includes(category)) query = query.eq('category',category)
@@ -40,9 +40,11 @@ export async function POST(request: NextRequest) {
   const currency = ['MZN','ZAR','USD'].includes(String(body.currency)) ? String(body.currency) : 'MZN'
   const unit = typeof body.unit==='string' ? body.unit.trim().slice(0,30) : ''
   const imageUrl = typeof body.image_url==='string' ? body.image_url.trim() : ''
+  const contactPhone = typeof body.contact_phone==='string' ? body.contact_phone.trim() : ''
   if (title.length<4 || title.length>140 || description.length<10 || description.length>5000 || !categories.includes(category) || !unit || !Number.isFinite(quantity) || quantity<=0 || !Number.isFinite(unitPrice) || unitPrice<0) return NextResponse.json({error:'Confira título, descrição, categoria, quantidade, unidade e preço.'},{status:400})
+  if (contactPhone && (!/^\+?[\d\s()-]{8,24}$/.test(contactPhone) || contactPhone.replace(/\D/g,'').length<8 || contactPhone.replace(/\D/g,'').length>15)) return NextResponse.json({error:'Indique um número de contacto válido ou deixe o campo vazio.'},{status:400})
   if (imageUrl) { try { const url = new URL(imageUrl); if (!['http:','https:'].includes(url.protocol)) throw new Error() } catch { return NextResponse.json({error:'A imagem deve usar um endereço HTTP ou HTTPS válido.'},{status:400}) } }
-  const { data, error } = await supabase.from('marketplace_listings').insert({ title,description,category,listing_type:listingType,item_condition:condition,quantity,unit,unit_price:unitPrice,currency,location:typeof body.location==='string'?body.location.trim().slice(0,160):null,image_url:imageUrl||null }).select('id,title,status').single()
+  const { data, error } = await supabase.from('marketplace_listings').insert({ title,description,category,listing_type:listingType,item_condition:condition,quantity,unit,unit_price:unitPrice,currency,location:typeof body.location==='string'?body.location.trim().slice(0,160):null,image_url:imageUrl||null,contact_phone:contactPhone||null }).select('id,title,status').single()
   if (error) return NextResponse.json({error:error.message.includes('conta') ? error.message : 'Não foi possível publicar o anúncio. Verifique se a conta está activa.'},{status:403})
   return NextResponse.json({listing:data},{status:201})
 }

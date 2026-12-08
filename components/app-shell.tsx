@@ -11,7 +11,6 @@ import {
   ShoppingCart,
   Truck,
   Bell,
-  Sparkles,
   Stethoscope,
   ChevronsLeft,
   ChevronsRight,
@@ -19,6 +18,7 @@ import {
   X,
   LogOut,
   Leaf,
+  TrendingUp,
   type LucideIcon,
 } from "lucide-react"
 
@@ -48,7 +48,7 @@ const NAV: NavGroup[] = [
     title: "Inteligência",
     items: [
       { label: "Alertas", href: "/modules/alerts", icon: Bell },
-      { label: "Previsões IA", href: "/modules/ai-predictions", icon: Sparkles, badge: "IA" },
+      { label: "Previsões IA", href: "/modules/ai-predictions", icon: TrendingUp, badge: "IA" },
       { label: "Doenças", href: "/modules/disease", icon: Stethoscope },
     ],
   },

@@ -59,7 +59,7 @@ export function ConversationsSidebar({ activeId, onNewChat }: ConversationsSideb
       <div className="p-4 border-b border-[#E3E9F5]">
         <button
           onClick={onNewChat}
-          className="w-full flex items-center justify-center gap-2 px-4 py-2 bg-primary text-white rounded-lg hover:bg-brand-hover transition-colors font-medium text-sm"
+          className="w-full flex items-center justify-center gap-2 px-4 py-2 bg-primary text-white rounded-lg font-medium text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 focus-visible:ring-offset-2"
         >
           <Plus className="w-4 h-4" />
           Nova Conversa
@@ -77,23 +77,24 @@ export function ConversationsSidebar({ activeId, onNewChat }: ConversationsSideb
             {conversations.map((conversation) => (
               <div
                 key={conversation.id}
-                className={`group flex items-center gap-2 px-3 py-2 rounded-lg transition-colors ${
+                className={`group flex items-center gap-2 px-3 py-2 rounded-lg ${
                   activeId === conversation.id
                     ? 'bg-[#F4F7FE] border-l-4 border-primary'
-                    : 'hover:bg-[#F4F7FE]'
+                    : 'bg-white'
                 }`}
               >
                 <MessageSquare className="w-4 h-4 text-[#3A4256] flex-shrink-0" />
                 <Link
                   href={`/modules/ai-consultiva?conversation=${conversation.id}`}
-                  className="flex-1 truncate text-sm text-gray-900 hover:text-primary"
+                  className="flex-1 truncate text-sm text-gray-900 focus-visible:outline-none focus-visible:underline"
                   title={conversation.title}
                 >
                   {conversation.title}
                 </Link>
                 <button
                   onClick={() => handleDelete(conversation.id)}
-                  className="hidden group-hover:flex p-1 text-gray-400 hover:text-red-500 transition-colors"
+                  aria-label={`Eliminar conversa ${conversation.title}`}
+                  className="flex p-1 text-gray-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-500"
                 >
                   <Trash2 className="w-4 h-4" />
                 </button>

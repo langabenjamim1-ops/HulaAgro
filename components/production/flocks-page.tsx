@@ -168,18 +168,14 @@ export function FlocksPage() {
   const kpiCard = 'rounded-xl border border-[#E3E9F5] bg-white p-5'
 
   return <div className="space-y-6 pb-8">
-    <section className="flex flex-col justify-between gap-4 rounded-[20px] bg-primary p-6 text-white sm:flex-row sm:items-center sm:p-8">
-      <div className="flex items-start gap-3">
-        <span className="rounded-xl bg-white/10 p-3"><Activity className="h-5 w-5" /></span>
-        <div>
-          <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#D5DDEE]">Gestão integrada</p>
-          <h1 className="mt-1 text-2xl font-bold sm:text-3xl">Bandos em produção</h1>
-          <p className="mt-2 max-w-2xl text-sm leading-6 text-[#E3E9F5]">Acompanhe o ciclo, as aves vivas e a mortalidade de cada bando, e registe baixas ou encerre lotes.</p>
-        </div>
+    <section className="flex flex-col justify-between gap-4 border-b border-[#E3E9F5] pb-4 sm:flex-row sm:items-center">
+      <div>
+        <h1 className="text-2xl font-bold text-[#3A4256]">Bandos em produção</h1>
+        <p className="mt-1 max-w-2xl text-sm leading-6 text-[#6B7488]">Acompanhe o ciclo, as aves vivas e a mortalidade de cada bando, e registe baixas ou encerre lotes.</p>
       </div>
       <div className="flex shrink-0 flex-wrap gap-3">
-        <button onClick={() => void load(0, true)} disabled={loading} className="inline-flex items-center gap-2 rounded-lg border border-white/30 px-4 py-2.5 text-sm font-semibold text-white hover:bg-white/10 disabled:opacity-60"><RefreshCw className={`h-4 w-4 ${loading ? 'animate-spin' : ''}`} />Atualizar</button>
-        <Link href="/modules/batches/create" className="inline-flex items-center gap-2 rounded-lg bg-[#CDEFE7] px-4 py-2.5 text-sm font-bold text-[#3A4256] hover:bg-white"><Plus className="h-4 w-4" />Novo bando</Link>
+        <button onClick={() => void load(0, true)} disabled={loading} className="inline-flex items-center gap-2 rounded-lg border border-[#E3E9F5] bg-white px-4 py-2.5 text-sm font-semibold text-[#3A4256] hover:bg-[#F4F7FE] disabled:opacity-60"><RefreshCw className={`h-4 w-4 ${loading ? 'animate-spin' : ''}`} />Atualizar</button>
+        <Link href="/modules/batches/create" className="inline-flex items-center gap-2 rounded-lg bg-green-500 px-4 py-2.5 text-sm font-semibold text-white hover:bg-green-600"><Plus className="h-4 w-4" />Novo bando</Link>
       </div>
     </section>
 

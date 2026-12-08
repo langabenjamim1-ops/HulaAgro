@@ -10,7 +10,15 @@ export function parseGrades(input: unknown): { grades?: Grade[]; error?: string 
     const quantity = Number((item as { quantity?: unknown })?.quantity ?? 0)
     if (!name) return { error: 'Todas as classes precisam de um nome.' }
     if (!Number.isInteger(quantity) || quantity < 0) return { error: `Quantidade inválida em «${name}». Use números inteiros, sem negativos.` }
-    grades.push({ name: name.slice(0, 60), quantity })
+    const rawPrice = (item as { price?: unknown })?.price
+    const normalizedPrice = typeof rawPrice === 'string' ? rawPrice.trim() : rawPrice
+    let price: number | undefined
+    if (normalizedPrice !== undefined && normalizedPrice !== null && normalizedPrice !== '') {
+      const value = Number(normalizedPrice)
+      if (!Number.isFinite(value) || value < 0 || value > 1_000_000) return { error: `Preço inválido em «${name}». Use um valor entre 0 e 1 000 000 MZN.` }
+      price = Math.round(value * 10000) / 10000
+    }
+    grades.push({ name: name.slice(0, 60), quantity, ...(price !== undefined ? { price } : {}) })
   }
   if (gradesTotal(grades) <= 0) return { error: 'O total classificado tem de ser maior que 0.' }
   return { grades }

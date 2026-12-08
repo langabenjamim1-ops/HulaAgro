@@ -23,14 +23,14 @@ export default function WialonMapPanel({ endpoint = '/api/wialon/units' }: { end
       const data = await getClientJson<{ ok: boolean; error?: string; units?: WialonUnit[]; updatedAt?: string }>(url)
 
       if (!data.ok) {
-        throw new Error(data.error || 'Não foi possível consultar o Wialon')
+        throw new Error(data.error || 'Não foi possível consultar as unidades da frota')
       }
 
       setUnits(Array.isArray(data.units) ? data.units : [])
       setLastUpdate(data.updatedAt ? new Date(data.updatedAt) : new Date())
       setError(null)
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Falha ao carregar Wialon')
+      setError(err instanceof Error ? err.message : 'Falha ao carregar unidades da frota')
     } finally {
       setLoading(false)
     }
@@ -49,33 +49,33 @@ export default function WialonMapPanel({ endpoint = '/api/wialon/units' }: { end
   )
 
   return (
-    <section className="overflow-hidden rounded-2xl border border-[#D5DDEE] bg-white shadow-sm">
+    <section id="fleet-map" className="overflow-hidden rounded-xl border border-[#E3E9F5] bg-white shadow-card">
       <div className="flex flex-col gap-3 border-b border-[#E3E9F5] px-4 py-3 md:flex-row md:items-center md:justify-between">
         <div>
           <div className="flex items-center gap-2">
             <MapPin className="h-4 w-4 text-[#6B7488]" />
             <h3 className="font-sans text-sm font-bold text-[#3A4256]">
-              Monitorização Wialon
+              Mapa e dispositivos da frota
             </h3>
           </div>
           <p className="mt-1 text-[11px] text-[#6B7488]">
-            Dispositivos, localização e sensores em tempo real
+            Localização, estado de ligação e telemetria das viaturas em tempo real
           </p>
         </div>
 
         <div className="flex items-center gap-2">
-          <div className="flex items-center gap-1.5 rounded-full bg-[#F4F7FE] px-2.5 py-1 text-[10px] font-semibold text-[#2FB394]">
+          <div className="flex items-center gap-1.5 rounded-full bg-[#F1F3EB] px-2.5 py-1 text-[10px] font-semibold text-[#53602E]">
             <Wifi className="h-3.5 w-3.5" />
             {online}/{units.length} online
           </div>
-          <div className="flex items-center gap-1.5 rounded-full bg-[#F4F7FE] px-2.5 py-1 text-[10px] font-semibold text-[#2FB394]">
+          <div className="flex items-center gap-1.5 rounded-full bg-[#F1F3EB] px-2.5 py-1 text-[10px] font-semibold text-[#53602E]">
             <Activity className="h-3.5 w-3.5" />
             {sensorCount} sensores
           </div>
           <button
             onClick={() => void loadUnits(true)}
             disabled={loading}
-            className="rounded-lg border border-[#E3E9F5] p-2 text-[#2FB394] transition hover:bg-[#F4F7FE] disabled:opacity-50"
+            className="rounded-lg border border-[#E3E9F5] p-2 text-[#53602E] transition hover:bg-[#F1F3EB] disabled:opacity-50"
             title="Atualizar Wialon"
           >
             <RefreshCw className={`h-4 w-4 ${loading ? 'animate-spin' : ''}`} />
@@ -87,30 +87,16 @@ export default function WialonMapPanel({ endpoint = '/api/wialon/units' }: { end
         <div className="flex min-h-[380px] items-center justify-center p-6">
           <div className="max-w-lg text-center">
             <WifiOff className="mx-auto mb-3 h-8 w-8 text-red-500" />
-            <h4 className="font-semibold text-[#3A4256]">Wialon não conectado</h4>
+            <h4 className="font-semibold text-[#3A4256]">Conta da frota não ligada</h4>
             <p className="mt-2 text-xs leading-5 text-[#6B7488]">{error}</p>
-            <p className="mt-3 rounded-lg bg-[#F4F7FE] p-3 text-left text-[11px] text-[#2FB394]">
-              Configure <b>WIALON_TOKEN</b> e, se necessário, <b>WIALON_API_HOST</b> nas
-              variáveis de ambiente do projeto.
+            <p className="mt-3 rounded-lg bg-[#F1F3EB] p-3 text-left text-[11px] text-[#53602E]">
+              Configure o token da conta de frota (separado da conta de ambiência) no botão <b>Conta da frota</b> acima.
             </p>
           </div>
         </div>
       ) : (
-        <div className="grid min-h-[440px] grid-cols-1 lg:grid-cols-[minmax(0,1fr)_320px]">
-          <div className="relative min-h-[440px] bg-slate-100">
-            <WialonMap
-              units={units}
-              selectedUnitId={selectedUnitId}
-              onSelectUnit={setSelectedUnitId}
-            />
-            {lastUpdate && (
-              <div className="absolute left-3 top-3 z-[500] rounded-lg bg-white/95 px-2.5 py-1.5 text-[10px] font-medium text-[#2FB394] shadow">
-                Atualizado {lastUpdate.toLocaleTimeString('pt-PT')}
-              </div>
-            )}
-          </div>
-
-          <div className="max-h-[440px] overflow-y-auto border-t border-[#E3E9F5] bg-[#F4F7FE] lg:border-l lg:border-t-0">
+        <div className="grid min-h-[440px] grid-cols-1 lg:grid-cols-[320px_minmax(0,1fr)]">
+          <div className="max-h-[440px] overflow-y-auto border-b border-[#E3E9F5] bg-[#F8F9F5] lg:border-b-0 lg:border-r">
             <div className="border-b border-[#E3E9F5] px-4 py-3">
               <div className="flex items-center justify-between">
                 <span className="text-xs font-bold uppercase tracking-wide text-[#3A4256]">
@@ -133,7 +119,7 @@ export default function WialonMapPanel({ endpoint = '/api/wialon/units' }: { end
                       key={unit.id}
                       onClick={() => setSelectedUnitId(unit.id)}
                       className={`w-full px-4 py-3 text-left transition ${
-                        selected ? 'bg-[#EDF1FB]' : 'hover:bg-[#F4F7FE]'
+                        selected ? 'bg-[#F1F3EB]' : 'hover:bg-[#F8F9F5]'
                       }`}
                     >
                       <div className="flex items-start justify-between gap-3">
@@ -179,6 +165,19 @@ export default function WialonMapPanel({ endpoint = '/api/wialon/units' }: { end
                     </button>
                   )
                 })}
+              </div>
+            )}
+          </div>
+
+          <div className="relative min-h-[440px] bg-slate-100">
+            <WialonMap
+              units={units}
+              selectedUnitId={selectedUnitId}
+              onSelectUnit={setSelectedUnitId}
+            />
+            {lastUpdate && (
+              <div className="absolute right-3 top-3 z-[500] rounded-lg bg-white/95 px-2.5 py-1.5 text-[10px] font-medium text-[#53602E] shadow">
+                Atualizado {lastUpdate.toLocaleTimeString('pt-PT')}
               </div>
             )}
           </div>

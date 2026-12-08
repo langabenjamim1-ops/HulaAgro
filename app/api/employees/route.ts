@@ -1,60 +1,88 @@
 export const dynamic = 'force-dynamic'
 
-import { createClient } from '@supabase/supabase-js'
 import { NextRequest, NextResponse } from 'next/server'
 import { getApiPage } from '@/lib/api-pagination'
+import { getAuthenticatedFarmContext } from '@/lib/ai/farm-data'
+import { cleanDate, cleanText, failure, getAdmin, toNumber } from '@/lib/batches/server'
 
-function getSupabase() {
-  return createClient(
-    process.env.NEXT_PUBLIC_SUPABASE_URL || '',
-    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || ''
-  )
-}
-
+export const EMPLOYMENT_STATUSES = ['active', 'on_leave', 'inactive', 'terminated'] as const
 
 export async function GET(request: NextRequest) {
   try {
-    const farmId = request.nextUrl.searchParams.get('farm_id')
+    const { farmId } = await getAuthenticatedFarmContext()
+    const status = cleanText(request.nextUrl.searchParams.get('status'))
     const page = getApiPage(request)
-    const supabase = getSupabase()
-    
-    let query = supabase.from('employee_records').select('*')
-    
-    if (farmId) {
-      query = query.eq('farm_id', farmId)
+    const admin = getAdmin()
+
+    let query = admin
+      .from('employee_records')
+      .select('*')
+      .eq('farm_id', farmId)
+
+    if (status && (EMPLOYMENT_STATUSES as readonly string[]).includes(status)) {
+      query = query.eq('employment_status', status)
     }
-    
+
     query = query.order('employee_name', { ascending: true })
     if (page) query = query.range(page.offset, page.offset + page.limit - 1)
+
     const { data, error } = await query
-    
     if (error) {
-      console.error('[v0] GET /api/employees error:', error)
-      return NextResponse.json([], { status: 200 })
+      console.error('[employees] GET:', error)
+      return NextResponse.json({ error: error.message }, { status: 500 })
     }
-    
-    return NextResponse.json(data || [], { status: 200 })
+
+    return NextResponse.json(data || [])
   } catch (error) {
-    console.error('[v0] GET /api/employees error:', error)
-    return NextResponse.json([], { status: 200 })
+    return failure(error, 'Falha ao carregar funcionários.')
   }
 }
 
 export async function POST(request: NextRequest) {
   try {
+    const { farmId } = await getAuthenticatedFarmContext()
     const body = await request.json()
-    
-    const supabase = getSupabase()
-    const { data, error } = await supabase
+
+    const employeeName = cleanText(body.employee_name)
+    const employeeCode = cleanText(body.employee_id)
+    const position = cleanText(body.position)
+    const hireDate = cleanDate(body.hire_date)
+    const phone = cleanText(body.phone)
+    const email = cleanText(body.email)
+    const salaryBase = toNumber(body.salary_base) ?? 0
+    const currency = (cleanText(body.currency) || 'MZN').toUpperCase().slice(0, 3)
+    const employmentStatus = cleanText(body.employment_status) || 'active'
+
+    if (!employeeName) {
+      return NextResponse.json({ error: 'Indique o nome do funcionário.' }, { status: 400 })
+    }
+    if (salaryBase < 0) {
+      return NextResponse.json({ error: 'O salário base não pode ser negativo.' }, { status: 400 })
+    }
+    if (!(EMPLOYMENT_STATUSES as readonly string[]).includes(employmentStatus)) {
+      return NextResponse.json({ error: 'Estado laboral inválido.' }, { status: 400 })
+    }
+
+    const { data, error } = await getAdmin()
       .from('employee_records')
-      .insert([body])
-      .select()
-    
-    if (error) throw error
-    
-    return NextResponse.json(data[0], { status: 201 })
+      .insert([{
+        farm_id: farmId,
+        employee_name: employeeName,
+        employee_id: employeeCode,
+        position,
+        hire_date: hireDate,
+        phone,
+        email,
+        salary_base: salaryBase,
+        currency,
+        employment_status: employmentStatus,
+      }])
+      .select('*')
+      .single()
+
+    if (error) return NextResponse.json({ error: error.message }, { status: 500 })
+    return NextResponse.json(data, { status: 201 })
   } catch (error) {
-    console.error('[v0] POST /api/employees error:', error)
-    return NextResponse.json({ error: 'Failed to create employee' }, { status: 500 })
+    return failure(error, 'Falha ao registar funcionário.')
   }
 }

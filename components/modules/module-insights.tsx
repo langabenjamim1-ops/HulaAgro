@@ -42,14 +42,15 @@ const configs: Array<{ match: (path: string) => boolean; config: Config }> = [
   { match: (p) => p.includes('/supplies'), config: { endpoint: '/api/purchases', title: 'Abastecimentos registados', measure: 'quantity', label: 'Quantidade', category: 'product_type', date: 'purchase_date' } },
   { match: (p) => p.includes('/wialon'), config: { endpoint: '/api/wialon/fleet', title: 'Estado das unidades Wialon', measure: 'id', label: 'Unidades', category: 'connected', date: 'lastMessageTimestamp', arrayKey: 'units' } },
   { match: (p) => p.includes('/configuration'), config: { endpoint: '/api/genetics', title: 'Genéticas registadas', measure: 'id', label: 'Genéticas', category: 'bird_type', date: 'created_at' } },
-  { match: (p) => p.includes('/ai-predictions'), config: { endpoint: '/api/production', title: 'Registos usados como base de análise', measure: 'eggs_produced', label: 'Ovos registados', unit: 'ovos', category: 'batch_id', date: 'record_date' } },
 ]
+const dedicatedAnalysisPrefixes = ['/modules/ai-predictions', '/modules/batches', '/modules/production', '/modules/production-analysis', '/modules/analysis', '/modules/nutrition', '/modules/costs', '/modules/daily-management', '/modules/wialon']
 const number = (value: unknown) => typeof value === 'number' ? value : typeof value === 'string' && value.trim() ? Number(value) || 0 : 0
 const label = (value: unknown) => value == null || value === '' ? 'Sem classificação' : String(value)
 
 export function ModuleInsights() {
   const pathname = usePathname()
-  const config = useMemo(() => configs.find(({ match }) => match(pathname))?.config, [pathname])
+  const hasDedicatedAnalysis = dedicatedAnalysisPrefixes.some((prefix) => pathname === prefix || pathname.startsWith(`${prefix}/`))
+  const config = useMemo(() => hasDedicatedAnalysis ? undefined : configs.find(({ match }) => match(pathname))?.config, [pathname, hasDedicatedAnalysis])
   const [rows, setRows] = useState<Row[]>([])
   const [loading, setLoading] = useState(false)
   const [failed, setFailed] = useState(false)

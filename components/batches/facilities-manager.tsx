@@ -87,10 +87,10 @@ export function FacilitiesManager() {
     }
   }
 
-  return <div className="space-y-6 pb-8">
-    <section className="flex flex-col justify-between gap-4 rounded-[20px] bg-primary p-6 text-white sm:flex-row sm:items-center sm:p-8">
-      <div><div className="flex items-center gap-2 text-[#D5DDEE]"><Building2 className="h-4 w-4" /><span className="text-xs font-bold uppercase tracking-[0.16em]">Instalações</span></div><h1 className="mt-2 text-2xl font-bold sm:text-3xl">Galpões e instalações</h1><p className="mt-2 text-sm leading-6 text-[#E3E9F5]">Registe os galpões da sua quinta, a capacidade e quantas aves cada um tem.</p></div>
-      <button onClick={open ? () => setOpen(false) : openNew} className="inline-flex items-center justify-center gap-2 rounded-lg bg-[#CDEFE7] px-4 py-2.5 text-sm font-bold text-[#3A4256] hover:bg-white">{open ? <X className="h-4 w-4" /> : <Plus className="h-4 w-4" />}{open ? 'Fechar' : 'Novo galpão'}</button>
+  return <div className="space-y-5 pb-8">
+    <section className="flex flex-col justify-between gap-4 border-b border-[#E3E9F5] pb-4 sm:flex-row sm:items-center">
+      <div><div className="flex items-center gap-2 text-[#53602E]"><Building2 className="h-4 w-4" /><span className="text-xs font-bold uppercase tracking-wide">Instalações</span></div><h1 className="mt-1 text-2xl font-bold text-[#3A4256]">Galpões e instalações</h1><p className="mt-1 text-sm leading-6 text-[#6B7488]">Registe os galpões da sua quinta, a capacidade e quantas aves cada um tem.</p></div>
+      <button onClick={open ? () => setOpen(false) : openNew} className="inline-flex w-full items-center justify-center gap-2 whitespace-nowrap rounded-lg bg-green-500 px-4 py-2.5 text-sm font-semibold text-white hover:bg-green-600 sm:w-auto">{open ? <X className="h-4 w-4" /> : <Plus className="h-4 w-4" />}{open ? 'Fechar' : 'Novo galpão'}</button>
     </section>
 
     {error && <p role="alert" className="rounded-lg bg-amber-50 p-3 text-sm text-amber-900">{error}</p>}

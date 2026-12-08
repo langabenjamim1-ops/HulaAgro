@@ -3,7 +3,7 @@
 import Link from 'next/link'
 import { FormEvent, useState } from 'react'
 import { useRouter } from 'next/navigation'
-import { getSupabaseClient } from '@/lib/supabase/client'
+import { getSupabaseClient, isSupabaseNetworkError } from '@/lib/supabase/client'
 
 export default function LoginPage() {
   const router = useRouter()
@@ -12,10 +12,29 @@ export default function LoginPage() {
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault(); setBusy(true); setError('')
     const form = new FormData(event.currentTarget)
-    const { error: loginError } = await getSupabaseClient().auth.signInWithPassword({ email: String(form.get('email') || '').trim(), password: String(form.get('password') || '') })
-    setBusy(false)
-    if (loginError) { setError('Email ou palavra-passe inválidos.'); return }
-    router.replace('/dashboard'); router.refresh()
+    try {
+      const { error: loginError } = await getSupabaseClient().auth.signInWithPassword({
+        email: String(form.get('email') || '').trim(),
+        password: String(form.get('password') || ''),
+      })
+      if (loginError) {
+        setError(
+          isSupabaseNetworkError(loginError)
+            ? 'Não foi possível ligar ao servidor de autenticação. Verifique a sua ligação à internet e tente novamente.'
+            : 'Email ou palavra-passe inválidos.'
+        )
+        return
+      }
+      router.replace('/dashboard'); router.refresh()
+    } catch (err) {
+      setError(
+        isSupabaseNetworkError(err)
+          ? 'Não foi possível ligar ao servidor de autenticação. Verifique a sua ligação à internet e tente novamente.'
+          : 'Ocorreu um erro ao iniciar sessão. Tente novamente.'
+      )
+    } finally {
+      setBusy(false)
+    }
   }
   const field = 'w-full rounded-lg border border-[#E3E9F5] bg-white px-3 py-2.5 text-sm outline-none focus:border-primary focus:ring-2 focus:ring-primary/20'
   return <main className="flex h-screen items-center justify-center overflow-y-auto bg-background px-4 py-8 text-foreground">

@@ -12,6 +12,7 @@ export async function GET(request: NextRequest) {
   try {
     const { farmId } = await getAuthenticatedFarmContext()
     const summary = request.nextUrl.searchParams.get('summary') === '1'
+    const activeOnly = request.nextUrl.searchParams.get('active_only') === 'true'
     const page = getApiPage(request)
     const admin = getAdmin()
 
@@ -20,6 +21,7 @@ export async function GET(request: NextRequest) {
       .select(summary ? 'id,status,birds_count' : '*')
       .eq('farm_id', farmId)
       .order('created_at', { ascending: false })
+    if (activeOnly) query = query.eq('status', 'active')
     if (page) query = query.range(page.offset, page.offset + page.limit - 1)
 
     const { data, error } = await query

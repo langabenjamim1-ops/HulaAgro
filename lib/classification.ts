@@ -6,7 +6,8 @@ export type ClassificationType = (typeof CLASSIFICATION_TYPES)[number]
 
 export const CLASSIFICATION_TYPE_LABELS: Record<string, string> = { eggs: 'Ovos', birds: 'Aves' }
 
-export type Grade = { name: string; quantity: number }
+/** Preço de venda opcional por unidade da classe, em MZN. */
+export type Grade = { name: string; quantity: number; price?: number }
 
 export type ClassOption = {
   name: string
@@ -127,7 +128,10 @@ export function readGrades(details: unknown): Grade[] {
   return raw.flatMap((item) => {
     const name = item && typeof item === 'object' ? (item as { name?: unknown }).name : null
     const quantity = item && typeof item === 'object' ? Number((item as { quantity?: unknown }).quantity) : NaN
-    return typeof name === 'string' && Number.isFinite(quantity) ? [{ name, quantity }] : []
+    const rawPrice = item && typeof item === 'object' ? (item as { price?: unknown }).price : null
+    const price = rawPrice === null || rawPrice === undefined || rawPrice === '' ? NaN : Number(rawPrice)
+    if (typeof name !== 'string' || !Number.isFinite(quantity)) return []
+    return Number.isFinite(price) && price >= 0 ? [{ name, quantity, price }] : [{ name, quantity }]
   })
 }
 
@@ -138,6 +142,19 @@ export function readCriterionId(details: unknown): string | null {
 
 export function gradesTotal(grades: Grade[]) {
   return grades.reduce((sum, grade) => sum + grade.quantity, 0)
+}
+
+/** Valor total das classes que têm preço registado. */
+export function gradesValue(grades: Grade[]) {
+  return grades.reduce((sum, grade) => sum + (grade.price !== undefined ? grade.quantity * grade.price : 0), 0)
+}
+
+export function hasPrices(grades: Grade[]) {
+  return grades.some((grade) => grade.price !== undefined && grade.quantity > 0)
+}
+
+export function pricedQuantity(grades: Grade[]) {
+  return grades.reduce((sum, grade) => sum + (grade.price !== undefined ? grade.quantity : 0), 0)
 }
 
 /** Resumo curto guardado em `grading_results`, por exemplo "Grande 40% · Médio 35%". */

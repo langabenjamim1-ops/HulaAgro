@@ -41,6 +41,8 @@ export async function GET(request: NextRequest) {
     const admin = getAdmin()
     const rawFrom = request.nextUrl.searchParams.get('from')
     const from = rawFrom && /^\d{4}-\d{2}-\d{2}$/.test(rawFrom) ? rawFrom : new Date(Date.now() - 6 * 86400000).toISOString().slice(0, 10)
+    const rawTo = request.nextUrl.searchParams.get('to')
+    const to = rawTo && /^\d{4}-\d{2}-\d{2}$/.test(rawTo) ? rawTo : new Date().toISOString().slice(0, 10)
 
     const batchesRes = await admin.from('batches').select('id,status,birds_count,bird_type').eq('farm_id', farmId).limit(1000)
     const batchRows = rowsOrEmpty('lotes', batchesRes as SummaryResult<{ id: string; status: string; birds_count: number; bird_type: string }>)
@@ -49,15 +51,15 @@ export async function GET(request: NextRequest) {
     // alive_count = aves iniciais − baixas (batch_losses). É esta a base da taxa de postura e de mortalidade.
     const batches = batchRows.map((batch) => withStats(batch, totals[batch.id]))
 
-    const [production, losses, legacyDaily, costs, nutrition, alerts, latest] = await Promise.all([
+    const [production, losses, managementRes, costs, nutrition, alerts, latest, classificationsRes] = await Promise.all([
       fetchAll((a, b) => admin.from('production_records').select('batch_id,record_date,eggs_produced,mortality_count,feed_consumption').eq('farm_id', farmId).gte('record_date', from).order('record_date', { ascending: false }).order('id').range(a, b)),
       fetchAll((a, b) => admin.from('batch_losses').select('batch_id,loss_date,quantity,loss_type').eq('farm_id', farmId).eq('loss_type', 'mortality').gte('loss_date', from).order('loss_date', { ascending: false }).order('id').range(a, b)),
-      // Mortalidade antiga do manejo, anterior ao batch_losses (não tem batch_loss_id). A nova já está em batch_losses.
-      fetchAll((a, b) => admin.from('daily_management_records').select('batch_id,record_date,mortality_count').eq('farm_id', farmId).is('batch_loss_id', null).gt('mortality_count', 0).gte('record_date', from).order('record_date', { ascending: false }).order('id').range(a, b)),
+      fetchAll((a, b) => admin.from('daily_management_records').select('batch_id,record_date,mortality_count,batch_loss_id,water_consumption_liters,water_quality_status,average_weight_grams,weight_uniformity,bird_activity,feed_consumption_status,notes').eq('farm_id', farmId).gte('record_date', from).lte('record_date', to).order('record_date', { ascending: false }).order('id').range(a, b)),
       fetchAll((a, b) => admin.from('cost_records').select('batch_id,record_date,amount,cost_type').eq('farm_id', farmId).gte('record_date', from).order('record_date', { ascending: false }).order('id').range(a, b)),
       fetchAll((a, b) => admin.from('nutrition_records').select('batch_id,record_date,consumption_kg').eq('farm_id', farmId).gte('record_date', from).order('record_date', { ascending: false }).order('id').range(a, b)),
       admin.from('alerts').select('id,alert_type,alert_title,alert_message,status,created_at').eq('farm_id', farmId).eq('status', 'active').order('created_at', { ascending: false }).limit(30),
       admin.from('production_records').select('record_date').eq('farm_id', farmId).order('record_date', { ascending: false }).limit(1),
+      fetchAll((a, b) => admin.from('flock_classifications').select('batch_id,classification_date,classification_type,total_birds,classification_details,batches!inner(farm_id,bird_type)').eq('batches.farm_id', farmId).gte('classification_date', from).lte('classification_date', to).order('classification_date', { ascending: false }).order('id').range(a, b)),
     ])
 
     // Último dia com registos de produção. Só é preciso ir buscá-lo quando
@@ -74,16 +76,26 @@ export async function GET(request: NextRequest) {
       lastDay = rowsOrEmpty('último dia de produção', lastDayResult)
     }
 
+    const management = rowsOrEmpty('gestão diária', managementRes as SummaryResult<Record<string, unknown> & { batch_id: string | null; record_date: string; mortality_count: number | null; batch_loss_id: string | null }>)
+    // Os registos novos já têm a mortalidade em batch_losses; só os antigos sem vínculo entram no fallback.
+    const legacyDaily = management.filter((row) => !row.batch_loss_id && Number(row.mortality_count) > 0)
+
     // O painel compara a mortalidade da produção com a de "daily" dia a dia (máximo, não soma).
     // "daily" passa a ser batch_losses + manejo antigo, e a produção nova já está também em batch_losses.
     const daily = [
       ...rowsOrEmpty('baixas', losses as SummaryResult<{ batch_id: string | null; loss_date: string; quantity: number }>).map((row) => ({ batch_id: row.batch_id, record_date: row.loss_date, mortality_count: row.quantity })),
-      ...rowsOrEmpty('gestão diária', legacyDaily),
+      ...legacyDaily.map((row) => ({ batch_id: row.batch_id, record_date: row.record_date, mortality_count: row.mortality_count ?? 0 })),
     ]
+    const classifications = rowsOrEmpty('classificações', classificationsRes as SummaryResult<Record<string, unknown> & { batches?: { bird_type?: string } | null }>).map(({ batches: batch, ...row }) => ({
+      ...row,
+      bird_type: batch?.bird_type ?? null,
+    }))
 
     return NextResponse.json({
       batches,
       production: rowsOrEmpty('produção', production),
+      management,
+      classifications,
       daily,
       costs: rowsOrEmpty('custos', costs as SummaryResult<unknown>),
       nutrition: rowsOrEmpty('nutrição', nutrition as SummaryResult<unknown>),

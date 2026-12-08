@@ -82,39 +82,37 @@ export function AviculturaChatbot() {
   return (
     <button
       onClick={() => setIsOpen(true)}
-      className="fixed bottom-6 right-6 w-14 h-14 bg-primary text-white rounded-full shadow-lg hover:shadow-xl hover:bg-brand-hover transition-all duration-200 flex items-center justify-center z-40 group"
-      title="Assistente de Avicultura"
+      aria-label="Abrir assistente avícola"
+      className="fixed bottom-6 right-6 flex h-12 w-12 items-center justify-center rounded-full bg-[#3F3E4D] text-white shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2FB394] focus-visible:ring-offset-2 z-40"
     >
-      <MessageCircle className="w-6 h-6 animate-pulse" />
-      <div className="absolute bottom-full right-0 mb-3 px-3 py-2 bg-primary text-white text-xs rounded-lg whitespace-nowrap opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none shadow-md">
-        Assistente Avícola
-      </div>
+      <MessageCircle className="h-5 w-5" />
     </button>
   )
   }
 
   return (
-    <div className="fixed bottom-6 right-6 w-96 max-w-[calc(100vw-24px)] h-[600px] bg-white rounded-[20px] shadow-2xl border border-[#E3E9F5] flex flex-col z-50 overflow-hidden animate-in slide-in-from-bottom-4 duration-300">
+    <div className="fixed bottom-6 right-6 w-96 max-w-[calc(100vw-24px)] h-[600px] bg-white rounded-xl shadow-card border border-[#E7EAE5] flex flex-col z-50 overflow-hidden">
       {/* Header */}
-      <div className="bg-gradient-to-r from-[#2D62ED] to-[#244FCC] text-white px-4 py-4 flex items-center justify-between">
+      <div className="bg-[#3F3E4D] text-white px-4 py-4 flex items-center justify-between">
         <div>
           <h3 className="font-bold text-lg">Assistente Avícola</h3>
         <p className="text-xs opacity-90">Gestão do aviário e estado do sistema</p>
         </div>
         <button
           onClick={() => setIsOpen(false)}
-          className="p-1 hover:bg-white hover:bg-opacity-20 rounded-lg transition-colors"
+          aria-label="Fechar assistente"
+          className="rounded-lg p-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
         >
           <X className="w-5 h-5" />
         </button>
       </div>
 
       {/* Messages */}
-      <div className="flex-1 overflow-y-auto p-4 space-y-4 bg-[#EDF1FB]">
+      <div className="flex-1 overflow-y-auto p-4 space-y-4 bg-white">
         {messages.map((msg, idx) => (
           <div
             key={idx}
-            className={`flex ${msg.role === 'user' ? 'justify-end' : 'justify-start'} animate-in fade-in slide-in-from-bottom-2 duration-300`}
+            className={`flex ${msg.role === 'user' ? 'justify-end' : 'justify-start'}`}
           >
             <div
               className={`max-w-xs px-4 py-3 rounded-lg shadow-sm ${
@@ -132,18 +130,8 @@ export function AviculturaChatbot() {
 
         {isLoading && (
           <div className="flex justify-start">
-            <div className="bg-white border border-[#E3E9F5] text-[#3A4256] px-4 py-2 rounded-lg rounded-bl-none">
-              <div className="flex gap-1">
-                <div className="w-2 h-2 rounded-full bg-primary animate-bounce" />
-                <div
-                  className="w-2 h-2 rounded-full bg-primary animate-bounce"
-                  style={{ animationDelay: '0.1s' }}
-                />
-                <div
-                  className="w-2 h-2 rounded-full bg-primary animate-bounce"
-                  style={{ animationDelay: '0.2s' }}
-                />
-              </div>
+            <div className="rounded-lg rounded-bl-none border border-[#E7EAE5] bg-white px-4 py-2 text-sm text-[#6B7488]">
+              A responder…
             </div>
           </div>
         )}
@@ -152,7 +140,7 @@ export function AviculturaChatbot() {
       </div>
 
       {/* Input */}
-      <div className="border-t border-[#E3E9F5] p-4 bg-[#EDF1FB] space-y-3">
+      <div className="border-t border-[#E7EAE5] p-4 bg-white space-y-3">
         <div className="flex gap-2">
           <input
             type="text"
@@ -166,7 +154,7 @@ export function AviculturaChatbot() {
           <button
             onClick={handleSendMessage}
             disabled={isLoading || !input.trim()}
-            className="p-2 bg-primary text-white rounded-lg hover:bg-brand-hover active:scale-95 disabled:opacity-50 disabled:cursor-not-allowed transition-all"
+            className="rounded-lg bg-primary p-2 text-white disabled:cursor-not-allowed disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 focus-visible:ring-offset-2"
           >
             <Send className="w-4 h-4" />
           </button>
@@ -188,7 +176,7 @@ export function AviculturaChatbot() {
                   onClick={() => {
                     setInput(suggestion)
                   }}
-                  className="text-xs bg-white border border-[#D5DDEE] text-[#3A4256] px-2 py-1 rounded hover:bg-[#F4F7FE] transition-colors"
+                  className="rounded border border-[#D5DDEE] bg-white px-2 py-1 text-xs text-[#3A4256] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40"
                 >
                   {suggestion}
                 </button>

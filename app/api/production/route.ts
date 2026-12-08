@@ -8,7 +8,7 @@ import {
   aliveCount, bad, insertLoss, loadOwnBatch, readNumber, recordsDbMessage, requireActive, resolveDate,
 } from '@/lib/batches/records'
 
-const COHORTS = ['layers', 'broilers'] as const
+const COHORTS = ['layers', 'broilers', 'breeders'] as const
 const KINDS = ['daily', 'weighing'] as const
 
 // Lista a produção da quinta autenticada. "cohort" filtra pelo tipo de ave do lote (já não depende do texto das notas).
@@ -17,6 +17,7 @@ export async function GET(request: NextRequest) {
     const { farmId } = await getAuthenticatedFarmContext()
     const batchId = request.nextUrl.searchParams.get('batch_id')
     const cohort = request.nextUrl.searchParams.get('cohort')
+    const activeOnly = request.nextUrl.searchParams.get('active_only') === 'true'
     const kind = request.nextUrl.searchParams.get('kind')
     const dateFrom = cleanDate(request.nextUrl.searchParams.get('from'))
     const page = getApiPage(request)
@@ -33,8 +34,14 @@ export async function GET(request: NextRequest) {
     if (dateFrom) query = query.gte('record_date', dateFrom)
     if (kind && (KINDS as readonly string[]).includes(kind)) query = query.eq('record_kind', kind)
 
-    if (cohort && (COHORTS as readonly string[]).includes(cohort)) {
-      const { data: batches, error: batchError } = await admin.from('batches').select('id').eq('farm_id', farmId).eq('bird_type', cohort)
+    if (activeOnly || (cohort && (COHORTS as readonly string[]).includes(cohort))) {
+      let batchesQuery = admin.from('batches').select('id').eq('farm_id', farmId)
+      if (activeOnly) batchesQuery = batchesQuery.eq('status', 'active')
+      if (cohort && (COHORTS as readonly string[]).includes(cohort)) {
+        const birdTypes = cohort === 'layers' ? ['layers', 'breeders'] : [cohort]
+        batchesQuery = batchesQuery.in('bird_type', birdTypes)
+      }
+      const { data: batches, error: batchError } = await batchesQuery
       if (batchError) return bad(recordsDbMessage(batchError), 500)
       const ids = (batches || []).map((row) => row.id as string)
       if (!ids.length) return NextResponse.json([])

@@ -2,18 +2,24 @@ import { WialonUnit } from '@/lib/wialon-types'
 
 const DEFAULT_HOST = 'https://hst-api.wialon.com'
 
+export interface WialonCredentials {
+  token?: string
+  host?: string
+}
+
 type WialonResponse<T> = T & { error?: number }
 
-function getHost() {
-  return (process.env.WIALON_API_HOST || DEFAULT_HOST).replace(/\/+$/, '')
+function getHost(hostOverride?: string) {
+  return (hostOverride?.trim() || process.env.WIALON_API_HOST || DEFAULT_HOST).replace(/\/+$/, '')
 }
 
 export async function wialonRequest<T>(
   service: string,
   params: Record<string, unknown>,
-  sid?: string
+  sid?: string,
+  hostOverride?: string
 ): Promise<WialonResponse<T>> {
-  const url = new URL(`${getHost()}/wialon/ajax.html`)
+  const url = new URL(`${getHost(hostOverride)}/wialon/ajax.html`)
   url.searchParams.set('svc', service)
   url.searchParams.set('params', JSON.stringify(params))
   if (sid) url.searchParams.set('sid', sid)
@@ -39,16 +45,16 @@ export async function wialonRequest<T>(
   return data
 }
 
-export async function getWialonSession() {
-  const token = process.env.WIALON_TOKEN?.trim()
+export async function getWialonSession(credentials?: WialonCredentials) {
+  const token = (credentials?.token ?? process.env.WIALON_TOKEN)?.trim()
   if (!token) {
-    throw new Error('WIALON_TOKEN não configurado')
+    throw new Error('Token Wialon não configurado para esta exploração.')
   }
 
   const data = await wialonRequest<{
     eid: string
     user?: { nm?: string; id?: number }
-  }>('token/login', { token, fl: 256 + 512 })
+  }>('token/login', { token, fl: 256 + 512 }, undefined, credentials?.host)
 
   if (!data.eid) {
     throw new Error('Wialon não devolveu uma sessão válida')
@@ -57,8 +63,11 @@ export async function getWialonSession() {
   return data
 }
 
-export async function getWialonUnits(sessionArg?: Awaited<ReturnType<typeof getWialonSession>>): Promise<WialonUnit[]> {
-  const session = sessionArg ?? await getWialonSession()
+export async function getWialonUnits(
+  sessionArg?: Awaited<ReturnType<typeof getWialonSession>>,
+  credentials?: WialonCredentials
+): Promise<WialonUnit[]> {
+  const session = sessionArg ?? await getWialonSession(credentials)
 
   // 1 = general, 1024 = last position/message,
   // 4096 = sensors, 2097152 = connection status.
@@ -80,7 +89,8 @@ export async function getWialonUnits(sessionArg?: Awaited<ReturnType<typeof getW
       from: 0,
       to: 0,
     },
-    session.eid
+    session.eid,
+    credentials?.host
   )
 
   const items = result.items || []
@@ -91,7 +101,8 @@ export async function getWialonUnits(sessionArg?: Awaited<ReturnType<typeof getW
   const calculated = await wialonRequest<Array<Record<string, any>>>(
     'unit/calc_last',
     { itemIds: items.map((item) => Number(item.id)) },
-    session.eid
+    session.eid,
+    credentials?.host
   )
 
   const calcByUnit = new Map<number, Record<string, any>>(
@@ -146,6 +157,7 @@ async function searchWialonItems(
   sessionId: string,
   itemsType: string,
   flags: number,
+  hostOverride?: string,
 ): Promise<WialonItem[]> {
   const result = await wialonRequest<{ items?: WialonItem[] }>(
     'core/search_items',
@@ -162,18 +174,20 @@ async function searchWialonItems(
       to: 0,
     },
     sessionId,
+    hostOverride,
   )
   return result.items ?? []
 }
 
-async function loadWialonFleetData() {
-  const session = await getWialonSession()
+async function loadWialonFleetData(credentials?: WialonCredentials) {
+  const session = await getWialonSession(credentials)
+  const host = credentials?.host
   const [units, groups, users, resources, routes] = await Promise.all([
-    getWialonUnits(session),
-    searchWialonItems(session.eid, 'avl_unit_group', 1),
-    searchWialonItems(session.eid, 'user', 1 + 2 + 256),
-    searchWialonItems(session.eid, 'avl_resource', 1 + 256 + 1024 + 8192 + 32768),
-    searchWialonItems(session.eid, 'avl_route', 1 + 256 + 512 + 1024 + 2048),
+    getWialonUnits(session, credentials),
+    searchWialonItems(session.eid, 'avl_unit_group', 1, host),
+    searchWialonItems(session.eid, 'user', 1 + 2 + 256, host),
+    searchWialonItems(session.eid, 'avl_resource', 1 + 128 + 256 + 1024 + 4096 + 8192 + 32768, host),
+    searchWialonItems(session.eid, 'avl_route', 1 + 256 + 512 + 1024 + 2048, host),
   ])
 
   const drivers = resources.flatMap((resource) => Object.values(resource.drvrs ?? {}).map((driver: any) => ({
@@ -205,12 +219,32 @@ async function loadWialonFleetData() {
     type: String(template.ct || ''),
   })))
 
+  const geofences = resources.flatMap((resource) => Object.values(resource.zl ?? {}).map((zone: any) => ({
+    id: Number(zone.id),
+    resourceId: Number(resource.id),
+    resourceName: String(resource.nm || ''),
+    name: String(zone.n || `Geocerca ${zone.id}`),
+    description: String(zone.d || ''),
+    zoneType: zone.t === 1 ? 'Linha' : zone.t === 2 ? 'Polígono' : zone.t === 3 ? 'Círculo' : 'Zona',
+    radiusMeters: Number(zone.w || 0),
+  })))
+
+  const trailers = resources.flatMap((resource) => Object.values(resource.trlrs ?? {}).map((trailer: any) => ({
+    id: Number(trailer.id),
+    resourceId: Number(resource.id),
+    resourceName: String(resource.nm || ''),
+    name: String(trailer.n || `Atrelado ${trailer.id}`),
+    description: String(trailer.d || ''),
+    assignedUnitId: Number(trailer.bu || 0) || null,
+  })))
+
   const notifications = (await Promise.all(resources.map(async (resource) => {
     try {
       const items = await wialonRequest<Array<Record<string, any>>>(
         'resource/get_notification_data',
         { itemId: Number(resource.id) },
         session.eid,
+        host,
       )
       return (Array.isArray(items) ? items : []).map((notification) => ({
       id: Number(notification.id),
@@ -262,38 +296,50 @@ async function loadWialonFleetData() {
     })),
     notifications,
     reportTemplates,
+    geofences,
+    trailers,
   }
 }
 
 const WIALON_FLEET_CACHE_MS = 30_000
 type FleetData = Awaited<ReturnType<typeof loadWialonFleetData>>
-let cachedFleet: { token: string; expiresAt: number; data: FleetData } | null = null
-let pendingFleet: { token: string; promise: Promise<FleetData> } | null = null
+const cachedFleets = new Map<string, { expiresAt: number; data: FleetData }>()
+const pendingFleets = new Map<string, Promise<FleetData>>()
 
-export async function getWialonFleetData(forceRefresh = false): Promise<FleetData> {
-  const token = process.env.WIALON_TOKEN?.trim() || ''
-  if (!forceRefresh && cachedFleet?.token === token && cachedFleet.expiresAt > Date.now()) return cachedFleet.data
-  if (pendingFleet?.token === token) return pendingFleet.promise
-  if (forceRefresh) cachedFleet = null
+export async function getWialonFleetData(
+  forceRefresh = false,
+  credentials?: WialonCredentials
+): Promise<FleetData> {
+  const token = (credentials?.token ?? process.env.WIALON_TOKEN)?.trim() || ''
+  const cacheKey = `${credentials?.host || ''}:${token}`
+  const cached = cachedFleets.get(cacheKey)
+  if (!forceRefresh && cached && cached.expiresAt > Date.now()) return cached.data
+  const pending = pendingFleets.get(cacheKey)
+  if (pending) return pending
+  if (forceRefresh) cachedFleets.delete(cacheKey)
 
-  const promise = loadWialonFleetData().then((data) => {
-    cachedFleet = { token, data, expiresAt: Date.now() + WIALON_FLEET_CACHE_MS }
+  const promise = loadWialonFleetData(credentials).then((data) => {
+    cachedFleets.set(cacheKey, { data, expiresAt: Date.now() + WIALON_FLEET_CACHE_MS })
     return data
   }).finally(() => {
-    if (pendingFleet?.promise === promise) pendingFleet = null
+    if (pendingFleets.get(cacheKey) === promise) pendingFleets.delete(cacheKey)
   })
-  pendingFleet = { token, promise }
+  pendingFleets.set(cacheKey, promise)
   return promise
 }
 
-export async function runWialonReport(input: {
-  resourceId: number
-  templateId: number
-  objectId: number
-  from: number
-  to: number
-}) {
-  const session = await getWialonSession()
+export async function runWialonReport(
+  input: {
+    resourceId: number
+    templateId: number
+    objectId: number
+    from: number
+    to: number
+  },
+  credentials?: WialonCredentials
+) {
+  const session = await getWialonSession(credentials)
+  const host = credentials?.host
   const result = await wialonRequest<{ reportResult?: { tables?: Array<Record<string, any>> } }>(
     'report/exec_report',
     {
@@ -304,6 +350,7 @@ export async function runWialonReport(input: {
       interval: { from: input.from, to: input.to, flags: 0 },
     },
     session.eid,
+    host,
   )
   const tables = result.reportResult?.tables ?? []
   const populatedTables = await Promise.all(tables.map(async (table, tableIndex) => {
@@ -313,6 +360,7 @@ export async function runWialonReport(input: {
           'report/get_result_rows',
           { tableIndex, indexFrom: 0, indexTo: rowCount - 1 },
           session.eid,
+          host,
         )
       : []
     return {

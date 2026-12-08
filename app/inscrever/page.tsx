@@ -3,7 +3,7 @@
 import Link from 'next/link'
 import { FormEvent, useState } from 'react'
 import { useRouter } from 'next/navigation'
-import { getSupabaseClient } from '@/lib/supabase/client'
+import { getSupabaseClient, isSupabaseNetworkError } from '@/lib/supabase/client'
 
 export default function RegisterPage() {
   const router = useRouter()
@@ -17,22 +17,38 @@ export default function RegisterPage() {
     const email = String(form.get('email') || '').trim().toLowerCase()
     const password = String(form.get('password') || '')
     if (password.length < 10) { setBusy(false); setError('A palavra-passe deve ter pelo menos 10 caracteres.'); return }
-    const supabase = getSupabaseClient()
-    const { data, error: signupError } = await supabase.auth.signUp({
-      email,
-      password,
-      options: { data: {
-        full_name: String(form.get('full_name') || '').trim(),
-        organization_name: String(form.get('organization_name') || '').trim(),
-        farm_name: String(form.get('farm_name') || '').trim(),
-        farm_location: String(form.get('farm_location') || '').trim(),
-        phone: String(form.get('phone') || '').trim(),
-      } },
-    })
-    setBusy(false)
-    if (signupError) { setError(signupError.message); return }
-    if (data.session) router.replace('/dashboard')
-    else setMessage('Conta criada. Confirme o endereço de email através do link enviado para concluir a inscrição.')
+    try {
+      const supabase = getSupabaseClient()
+      const { data, error: signupError } = await supabase.auth.signUp({
+        email,
+        password,
+        options: { data: {
+          full_name: String(form.get('full_name') || '').trim(),
+          organization_name: String(form.get('organization_name') || '').trim(),
+          farm_name: String(form.get('farm_name') || '').trim(),
+          farm_location: String(form.get('farm_location') || '').trim(),
+          phone: String(form.get('phone') || '').trim(),
+        } },
+      })
+      if (signupError) {
+        setError(
+          isSupabaseNetworkError(signupError)
+            ? 'Não foi possível ligar ao servidor de autenticação. Verifique a sua ligação à internet e tente novamente.'
+            : signupError.message
+        )
+        return
+      }
+      if (data.session) router.replace('/dashboard')
+      else setMessage('Conta criada. Confirme o endereço de email através do link enviado para concluir a inscrição.')
+    } catch (err) {
+      setError(
+        isSupabaseNetworkError(err)
+          ? 'Não foi possível ligar ao servidor de autenticação. Verifique a sua ligação à internet e tente novamente.'
+          : 'Ocorreu um erro ao criar a conta. Tente novamente.'
+      )
+    } finally {
+      setBusy(false)
+    }
   }
 
   const field = 'w-full rounded-lg border border-[#E3E9F5] bg-white px-3 py-2.5 text-sm text-[#3A4256] outline-none focus:border-primary focus:ring-2 focus:ring-primary/20'

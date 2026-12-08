@@ -64,11 +64,13 @@ export async function GET(request: NextRequest) {
     const horizon = HORIZONS.includes(horizonRaw) ? horizonRaw : 14
     const batchParam = params.get('batch')
     const batchFilter = batchParam && /^[0-9a-f-]{36}$/i.test(batchParam) ? batchParam : null
+    const activeOnly = params.get('active_only') === 'true'
     const includeShared = params.get('shared') === '1'
     // A previsão precisa dos últimos dias mesmo que o período escolhido seja antigo ou curto.
     const prodFrom = (addDays(today, -35) < from ? addDays(today, -35) : from)
 
-    const batchRows = await fetchAll('lotes', (a, b) => admin.from('batches').select('*').eq('farm_id', farmId).eq('bird_type', 'layers').range(a, b))
+    const batchRows = (await fetchAll('lotes', (a, b) => admin.from('batches').select('*').eq('farm_id', farmId).in('bird_type', ['layers', 'breeders']).range(a, b)))
+      .filter((row) => !activeOnly || row.status === 'active')
     const ids = batchRows.map((row) => String(row.id))
 
     // Curvas de postura das linhagens (preenchidas em Configuração → Padrões das linhagens).

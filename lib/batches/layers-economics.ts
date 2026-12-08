@@ -226,7 +226,8 @@ export function analyseLayers(input: Input) {
   // ───── Lotes ─────
   const batchRows = rows.map((x) => {
     const e = econ(x.core)
-    const recent = x.history.slice(-7).filter((h) => h.alive > 0)
+    const recentFrom = new Date(Date.parse(`${today}T00:00:00Z`) - 6 * 86400000).toISOString().slice(0, 10)
+    const recent = x.history.filter((h) => h.date >= recentFrom && h.date <= today && h.alive > 0)
     const rate7 = recent.length ? (recent.reduce((s, h) => s + h.eggs, 0) / recent.reduce((s, h) => s + h.alive, 0)) * 100 : null
     const target = x.batch.hatch && x.lastEggDay ? interpolateStd(x.batch.standards, daysBetween(x.batch.hatch, x.lastEggDay)) : null
     const rev = price !== null ? x.core.good * price : null
@@ -363,6 +364,7 @@ export function analyseLayers(input: Input) {
   const series = {
     dates,
     eggs: dates.map((d) => at(d)?.eggs ?? 0),
+    alive: dates.map((d) => at(d)?.alive ?? 0),
     broken: dates.map((d) => at(d)?.broken ?? 0),
     rate: dates.map((d) => { const v = at(d); return v && v.alive > 0 ? r1((v.eggs / v.alive) * 100) : null }),
     feed_kg: dates.map((d) => r1(at(d)?.feed ?? 0)),

@@ -1,5 +1,5 @@
 import ReactMarkdown from 'react-markdown'
-import { Bot, User } from 'lucide-react'
+import { Activity, User } from 'lucide-react'
 
 interface MessageBubbleProps {
   role: 'user' | 'assistant'
@@ -14,7 +14,7 @@ export function MessageBubble({ role, content, timestamp }: MessageBubbleProps) 
     <div className={`flex gap-3 mb-4 ${isUser ? 'justify-end' : 'justify-start'}`}>
       {!isUser && (
         <div className="flex-shrink-0 w-8 h-8 rounded-full bg-[#D5DDEE] flex items-center justify-center">
-          <Bot className="w-4 h-4 text-[#3A4256]" />
+          <Activity className="w-4 h-4 text-[#3A4256]" />
         </div>
       )}
 
@@ -41,7 +41,7 @@ export function MessageBubble({ role, content, timestamp }: MessageBubbleProps) 
                 )
               },
               a: ({ node, ...props }) => (
-                <a className="text-brand-ink underline hover:opacity-80" {...props} />
+                <a className="text-brand-ink underline" {...props} />
               ),
             }}
           >

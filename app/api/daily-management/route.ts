@@ -3,10 +3,22 @@ export const dynamic = 'force-dynamic'
 import { NextRequest, NextResponse } from 'next/server'
 import { getApiPage } from '@/lib/api-pagination'
 import { getAuthenticatedFarmContext } from '@/lib/ai/farm-data'
-import { cleanDate, cleanText, failure, getAdmin } from '@/lib/batches/server'
+import { cleanDate, cleanText, dbErrorMessage, failure, getAdmin } from '@/lib/batches/server'
 import {
-  aliveCount, bad, insertLoss, loadOwnBatch, readNumber, recordsDbMessage, requireActive, resolveDate,
+  aliveCount, bad, insertLoss, loadOwnBatch, readNumber, requireActive, resolveDate,
 } from '@/lib/batches/records'
+
+function managementDbMessage(error: { code?: string; message: string }) {
+  if (error.code === '42703' || error.code === '42P01') return `A estrutura de Manejo diário está incompleta na base de dados. (${error.message})`
+  if (error.code === '23514') return 'Os valores do registo de manejo não são válidos.'
+  return error.message
+}
+
+function validDate(value: unknown): value is string {
+  if (typeof value !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return false
+  const parsed = new Date(`${value}T00:00:00Z`)
+  return !Number.isNaN(parsed.getTime()) && parsed.toISOString().slice(0, 10) === value
+}
 
 // Lista os registos de manejo da quinta autenticada. Erros aparecem como erros (já não devolve lista vazia sem avisar).
 export async function GET(request: NextRequest) {
@@ -31,7 +43,7 @@ export async function GET(request: NextRequest) {
     const { data, error } = await query
     if (error) {
       console.error('[daily-management] GET:', error)
-      return bad(recordsDbMessage(error), 500)
+      return bad(managementDbMessage(error), 500)
     }
     return NextResponse.json(data || [])
   } catch (error) {
@@ -43,14 +55,16 @@ export async function GET(request: NextRequest) {
 export async function POST(request: NextRequest) {
   try {
     const { farmId, userId } = await getAuthenticatedFarmContext()
-    const body = await request.json()
+    const body = await request.json().catch(() => null)
+    if (!body || typeof body !== 'object' || Array.isArray(body)) return bad('Pedido inválido.')
     const admin = getAdmin()
 
     const batchId = cleanText(body.batch_id)
     if (!batchId) return bad('Seleciona um lote antes de guardar.')
+    if (body.record_date != null && !validDate(body.record_date)) return bad('Indica uma data válida.')
 
     const { batch, error: batchError } = await loadOwnBatch(admin, farmId, batchId)
-    if (batchError) return bad(recordsDbMessage(batchError), 500)
+    if (batchError) return bad(dbErrorMessage(batchError), 500)
     if (!batch) return bad('Lote não encontrado.', 404)
     const inactive = requireActive(batch)
     if (inactive) return bad(inactive)
@@ -82,7 +96,9 @@ export async function POST(request: NextRequest) {
     }
 
     const hasContent = Object.entries(record).some(([key, value]) =>
-      !['farm_id', 'batch_id', 'record_date', 'created_by'].includes(key) && value !== null && value !== 0)
+      !['farm_id', 'batch_id', 'record_date', 'created_by'].includes(key)
+      && value !== null
+      && (typeof value !== 'string' || value.trim() !== ''))
     if (!hasContent) return bad('Preencha pelo menos um campo antes de guardar.')
 
     // 1) Mortalidade → batch_losses (só depois de confirmar que há aves vivas suficientes)
@@ -96,7 +112,7 @@ export async function POST(request: NextRequest) {
       })
       if (lossError || !loss) {
         console.error('[daily-management] baixa:', lossError)
-        return bad(lossError ? recordsDbMessage(lossError) : 'Não foi possível registar a mortalidade.', 500)
+        return bad(lossError ? dbErrorMessage(lossError) : 'Não foi possível registar a mortalidade.', 500)
       }
       lossId = loss.id
     }
@@ -111,7 +127,7 @@ export async function POST(request: NextRequest) {
       console.error('[daily-management] POST:', error)
       // Desfaz a baixa para não ficar mortalidade sem registo de manejo.
       if (lossId) await admin.from('batch_losses').delete().eq('id', lossId).eq('farm_id', farmId)
-      return bad(recordsDbMessage(error), 500)
+      return bad(managementDbMessage(error), 500)
     }
 
     const alive = await aliveCount(admin, batch)

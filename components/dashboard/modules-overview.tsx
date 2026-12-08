@@ -44,7 +44,7 @@ export default function ModulesOverview() {
     },
     {
       id: 'frota',
-      title: 'Frota Wialon',
+      title: 'Frota',
       image: '/images/hr.jpg',
       description: 'Unidades, rotas e gestão da frota',
       submenus: [
