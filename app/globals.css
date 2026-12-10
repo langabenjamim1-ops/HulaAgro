@@ -5,7 +5,7 @@
 @custom-variant dark (&:is(.dark *));
 
 :root {
-  --background: #F8F9F6;
+  --background: #FFFFFF;
   --foreground: #292F29;
   --card: #FFFFFF;
   --card-foreground: #292F29;
@@ -33,15 +33,25 @@
   --chart-3: #C65353;
   --chart-4: #A88952;
   --chart-5: #A8B69B;
+  --success: #34845A;
+  --success-tint: #EAF3EE;
+  --warning: #D69A36;
+  --warning-tint: #FDF6EB;
+  --warning-ink: #9A5B13;
+  --critical: #C65353;
+  --critical-tint: #FBF2F1;
+  --info: #5283A8;
+  --info-tint: #EAF0F5;
+  --text-muted: #929A90;
   --radius: 0.625rem;
-  --sidebar: #34472D;
-  --sidebar-foreground: #FFFFFF;
-  --sidebar-primary: #637C45;
+  --sidebar: #FFFFFF;
+  --sidebar-foreground: #202820;
+  --sidebar-primary: #34472D;
   --sidebar-primary-foreground: #FFFFFF;
-  --sidebar-accent: #293A23;
-  --sidebar-accent-foreground: #FFFFFF;
-  --sidebar-border: #4E6439;
-  --sidebar-ring: #A8B69B;
+  --sidebar-accent: #EDF2E8;
+  --sidebar-accent-foreground: #34472D;
+  --sidebar-border: #E5E8E2;
+  --sidebar-ring: #637C45;
 }
 
 .dark {
@@ -73,6 +83,16 @@
   --chart-3: #D87878;
   --chart-4: #C2A36A;
   --chart-5: #D5E0CB;
+  --success: #5FB487;
+  --success-tint: #1F3328;
+  --warning: #E0AE5C;
+  --warning-tint: #3A3022;
+  --warning-ink: #E0AE5C;
+  --critical: #D87878;
+  --critical-tint: #3A2424;
+  --info: #7FA6C6;
+  --info-tint: #22303B;
+  --text-muted: #8F988C;
   --sidebar: #182319;
   --sidebar-foreground: #F1F3EE;
   --sidebar-primary: #A8B69B;
@@ -104,7 +124,7 @@
 
 @theme inline {
   --font-sans: var(--font-inter), 'Inter', system-ui, -apple-system, sans-serif;
-  --font-heading: var(--font-manrope), 'Manrope', system-ui, -apple-system, sans-serif;
+  --font-heading: var(--font-inter), 'Inter', system-ui, -apple-system, sans-serif;
   --font-dashboard: var(--font-inter), system-ui, -apple-system, sans-serif;
   --font-mono: 'JetBrains Mono', monospace;
   --color-background: var(--background);
@@ -135,6 +155,16 @@
   --radius-md: calc(var(--radius) - 2px);
   --radius-lg: var(--radius);
   --radius-xl: calc(var(--radius) + 4px);
+  --color-success: var(--success);
+  --color-success-tint: var(--success-tint);
+  --color-warning: var(--warning);
+  --color-warning-tint: var(--warning-tint);
+  --color-warning-ink: var(--warning-ink);
+  --color-critical: var(--critical);
+  --color-critical-tint: var(--critical-tint);
+  --color-info: var(--info);
+  --color-info-tint: var(--info-tint);
+  --color-text-muted: var(--text-muted);
   --color-brand-ink: var(--brand-ink);
   --color-brand-hover: var(--brand-hover);
   --color-brand-tint: var(--brand-tint);
@@ -193,7 +223,7 @@
 .module-route-content h1 {
   color: var(--foreground) !important;
   font-size: clamp(1.5rem, 2vw, 1.9rem) !important;
-  font-family: var(--font-manrope), system-ui, sans-serif !important;
+  font-family: var(--font-inter), system-ui, sans-serif !important;
   font-weight: 600 !important;
   letter-spacing: -0.025em;
   line-height: 1.2;
@@ -201,7 +231,7 @@
 
 .module-route-content h2 {
   color: var(--foreground);
-  font-family: var(--font-manrope), system-ui, sans-serif;
+  font-family: var(--font-inter), system-ui, sans-serif;
   letter-spacing: -0.015em;
 }
 
@@ -214,11 +244,21 @@
 }
 
 /* Compact ERP-style tables with a low-contrast green header. */
-.module-route-content table tbody tr:hover { background: var(--background); }
+.module-route-content table tbody tr {
+  transition: background-color 150ms ease;
+}
+.module-route-content table tbody tr:hover {
+  background: var(--background);
+}
 
 .module-route-content table thead {
-  background: var(--brand-tint);
-  color: var(--foreground);
+  background: color-mix(in oklab, var(--brand-tint) 65%, white);
+  color: var(--muted-foreground);
+}
+
+.module-route-content button,
+.module-route-content a {
+  transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease;
 }
 
 /* Scroll da sidebar totalmente transparente (continua a rolar com roda/toque) */
@@ -226,28 +266,35 @@
 .sidebar-scroll::-webkit-scrollbar { width: 0; height: 0; background: transparent; }
 .sidebar-scroll::-webkit-scrollbar-thumb { background: transparent; }
 
-/* ------------------------------------------------------------------
-   Compatibilidade: a cor da marca antiga (verde #2FB394 e tintas) estava
-   escrita à mão em ~30 ficheiros. Estas regras (fora de @layer, por isso
-   ganham às utilitárias) redirecionam-na para a cor primária (azul) sem editar
-   cada componente. Não afeta o sidebar, que usa outras cores.
-   Para migrar de vez: trocar por bg-primary / text-brand-ink / bg-brand-tint.
-   ------------------------------------------------------------------ */
-.bg-\[\#2FB394\] { background-color: var(--primary); }
-.hover\:bg-\[\#269B86\]:hover { background-color: var(--brand-hover); }
-.text-\[\#2FB394\],
-.text-\[\#269B86\],
-.text-\[\#2E9F8B\] { color: var(--brand-ink); }
-.border-\[\#2FB394\] { border-color: var(--primary); }
-.border-t-\[\#2FB394\] { border-top-color: var(--primary); }
-.focus\:border-\[\#2FB394\]:focus { border-color: var(--primary); }
-.focus\:ring-\[\#2FB394\]\/20:focus { --tw-ring-color: color-mix(in oklab, var(--primary) 20%, transparent); }
-.bg-\[\#E3F5F0\],
-.bg-\[\#E3F4F0\],
-.bg-\[\#E7F3F0\],
-.hover\:bg-\[\#E3F5F0\]:hover { background-color: var(--brand-tint); }
-.bg-\[\#CDEFE7\] { background-color: var(--brand-tint-strong); }
-.text-\[\#CDEFE7\] { color: var(--brand-tint-strong); }
-/* Gráficos (recharts) com cor escrita em atributo */
-[stroke="#2FB394"] { stroke: var(--primary); }
-[fill="#2FB394"] { fill: var(--primary); }
+/* Foco visível consistente para teclado */
+:where(a, button, [role='button'], summary):focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Hula Agro — dashboard refresh: superfícies limpas, verde-floresta e hierarquia consistente. */
+.hula-dashboard-shell { background: #F7F8F5; }
+.hula-dashboard-header { background: rgba(255,255,255,.96); border-color: #E5EAE2; }
+.hula-dashboard-main { background: #F7F8F5; }
+.hula-dashboard-content { padding-bottom: 1.5rem; }
+.hula-dashboard-shell article.rounded-xl,
+.hula-dashboard-shell article.rounded-lg { box-shadow: 0 2px 12px rgba(31,59,43,.045); }
+.hula-dashboard-shell [aria-label="Áreas do painel"] { border-color: #E2E8DF; gap: .35rem; }
+.hula-dashboard-shell [aria-label="Áreas do painel"] button { border-radius: 8px 8px 0 0; padding-inline: .9rem; }
+.hula-dashboard-shell [aria-label="Áreas do painel"] button[aria-current="page"] { background: #EAF0E7; color: #294532; border-bottom-color: #536B3F; }
+.hula-dashboard-shell select,
+.hula-dashboard-shell input { border-color: #DDE5DA; }
+.hula-dashboard-shell a,
+.hula-dashboard-shell button { -webkit-tap-highlight-color: transparent; }
+.hula-dashboard-shell :focus-visible { outline-color: #82996D; }
+@media (min-width: 1024px) { .hula-dashboard-main { padding-inline: 1.5rem; } }
+@media (max-width: 640px) { .hula-dashboard-main { padding-inline: .75rem; } }

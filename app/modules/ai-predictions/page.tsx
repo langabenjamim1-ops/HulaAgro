@@ -148,10 +148,10 @@ function isAiPredictionResponse(value: unknown): value is AiPredictionResponse {
 }
 
 function riskTone(level: string) {
-  if (level === 'crítico' || level === 'elevado') return 'border-red-200 bg-red-50 text-red-800'
+  if (level === 'crítico' || level === 'elevado') return 'border-[#C65353]/30 bg-[#FBF2F1] text-[#C65353]'
   if (level === 'moderado') return 'border-amber-200 bg-amber-50 text-amber-800'
-  if (level === 'baixo') return 'border-green-200 bg-green-50 text-green-800'
-  return 'border-slate-200 bg-slate-50 text-slate-700'
+  if (level === 'baixo') return 'border-[#34472D]/25 bg-[#EDF2E8] text-[#34472D]'
+  return 'border-[#E5E8E2] bg-[#F8F9F6] text-[#737B72]'
 }
 
 function aggregateDaily(rows: DataRow[], metric: Metric): PredictionObservation[] {
@@ -419,121 +419,121 @@ export default function AIPredictionsPage() {
     ? ((summary.expected - summary.comparison) / summary.comparison) * 100
     : null
 
-  return <div className="space-y-5 pb-8">
-    <section className="flex flex-col justify-between gap-4 border-b border-[#E3E9F5] pb-4 sm:flex-row sm:items-center">
+  return <div className="space-y-6 pb-8">
+    <section className="flex flex-col justify-between gap-4 border-b border-[#E5E8E2] pb-4 sm:flex-row sm:items-center">
       <div>
-        <p className="text-xs font-semibold uppercase tracking-wide text-[#53602E]">Análise integrada do histórico da exploração</p>
-        <h1 className="mt-1 text-2xl font-bold text-[#3A4256]">Previsões com IA</h1>
-        <p className="mt-1 max-w-3xl text-sm leading-6 text-[#6B7488]">A IA analisa produção, postura, crescimento, peso, saúde, ambiência e gestão para revelar previsões e oportunidades da exploração.</p>
+        <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#637C45]">Análise integrada do histórico da exploração</p>
+        <h1 className="font-heading mt-1 text-2xl font-semibold tracking-tight text-[#292F29]">Previsões com IA</h1>
+        <p className="mt-1 max-w-3xl text-sm leading-6 text-[#737B72]">A IA analisa produção, postura, crescimento, peso, saúde, ambiência e gestão para revelar previsões e oportunidades da exploração.</p>
       </div>
       <div className="flex shrink-0 flex-wrap gap-2">
-        <button type="button" onClick={generateAiAnalysis} disabled={aiLoading || batchLoading} className="inline-flex items-center justify-center gap-2 rounded-lg bg-[#53602E] px-4 py-2.5 text-sm font-semibold text-white hover:bg-[#414B25] disabled:opacity-60">
+        <button type="button" onClick={generateAiAnalysis} disabled={aiLoading || batchLoading} className="inline-flex h-9 items-center justify-center gap-2 rounded-lg bg-primary px-4 text-sm font-semibold text-white transition-colors hover:bg-brand-hover disabled:opacity-60">
           {aiLoading ? <Loader2 className="h-4 w-4 animate-spin" /> : <Brain className="h-4 w-4" />}
           {aiLoading ? 'A analisar histórico…' : 'Analisar com IA'}
         </button>
-        <button type="button" onClick={refresh} disabled={loading || batchLoading || aiLoading} className="inline-flex items-center justify-center gap-2 rounded-lg border border-[#E3E9F5] bg-white px-4 py-2.5 text-sm font-semibold text-[#3A4256] hover:bg-[#F4F7FE] disabled:opacity-60">
+        <button type="button" onClick={refresh} disabled={loading || batchLoading || aiLoading} className="inline-flex h-9 items-center justify-center gap-2 rounded-lg border border-[#E5E8E2] bg-white px-4 text-sm font-medium text-[#292F29] transition-colors hover:bg-[#EDF2E8] disabled:opacity-60">
           <RefreshCw className={`h-4 w-4 ${loading || batchLoading ? 'animate-spin' : ''}`} />Atualizar dados
         </button>
       </div>
     </section>
-    <p className="text-xs leading-5 text-[#6B7488]">A análise é executada apenas quando clicas. Envia à Gemini métricas agregadas da produção, saúde, ambiência, custos, compras, stock e folha; não envia notas livres nem dados pessoais.</p>
+    <p className="text-xs leading-5 text-[#737B72]">A análise é executada apenas quando solicita. Envia métricas agregadas da produção, saúde, ambiência, custos, compras, stock e folha; não envia notas livres nem dados pessoais.</p>
 
     <section className="grid gap-3 sm:grid-cols-2 xl:grid-cols-5" aria-label="Indicadores previstos">
       {metrics.map((item) => {
         const active = metricId === item.id
-        return <button key={item.id} type="button" aria-pressed={active} disabled={aiLoading} onClick={() => setMetricId(item.id)} className={`rounded-xl border p-4 text-left transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-green-500 disabled:cursor-not-allowed disabled:opacity-60 ${active ? 'border-green-500 bg-green-50 shadow-sm' : 'border-[#E3E9F5] bg-white hover:bg-[#F8FAFC]'}`}>
-          <span className="text-xs font-medium text-[#6B7488]">{item.label}</span>
-          <span className="mt-2 block text-xl font-bold text-[#3A4256]">
+        return <button key={item.id} type="button" aria-pressed={active} disabled={aiLoading} onClick={() => setMetricId(item.id)} className={`rounded-xl border p-4 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 disabled:cursor-not-allowed disabled:opacity-60 ${active ? 'border-primary bg-[#EDF2E8]/70 ring-1 ring-primary/20' : 'border-[#E5E8E2] bg-white hover:border-[#637C45]/50 hover:bg-[#EDF2E8]/35'}`}>
+          <span className={`text-[11px] font-medium uppercase tracking-wider ${active ? 'text-[#34472D]' : 'text-[#737B72]'}`}>{item.label}</span>
+          <span className="mt-2 block text-2xl font-semibold tabular-nums text-[#292F29]">
             {active && !loading && !error && latest ? number(latest.value, item.precision) : '—'}
-            <span className="ml-1 text-xs font-medium text-[#6B7488]">{item.unit}</span>
+            <span className="ml-1 text-xs font-medium text-[#737B72]">{item.unit}</span>
           </span>
-          <span className="mt-1 block text-xs text-[#9AA4BA]">{active && !loading && !error && latest ? `Último registo · ${formatDate(latest.date)}` : 'Ver previsão'}</span>
+          <span className="mt-1.5 block text-xs text-[#737B72]">{active && !loading && !error && latest ? `Último registo · ${formatDate(latest.date)}` : 'Ver previsão'}</span>
         </button>
       })}
     </section>
 
-    <section className="flex flex-wrap items-end gap-3 rounded-xl border border-[#E3E9F5] bg-white p-4">
-      <label className="min-w-[220px] flex-1 space-y-1 text-sm font-medium text-[#5F5E73]">
+    <section className="flex flex-wrap items-end gap-3 rounded-xl border border-[#E5E8E2] bg-white p-4">
+      <label className="min-w-[220px] flex-1 space-y-1 text-xs font-medium uppercase tracking-wider text-[#737B72]">
         Lote
-        <select value={selectedBatchId} onChange={(event) => setBatchId(event.target.value)} disabled={aiLoading || batchLoading || availableBatches.length === 0} className="w-full rounded-lg border border-[#E3E9F5] bg-white px-3 py-2.5 text-sm text-[#3A4256]">
+        <select value={selectedBatchId} onChange={(event) => setBatchId(event.target.value)} disabled={aiLoading || batchLoading || availableBatches.length === 0} className="mt-1 h-9 w-full rounded-lg border border-[#E5E8E2] bg-white px-3 text-sm font-normal normal-case tracking-normal text-[#292F29]">
           <option value="">Todos os lotes ativos</option>
           {availableBatches.map((batch) => <option key={batch.id} value={batch.id}>{batch.batch_code}</option>)}
         </select>
       </label>
-      <label className="min-w-[150px] space-y-1 text-sm font-medium text-[#5F5E73]">
+      <label className="min-w-[150px] space-y-1 text-xs font-medium uppercase tracking-wider text-[#737B72]">
         Histórico
-        <select value={periodDays} onChange={(event) => setPeriodDays(Number(event.target.value))} disabled={aiLoading} className="w-full rounded-lg border border-[#E3E9F5] bg-white px-3 py-2.5 text-sm text-[#3A4256]">
+        <select value={periodDays} onChange={(event) => setPeriodDays(Number(event.target.value))} disabled={aiLoading} className="mt-1 h-9 w-full rounded-lg border border-[#E5E8E2] bg-white px-3 text-sm font-normal normal-case tracking-normal text-[#292F29]">
           {periods.map((days) => <option key={days} value={days}>{days} dias</option>)}
         </select>
       </label>
       <div className="space-y-1">
-        <span className="block text-sm font-medium text-[#5F5E73]">Período previsto</span>
-        <div className="flex rounded-lg border border-[#E3E9F5] p-1" role="group" aria-label="Período previsto">
-          {horizons.map((days) => <button key={days} type="button" aria-pressed={horizon === days} disabled={aiLoading} onClick={() => setHorizon(days)} className={`rounded-md px-3 py-1.5 text-sm font-medium disabled:cursor-not-allowed disabled:opacity-60 ${horizon === days ? 'bg-green-100 text-green-800' : 'text-[#6B7488] hover:bg-[#F4F7FE]'}`}>{days} dias</button>)}
+        <span className="block text-xs font-medium uppercase tracking-wider text-[#737B72]">Período previsto</span>
+        <div className="mt-1 flex rounded-lg border border-[#E5E8E2] bg-[#F8F9F6] p-0.5" role="group" aria-label="Período previsto">
+          {horizons.map((days) => <button key={days} type="button" aria-pressed={horizon === days} disabled={aiLoading} onClick={() => setHorizon(days)} className={`rounded-md px-3 py-1.5 text-xs font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-60 ${horizon === days ? 'bg-primary text-white' : 'text-[#737B72] hover:bg-[#EDF2E8] hover:text-[#292F29]'}`}>{days} dias</button>)}
         </div>
       </div>
     </section>
 
-    {availableBatches.length === 0 && !batchLoading && !batchError && <p role="status" className="rounded-lg bg-[#F4F7FE] p-4 text-sm text-[#6B7488]">Não existem lotes ativos para gerar previsões. Crie ou ative um lote e registe os dados diários.</p>}
-    {batchesTruncated && <p role="status" className="rounded-lg bg-amber-50 p-3 text-sm text-amber-900">A lista foi limitada aos 1.000 lotes ativos mais recentes.</p>}
-    {truncated && <p role="status" className="rounded-lg bg-amber-50 p-3 text-sm text-amber-900">Foram considerados os 1.000 registos mais recentes dentro do período selecionado.</p>}
+    {availableBatches.length === 0 && !batchLoading && !batchError && <p role="status" className="rounded-xl border border-[#E5E8E2] bg-white p-4 text-sm text-[#737B72]">Não existem lotes ativos para gerar previsões. Crie ou ative um lote e registe os dados diários.</p>}
+    {batchesTruncated && <p role="status" className="rounded-lg border border-amber-200 bg-amber-50 p-3 text-sm text-amber-900">A lista foi limitada aos 1.000 lotes ativos mais recentes.</p>}
+    {truncated && <p role="status" className="rounded-lg border border-amber-200 bg-amber-50 p-3 text-sm text-amber-900">Foram considerados os 1.000 registos mais recentes dentro do período selecionado.</p>}
 
-    {aiError && <p role="alert" className="rounded-lg border border-red-200 bg-red-50 p-4 text-sm text-red-800">{aiError}</p>}
-    {!aiResult && costAnalysisFallback !== null && <section className="rounded-xl border border-[#E3E9F5] bg-white p-4" aria-label="Resumo de custos disponível sem análise Gemini">
-      <h3 className="text-sm font-bold text-[#3A4256]">Despesas registadas no período</h3>
-      <p className="mt-1 text-xs text-[#6B7488]">A IA não concluiu a análise, mas o ranking de custos foi calculado. Totais separados por moeda:</p>
+    {aiError && <p role="alert" className="rounded-xl border border-[#C65353]/30 bg-[#FBF2F1] p-4 text-sm text-[#C65353]">{aiError}</p>}
+    {!aiResult && costAnalysisFallback !== null && <section className="rounded-xl border border-[#E5E8E2] bg-white p-4" aria-label="Resumo de custos disponível sem análise Gemini">
+      <h3 className="font-heading text-sm font-semibold text-[#292F29]">Despesas registadas no período</h3>
+      <p className="mt-1 text-xs text-[#737B72]">A IA não concluiu a análise, mas o ranking de custos foi calculado. Totais separados por moeda:</p>
       {costAnalysisFallback.length === 0
-        ? <p className="mt-3 text-sm text-[#6B7488]">Não há custos registados neste período para analisar.</p>
+        ? <p className="mt-3 text-sm text-[#737B72]">Não há custos registados neste período para analisar.</p>
         : <ul className="mt-3 space-y-2">
-          {costAnalysisFallback.map((currency) => <li key={currency.currency} className="text-sm text-[#5F5E73]">
+          {costAnalysisFallback.map((currency) => <li key={currency.currency} className="text-sm text-[#292F29]">
             {currency.currency}: maior despesa — <strong>{currency.highest_spend ? costCategoryLabel(currency.highest_spend.category) : 'sem custos positivos'}</strong>
             {currency.highest_spend && <> ({number(currency.highest_spend.total, 2)}, {currency.highest_spend.share_pct ?? 0}% do total)</>}
           </li>)}
         </ul>}
     </section>}
-    {aiLoading && <div role="status" className="flex items-center gap-3 rounded-xl border border-[#E3E9F5] bg-white p-5 text-sm text-[#6B7488]"><Loader2 className="h-5 w-5 animate-spin text-[#53602E]" />A cruzar o histórico operacional com a IA integrada…</div>}
-    {aiResult && <section className="space-y-4 rounded-2xl border border-[#E3E9F5] bg-white p-5 shadow-sm sm:p-6" aria-label="Análise integrada com IA">
-      <header className="flex flex-wrap items-start justify-between gap-3 border-b border-[#EDF1FB] pb-4">
+    {aiLoading && <div role="status" className="flex items-center gap-3 rounded-xl border border-[#E5E8E2] bg-white p-5 text-sm text-[#737B72]"><Loader2 className="h-5 w-5 animate-spin text-primary" />A cruzar o histórico operacional com a IA integrada…</div>}
+    {aiResult && <section className="space-y-5 rounded-xl border border-[#E5E8E2] bg-white p-5 sm:p-6" aria-label="Análise integrada com IA">
+      <header className="flex flex-wrap items-start justify-between gap-3 border-b border-[#E5E8E2] pb-4">
         <div>
-          <div className="flex items-center gap-2 text-[#53602E]"><Brain className="h-5 w-5" /><h2 className="text-lg font-bold text-[#3A4256]">Análise integrada com IA</h2></div>
-          <p className="mt-1 text-sm text-[#6B7488]">{aiResult.metadata.scope} · {aiResult.metadata.period.days} dias de histórico · previsão de {horizon} dias</p>
+          <div className="flex items-center gap-2 text-primary"><Brain className="h-5 w-5" /><h2 className="font-heading text-lg font-semibold text-[#292F29]">Análise integrada com IA</h2></div>
+          <p className="mt-1 text-sm text-[#737B72]">{aiResult.metadata.scope} · {aiResult.metadata.period.days} dias de histórico · previsão de {horizon} dias</p>
         </div>
-        <span className={`rounded-full border px-3 py-1 text-xs font-bold capitalize ${riskTone(aiResult.analysis.overall_risk)}`}>Risco geral: {aiResult.analysis.overall_risk}</span>
+        <span className={`rounded-md border px-2.5 py-1 text-xs font-semibold capitalize ${riskTone(aiResult.analysis.overall_risk)}`}>Risco geral: {aiResult.analysis.overall_risk}</span>
       </header>
-      <p className="text-sm leading-6 text-[#3A4256]">{aiResult.analysis.summary}</p>
-      <div className="flex flex-wrap gap-2 text-xs text-[#6B7488]" aria-label="Cobertura de dados da análise">
-        <span className="rounded-full bg-[#F4F7FE] px-3 py-1">Ambiência: {aiResult.metadata.data_counts.environmental_readings}</span>
-        <span className="rounded-full bg-[#F4F7FE] px-3 py-1">Produção/consumo: {aiResult.metadata.data_counts.production_records}</span>
-        <span className="rounded-full bg-[#F4F7FE] px-3 py-1">Saúde: {aiResult.metadata.data_counts.health_records}</span>
-        <span className="rounded-full bg-[#F4F7FE] px-3 py-1">Baixas: {aiResult.metadata.data_counts.loss_records}</span>
-        <span className="rounded-full bg-[#F4F7FE] px-3 py-1">Vacinação: {aiResult.metadata.data_counts.vaccination_records}</span>
-        <span className="rounded-full bg-[#F4F7FE] px-3 py-1">Custos: {aiResult.metadata.data_counts.cost_records}</span>
-        <span className="rounded-full bg-[#F4F7FE] px-3 py-1">Compras: {aiResult.metadata.data_counts.purchase_records}</span>
-        <span className="rounded-full bg-[#F4F7FE] px-3 py-1">Stock: {aiResult.metadata.data_counts.medication_items}</span>
-        <span className="rounded-full bg-[#F4F7FE] px-3 py-1">Folha: {aiResult.metadata.data_counts.payroll_records}</span>
-        <span className="rounded-full bg-[#F4F7FE] px-3 py-1">Pessoal: {aiResult.metadata.data_counts.employee_records}</span>
+      <p className="text-sm leading-6 text-[#292F29]">{aiResult.analysis.summary}</p>
+      <div className="flex flex-wrap gap-2 text-xs text-[#737B72]" aria-label="Cobertura de dados da análise">
+        <span className="rounded-md border border-[#E5E8E2] bg-[#F8F9F6] px-2.5 py-1">Ambiência: {aiResult.metadata.data_counts.environmental_readings}</span>
+        <span className="rounded-md border border-[#E5E8E2] bg-[#F8F9F6] px-2.5 py-1">Produção/consumo: {aiResult.metadata.data_counts.production_records}</span>
+        <span className="rounded-md border border-[#E5E8E2] bg-[#F8F9F6] px-2.5 py-1">Saúde: {aiResult.metadata.data_counts.health_records}</span>
+        <span className="rounded-md border border-[#E5E8E2] bg-[#F8F9F6] px-2.5 py-1">Baixas: {aiResult.metadata.data_counts.loss_records}</span>
+        <span className="rounded-md border border-[#E5E8E2] bg-[#F8F9F6] px-2.5 py-1">Vacinação: {aiResult.metadata.data_counts.vaccination_records}</span>
+        <span className="rounded-md border border-[#E5E8E2] bg-[#F8F9F6] px-2.5 py-1">Custos: {aiResult.metadata.data_counts.cost_records}</span>
+        <span className="rounded-md border border-[#E5E8E2] bg-[#F8F9F6] px-2.5 py-1">Compras: {aiResult.metadata.data_counts.purchase_records}</span>
+        <span className="rounded-md border border-[#E5E8E2] bg-[#F8F9F6] px-2.5 py-1">Stock: {aiResult.metadata.data_counts.medication_items}</span>
+        <span className="rounded-md border border-[#E5E8E2] bg-[#F8F9F6] px-2.5 py-1">Folha: {aiResult.metadata.data_counts.payroll_records}</span>
+        <span className="rounded-md border border-[#E5E8E2] bg-[#F8F9F6] px-2.5 py-1">Pessoal: {aiResult.metadata.data_counts.employee_records}</span>
       </div>
 
-      <section className="rounded-xl border border-[#E3E9F5] bg-[#FAFBFD] p-4" aria-label="Análise de custos">
-        <h3 className="text-sm font-bold text-[#3A4256]">Onde está a maior despesa</h3>
-        <p className="mt-1 text-xs text-[#6B7488]">Custos registados no período, separados por moeda. Compras são apresentadas à IA como contexto separado para evitar dupla contagem.</p>
+      <section className="rounded-xl border border-[#E5E8E2] bg-[#F8F9F6] p-4" aria-label="Análise de custos">
+        <h3 className="font-heading text-sm font-semibold text-[#292F29]">Onde está a maior despesa</h3>
+        <p className="mt-1 text-xs text-[#737B72]">Custos registados no período, separados por moeda. Compras são apresentadas à IA como contexto separado para evitar dupla contagem.</p>
         {aiResult.metadata.cost_analysis.length === 0
-          ? <p className="mt-3 text-sm text-[#6B7488]">Não há custos registados neste período para analisar.</p>
+          ? <p className="mt-3 text-sm text-[#737B72]">Não há custos registados neste período para analisar.</p>
           : <div className="mt-3 grid gap-3 lg:grid-cols-2">
-            {aiResult.metadata.cost_analysis.map((currency) => <article key={currency.currency} className="rounded-lg border border-[#E3E9F5] bg-white p-4">
+            {aiResult.metadata.cost_analysis.map((currency) => <article key={currency.currency} className="rounded-lg border border-[#E5E8E2] bg-white p-4">
               <div className="flex items-start justify-between gap-3">
                 <div>
-                  <p className="text-xs font-semibold uppercase tracking-wide text-[#6B7488]">{currency.currency} · total {number(currency.total, 2)}</p>
+                  <p className="text-xs font-medium uppercase tracking-wider text-[#737B72]">{currency.currency} · total {number(currency.total, 2)}</p>
                   {currency.highest_spend
-                    ? <h4 className="mt-1 font-bold text-[#3A4256]">Maior despesa: {costCategoryLabel(currency.highest_spend.category)}</h4>
-                    : <h4 className="mt-1 font-bold text-[#3A4256]">Sem despesas categorizadas</h4>}
+                    ? <h4 className="mt-1 font-semibold text-[#292F29]">Maior despesa: {costCategoryLabel(currency.highest_spend.category)}</h4>
+                    : <h4 className="mt-1 font-semibold text-[#292F29]">Sem despesas categorizadas</h4>}
                 </div>
-                {currency.highest_spend && <span className="shrink-0 rounded-full bg-amber-50 px-3 py-1 text-xs font-bold text-amber-800">{number(currency.highest_spend.total, 2)} · {currency.highest_spend.share_pct ?? 0}%</span>}
+                {currency.highest_spend && <span className="shrink-0 rounded-md bg-[#EDF2E8] px-2.5 py-1 text-xs font-semibold tabular-nums text-[#34472D]">{number(currency.highest_spend.total, 2)} · {currency.highest_spend.share_pct ?? 0}%</span>}
               </div>
               <ol className="mt-3 space-y-2">
                 {currency.categories.map((category, index) => <li key={category.category} className="flex items-center justify-between gap-3 text-sm">
-                  <span className="text-[#5F5E73]">{index + 1}. {costCategoryLabel(category.category)} <span className="text-xs text-[#9AA4BA]">({category.records} reg.)</span></span>
-                  <span className="shrink-0 font-semibold tabular-nums text-[#3A4256]">{number(category.total, 2)} <span className="text-xs font-normal text-[#6B7488]">{category.share_pct === null ? '' : `${category.share_pct}%`}</span></span>
+                  <span className="text-[#292F29]">{index + 1}. {costCategoryLabel(category.category)} <span className="text-xs text-[#737B72]">({category.records} reg.)</span></span>
+                  <span className="shrink-0 font-semibold tabular-nums text-[#292F29]">{number(category.total, 2)} <span className="text-xs font-normal text-[#737B72]">{category.share_pct === null ? '' : `${category.share_pct}%`}</span></span>
                 </li>)}
               </ol>
             </article>)}
@@ -541,101 +541,101 @@ export default function AIPredictionsPage() {
       </section>
 
       {aiResult.analysis.insights.length > 0 && <div>
-        <h3 className="mb-3 text-sm font-bold text-[#3A4256]">Insights da exploração</h3>
+        <h3 className="font-heading mb-3 text-sm font-semibold text-[#292F29]">Insights da exploração</h3>
         <div className="grid gap-3 lg:grid-cols-2">
-          {aiResult.analysis.insights.map((item, index) => <article key={`${item.category}-${index}`} className="rounded-xl border border-[#E3E9F5] p-4">
-            <p className="text-xs font-semibold uppercase tracking-wide text-[#6B7488]">{item.category}</p>
-            <h4 className="mt-1 font-bold text-[#3A4256]">{item.title}</h4>
-            <p className="mt-2 text-sm leading-5 text-[#5F5E73]">{item.explanation}</p>
-            {item.evidence.length > 0 && <ul className="mt-2 list-inside list-disc space-y-1 text-xs text-[#6B7488]">{item.evidence.map((entry, itemIndex) => <li key={itemIndex}>{entry}</li>)}</ul>}
-            {item.actions.length > 0 && <ul className="mt-3 list-inside list-disc space-y-1 rounded-lg bg-[#F4F7FE] p-3 text-xs text-[#5F5E73]">{item.actions.map((action, itemIndex) => <li key={itemIndex}>{action}</li>)}</ul>}
+          {aiResult.analysis.insights.map((item, index) => <article key={`${item.category}-${index}`} className="rounded-xl border border-[#E5E8E2] bg-white p-4">
+            <p className="text-[11px] font-medium uppercase tracking-wider text-[#637C45]">{item.category}</p>
+            <h4 className="mt-1 font-semibold text-[#292F29]">{item.title}</h4>
+            <p className="mt-2 text-sm leading-5 text-[#737B72]">{item.explanation}</p>
+            {item.evidence.length > 0 && <ul className="mt-2 list-inside list-disc space-y-1 text-xs text-[#737B72]">{item.evidence.map((entry, itemIndex) => <li key={itemIndex}>{entry}</li>)}</ul>}
+            {item.actions.length > 0 && <ul className="mt-3 list-inside list-disc space-y-1 rounded-lg bg-[#EDF2E8]/60 p-3 text-xs text-[#292F29]">{item.actions.map((action, itemIndex) => <li key={itemIndex}>{action}</li>)}</ul>}
           </article>)}
         </div>
       </div>}
 
       {aiResult.analysis.risks.length > 0 && <div>
-        <h3 className="mb-3 text-sm font-bold text-[#3A4256]">Riscos e sinais a acompanhar</h3>
+        <h3 className="font-heading mb-3 text-sm font-semibold text-[#292F29]">Riscos e sinais a acompanhar</h3>
         <div className="grid gap-3 lg:grid-cols-2">
-          {aiResult.analysis.risks.map((risk, index) => <article key={`${risk.category}-${index}`} className="rounded-xl border border-[#E3E9F5] p-4">
+          {aiResult.analysis.risks.map((risk, index) => <article key={`${risk.category}-${index}`} className="rounded-xl border border-[#E5E8E2] bg-white p-4">
             <div className="flex flex-wrap items-start justify-between gap-2">
-              <div><p className="text-xs font-semibold uppercase tracking-wide text-[#6B7488]">{risk.category} · {risk.horizon}</p><h4 className="mt-1 font-bold text-[#3A4256]">{risk.title}</h4></div>
-              <span className={`rounded-full border px-2.5 py-1 text-xs font-semibold capitalize ${riskTone(risk.level)}`}>{risk.level} · confiança {risk.confidence}</span>
+              <div><p className="text-[11px] font-medium uppercase tracking-wider text-[#737B72]">{risk.category} · {risk.horizon}</p><h4 className="mt-1 font-semibold text-[#292F29]">{risk.title}</h4></div>
+              <span className={`rounded-md border px-2 py-0.5 text-xs font-semibold capitalize ${riskTone(risk.level)}`}>{risk.level} · confiança {risk.confidence}</span>
             </div>
-            <p className="mt-2 text-sm leading-5 text-[#5F5E73]">{risk.explanation}</p>
-            {risk.affected_batches.length > 0 && <p className="mt-2 text-xs text-[#6B7488]">Lotes: {risk.affected_batches.join(', ')}</p>}
-            {risk.evidence.length > 0 && <ul className="mt-2 list-inside list-disc space-y-1 text-xs text-[#6B7488]">{risk.evidence.map((entry, itemIndex) => <li key={itemIndex}>{entry}</li>)}</ul>}
-            {risk.actions.length > 0 && <div className="mt-3 rounded-lg bg-[#F4F7FE] p-3"><p className="mb-1 text-xs font-bold text-[#3A4256]">Ações sugeridas</p><ul className="list-inside list-disc space-y-1 text-xs text-[#5F5E73]">{risk.actions.map((action, itemIndex) => <li key={itemIndex}>{action}</li>)}</ul></div>}
+            <p className="mt-2 text-sm leading-5 text-[#737B72]">{risk.explanation}</p>
+            {risk.affected_batches.length > 0 && <p className="mt-2 text-xs text-[#737B72]">Lotes: {risk.affected_batches.join(', ')}</p>}
+            {risk.evidence.length > 0 && <ul className="mt-2 list-inside list-disc space-y-1 text-xs text-[#737B72]">{risk.evidence.map((entry, itemIndex) => <li key={itemIndex}>{entry}</li>)}</ul>}
+            {risk.actions.length > 0 && <div className="mt-3 rounded-lg bg-[#EDF2E8]/60 p-3"><p className="mb-1 text-xs font-semibold text-[#34472D]">Ações sugeridas</p><ul className="list-inside list-disc space-y-1 text-xs text-[#292F29]">{risk.actions.map((action, itemIndex) => <li key={itemIndex}>{action}</li>)}</ul></div>}
           </article>)}
         </div>
       </div>}
 
       {aiResult.analysis.forecasts.length > 0 && <div>
-        <h3 className="mb-3 text-sm font-bold text-[#3A4256]">Tendências previstas</h3>
+        <h3 className="font-heading mb-3 text-sm font-semibold text-[#292F29]">Tendências previstas</h3>
         <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
-          {aiResult.analysis.forecasts.map((item, index) => <article key={`${item.category}-${index}`} className="rounded-xl bg-[#F4F7FE] p-4">
-            <p className="text-xs font-semibold uppercase tracking-wide text-[#6B7488]">{item.category} · {item.horizon}</p>
-            <h4 className="mt-1 font-bold text-[#3A4256]">{item.title}</h4>
-            <p className="mt-2 text-sm leading-5 text-[#5F5E73]">{item.explanation}</p>
-            <p className="mt-2 text-xs capitalize text-[#6B7488]">Tendência: {item.direction} · confiança {item.confidence}</p>
-            {item.projected_value !== null && item.unit && <p className="mt-2 text-sm font-semibold text-[#3A4256]">Estimativa: {number(item.projected_value, item.projected_value >= 100 ? 0 : 1)} {item.unit}</p>}
-            {item.affected_batches.length > 0 && <p className="mt-2 text-xs text-[#6B7488]">Lotes: {item.affected_batches.join(', ')}</p>}
-            {item.evidence.length > 0 && <ul className="mt-2 list-inside list-disc space-y-1 text-xs text-[#6B7488]">{item.evidence.map((entry, itemIndex) => <li key={itemIndex}>{entry}</li>)}</ul>}
+          {aiResult.analysis.forecasts.map((item, index) => <article key={`${item.category}-${index}`} className="rounded-xl border border-[#E5E8E2] bg-[#F8F9F6] p-4">
+            <p className="text-[11px] font-medium uppercase tracking-wider text-[#637C45]">{item.category} · {item.horizon}</p>
+            <h4 className="mt-1 font-semibold text-[#292F29]">{item.title}</h4>
+            <p className="mt-2 text-sm leading-5 text-[#737B72]">{item.explanation}</p>
+            <p className="mt-2 text-xs capitalize text-[#737B72]">Tendência: {item.direction} · confiança {item.confidence}</p>
+            {item.projected_value !== null && item.unit && <p className="mt-2 text-sm font-semibold tabular-nums text-[#34472D]">Estimativa: {number(item.projected_value, item.projected_value >= 100 ? 0 : 1)} {item.unit}</p>}
+            {item.affected_batches.length > 0 && <p className="mt-2 text-xs text-[#737B72]">Lotes: {item.affected_batches.join(', ')}</p>}
+            {item.evidence.length > 0 && <ul className="mt-2 list-inside list-disc space-y-1 text-xs text-[#737B72]">{item.evidence.map((entry, itemIndex) => <li key={itemIndex}>{entry}</li>)}</ul>}
           </article>)}
         </div>
       </div>}
 
-      <footer className="space-y-2 border-t border-[#EDF1FB] pt-3">
-        {aiResult.analysis.data_gaps.length > 0 && <div><p className="text-xs font-bold text-[#3A4256]">Limitações dos dados</p><ul className="mt-1 list-inside list-disc text-xs text-[#6B7488]">{aiResult.analysis.data_gaps.map((gap, index) => <li key={index}>{gap}</li>)}</ul></div>}
+      <footer className="space-y-2 border-t border-[#E5E8E2] pt-3">
+        {aiResult.analysis.data_gaps.length > 0 && <div><p className="text-xs font-semibold text-[#292F29]">Limitações dos dados</p><ul className="mt-1 list-inside list-disc text-xs text-[#737B72]">{aiResult.analysis.data_gaps.map((gap, index) => <li key={index}>{gap}</li>)}</ul></div>}
         {aiResult.metadata.truncated_sources.length > 0 && <p role="status" className="text-xs text-amber-800">Histórico limitado para algumas fontes: {aiResult.metadata.truncated_sources.join(', ')}.</p>}
-        <p className="text-xs leading-5 text-[#6B7488]">{aiResult.metadata.coverage_note} Confiança geral: {aiResult.analysis.confidence}. Sinais de doença não são diagnóstico; confirma suspeitas com um veterinário. Análise baseada em registos, não em monitorização contínua.</p>
-        {aiResult.analysis.veterinary_review_required && <p className="flex items-center gap-2 text-xs font-semibold text-amber-800"><AlertTriangle className="h-4 w-4 shrink-0" />A IA recomenda avaliação veterinária para os sinais de saúde identificados.</p>}
+        <p className="text-xs leading-5 text-[#737B72]">{aiResult.metadata.coverage_note} Confiança geral: {aiResult.analysis.confidence}. Sinais de doença não são diagnóstico; confirma suspeitas com um veterinário. Análise baseada em registos, não em monitorização contínua.</p>
+        {aiResult.analysis.veterinary_review_required && <p className="flex items-center gap-2 text-xs font-semibold text-[#C65353]"><AlertTriangle className="h-4 w-4 shrink-0" />A IA recomenda avaliação veterinária para os sinais de saúde identificados.</p>}
       </footer>
     </section>}
 
     {summary && <section className="grid gap-3 sm:grid-cols-3">
-      <div className="rounded-xl border border-[#E3E9F5] bg-white p-4">
-        <p className="text-xs font-medium text-[#6B7488]">{summary.label}</p>
-        <p className="mt-1 text-2xl font-bold text-[#3A4256]">{number(summary.expected, metric.precision)} <span className="text-sm font-medium">{metric.unit}</span></p>
-        {changePercent !== null && <p className={`mt-1 flex items-center gap-1 text-xs font-semibold ${changePercent < 0 ? 'text-amber-700' : 'text-green-700'}`}><TrendIcon className="h-3.5 w-3.5" />{changePercent > 0 ? '+' : ''}{number(changePercent, 1)}% face à referência recente</p>}
+      <div className="rounded-xl border border-[#34472D]/20 bg-[#EDF2E8]/55 p-4">
+        <p className="text-[11px] font-medium uppercase tracking-wider text-[#34472D]">{summary.label}</p>
+        <p className="mt-1.5 text-2xl font-semibold tabular-nums text-[#292F29]">{number(summary.expected, metric.precision)} <span className="text-sm font-medium text-[#737B72]">{metric.unit}</span></p>
+        {changePercent !== null && <p className={`mt-1 flex items-center gap-1 text-xs font-medium ${changePercent < 0 ? 'text-amber-700' : 'text-[#34472D]'}`}><TrendIcon className="h-3.5 w-3.5" />{changePercent > 0 ? '+' : ''}{number(changePercent, 1)}% face à referência recente</p>}
       </div>
-      <div className="rounded-xl border border-[#E3E9F5] bg-white p-4">
-        <p className="text-xs font-medium text-[#6B7488]">Intervalo estimado</p>
-        <p className="mt-1 text-2xl font-bold text-[#3A4256]">{number(summary.low, metric.precision)}–{number(summary.high, metric.precision)} <span className="text-sm font-medium">{metric.unit}</span></p>
-        <p className="mt-1 text-xs text-[#9AA4BA]">Faixa aproximada; não é uma garantia.</p>
+      <div className="rounded-xl border border-[#E5E8E2] bg-white p-4">
+        <p className="text-[11px] font-medium uppercase tracking-wider text-[#737B72]">Intervalo estimado</p>
+        <p className="mt-1.5 text-2xl font-semibold tabular-nums text-[#292F29]">{number(summary.low, metric.precision)}–{number(summary.high, metric.precision)} <span className="text-sm font-medium text-[#737B72]">{metric.unit}</span></p>
+        <p className="mt-1 text-xs text-[#737B72]">Faixa aproximada; não é uma garantia.</p>
       </div>
-      <div className="rounded-xl border border-[#E3E9F5] bg-white p-4">
-        <p className="text-xs font-medium text-[#6B7488]">Confiança e amostra</p>
-        <p className="mt-1 text-2xl font-bold capitalize text-[#3A4256]">{forecast.confidence}</p>
-        <p className="mt-1 text-xs text-[#9AA4BA]">{forecast.sampleDays} dias com registos · atualizado {forecast.lastDate ? formatDate(forecast.lastDate) : '—'}</p>
+      <div className="rounded-xl border border-[#E5E8E2] bg-white p-4">
+        <p className="text-[11px] font-medium uppercase tracking-wider text-[#737B72]">Confiança e amostra</p>
+        <p className="mt-1.5 text-2xl font-semibold capitalize text-[#292F29]">{forecast.confidence}</p>
+        <p className="mt-1 text-xs text-[#737B72]">{forecast.sampleDays} dias com registos · atualizado {forecast.lastDate ? formatDate(forecast.lastDate) : '—'}</p>
       </div>
     </section>}
 
-    <section className="rounded-2xl border border-[#E3E9F5] bg-white p-5 shadow-sm sm:p-6">
+    <section className="rounded-xl border border-[#E5E8E2] bg-white p-5 sm:p-6">
       <div className="mb-4 flex flex-wrap items-start justify-between gap-3">
         <div>
-          <div className="flex items-center gap-2 text-[#53602E]"><BarChart3 className="h-4 w-4" /><h2 className="font-bold text-[#3A4256]">{metric.label}: tendência estatística</h2></div>
-          <p className="mt-1 text-sm text-[#6B7488]">{selectedBatchId ? `Lote ${availableBatches.find((batch) => batch.id === selectedBatchId)?.batch_code}` : 'Todos os lotes ativos'} · últimos {periodDays} dias</p>
+          <div className="flex items-center gap-2 text-[#637C45]"><BarChart3 className="h-4 w-4" /><h2 className="font-heading text-base font-semibold text-[#292F29]">{metric.label}: tendência estatística</h2></div>
+          <p className="mt-1 text-sm text-[#737B72]">{selectedBatchId ? `Lote ${availableBatches.find((batch) => batch.id === selectedBatchId)?.batch_code}` : 'Todos os lotes ativos'} · últimos {periodDays} dias</p>
         </div>
-        <div className="rounded-lg bg-[#F4F7FE] px-3 py-2 text-right">
-          <span className="text-xs text-[#6B7488]">Dias com dados</span>
-          <p className="font-bold text-[#3A4256]">{history.length}</p>
+        <div className="rounded-lg border border-[#E5E8E2] bg-[#F8F9F6] px-3 py-1.5 text-right">
+          <span className="text-[11px] font-medium uppercase tracking-wider text-[#737B72]">Dias com dados</span>
+          <p className="text-base font-semibold tabular-nums text-[#292F29]">{history.length}</p>
         </div>
       </div>
 
-      {loading ? <div className="flex h-64 items-center justify-center gap-2 text-sm text-[#6B7488]"><RefreshCw className="h-4 w-4 animate-spin" />A carregar histórico…</div>
-        : error ? <div role="alert" className="rounded-lg bg-amber-50 p-4 text-sm text-amber-900">{error}</div>
-          : history.length === 0 ? <div className="flex h-64 flex-col items-center justify-center rounded-xl bg-[#F4F7FE] text-center"><Activity className="h-8 w-8 text-[#9AA4BA]" /><p className="mt-3 text-sm font-medium text-[#3A4256]">Ainda não há dados para esta previsão.</p><p className="mt-1 text-xs text-[#6B7488]">Registe {metric.label.toLowerCase()} no período selecionado e tente novamente.</p></div>
+      {loading ? <div className="flex h-64 items-center justify-center gap-2 text-sm text-[#737B72]"><RefreshCw className="h-4 w-4 animate-spin" />A carregar histórico…</div>
+        : error ? <div role="alert" className="rounded-lg border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900">{error}</div>
+          : history.length === 0 ? <div className="flex h-64 flex-col items-center justify-center rounded-xl border border-dashed border-[#E5E8E2] bg-[#F8F9F6] text-center"><Activity className="h-8 w-8 text-[#737B72]" /><p className="mt-3 text-sm font-medium text-[#292F29]">Ainda não há dados para esta previsão.</p><p className="mt-1 text-xs text-[#737B72]">Registe {metric.label.toLowerCase()} no período selecionado e tente novamente.</p></div>
             : <>
-              {!forecast.ready && <p role="status" className="mb-3 rounded-lg bg-amber-50 p-3 text-sm text-amber-900">{forecast.reason}</p>}
+              {!forecast.ready && <p role="status" className="mb-3 rounded-lg border border-amber-200 bg-amber-50 p-3 text-sm text-amber-900">{forecast.reason}</p>}
               <AreaDotChart valueLabel="Registado" targetLabel="Previsão" unit={` ${metric.unit}`} decimals={metric.precision} height={300} data={chartData} />
-              {forecast.ready && <div className="mt-5 overflow-x-auto rounded-lg border border-[#E3E9F5]">
+              {forecast.ready && <div className="mt-5 overflow-x-auto rounded-lg border border-[#E5E8E2]">
                 <table className="w-full text-sm">
-                  <thead className="bg-[#F4F7FE] text-left text-xs uppercase text-[#6B7488]"><tr><th className="px-4 py-3">Data</th><th className="px-4 py-3 text-right">Previsto</th><th className="px-4 py-3 text-right">Intervalo</th></tr></thead>
-                  <tbody>{forecast.points.map((point) => <tr key={point.date} className="border-t border-[#EDF1FB]"><td className="px-4 py-3 text-[#3A4256]">{formatDate(point.date)}</td><td className="px-4 py-3 text-right font-semibold text-[#3A4256]">{number(point.expected, metric.precision)} {metric.unit}</td><td className="px-4 py-3 text-right text-[#6B7488]">{number(point.low, metric.precision)}–{number(point.high, metric.precision)} {metric.unit}</td></tr>)}</tbody>
+                  <thead className="border-b border-[#E5E8E2] bg-[#EDF2E8]/60 text-left text-[11px] font-semibold uppercase tracking-wider text-[#737B72]"><tr><th className="px-4 py-2.5">Data</th><th className="px-4 py-2.5 text-right">Previsto</th><th className="px-4 py-2.5 text-right">Intervalo</th></tr></thead>
+                  <tbody className="divide-y divide-[#E5E8E2]">{forecast.points.map((point) => <tr key={point.date} className="transition-colors hover:bg-[#F8F9F6]"><td className="px-4 py-2.5 tabular-nums text-[#292F29]">{formatDate(point.date)}</td><td className="px-4 py-2.5 text-right font-semibold tabular-nums text-[#292F29]">{number(point.expected, metric.precision)} {metric.unit}</td><td className="px-4 py-2.5 text-right tabular-nums text-[#737B72]">{number(point.low, metric.precision)}–{number(point.high, metric.precision)} {metric.unit}</td></tr>)}</tbody>
                 </table>
               </div>}
             </>}
-      <p className="mt-4 border-t border-[#EDF1FB] pt-3 text-xs leading-5 text-[#6B7488]">Esta projeção matemática local complementa a análise integrada com IA. A previsão é uma referência, não uma garantia; a análise Gemini só é executada quando solicitada acima.</p>
+      <p className="mt-4 border-t border-[#E5E8E2] pt-3 text-xs leading-5 text-[#737B72]">Esta projeção matemática local complementa a análise integrada com IA. A previsão é uma referência, não uma garantia; a análise Gemini só é executada quando solicitada acima.</p>
     </section>
   </div>
 }

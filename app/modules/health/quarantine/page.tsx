@@ -305,11 +305,11 @@ export default function QuarantinePage() {
         const days = daysBetween(value, row.release_date)
         return (
           <div>
-            <p className="font-medium text-[#3A4256]">
+            <p className="font-medium text-[#292F29]">
               {startFmt}
               {endFmt ? ` → ${endFmt}` : ''}
             </p>
-            <p className="text-xs text-[#6B7488]">
+            <p className="text-xs text-[#737B72]">
               {row.status === 'released' ? `Durou ${days} dia(s)` : `${days} dia(s) em isolamento`}
             </p>
           </div>
@@ -321,15 +321,15 @@ export default function QuarantinePage() {
       label: 'Lote / Área',
       render: (value: string | null, row: QuarantineRecord) => (
         <div>
-          <p className="font-semibold text-[#3A4256]">{value || 'Aves recém-chegadas / Geral'}</p>
-          <p className="text-xs text-[#6B7488]">{row.area_location}</p>
+          <p className="font-semibold text-[#292F29]">{value || 'Aves recém-chegadas / Geral'}</p>
+          <p className="text-xs text-[#737B72]">{row.area_location}</p>
         </div>
       ),
     },
     {
       key: 'reason',
       label: 'Motivo',
-      render: (value: string) => <span className="line-clamp-2 max-w-xs text-[#3A4256]">{value}</span>,
+      render: (value: string) => <span className="line-clamp-2 max-w-xs text-[#292F29]">{value}</span>,
     },
     {
       key: 'birds_quarantined',
@@ -377,34 +377,34 @@ export default function QuarantinePage() {
       </div>
 
       {/* Navegação rápida para as restantes áreas do módulo de Sanidade */}
-      <div className="flex flex-wrap items-center gap-2 rounded-2xl border border-[#E3E9F5] bg-white px-4 py-3 text-xs">
-        <span className="font-semibold text-[#6B7488]">Outras áreas de Sanidade:</span>
+      <div className="flex flex-wrap items-center gap-2 rounded-2xl border border-[#E5E8E2] bg-white px-4 py-3 text-xs">
+        <span className="font-semibold text-[#737B72]">Outras áreas de Sanidade:</span>
         <Link
           href="/modules/health/records"
-          className="inline-flex items-center gap-1.5 rounded-lg bg-[#F4F7FE] px-2.5 py-1.5 font-medium text-[#3A4256] transition-colors hover:bg-[#E3E9F5]"
+          className="inline-flex items-center gap-1.5 rounded-lg bg-[#F8F9F6] px-2.5 py-1.5 font-medium text-[#292F29] transition-colors hover:bg-[#EDF2E8]"
         >
-          <Activity className="h-3.5 w-3.5 text-[#2FB394]" />
+          <Activity className="h-3.5 w-3.5 text-[#34472D]" />
           Registos de saúde
         </Link>
         <Link
           href="/modules/health/vaccination"
-          className="inline-flex items-center gap-1.5 rounded-lg bg-[#F4F7FE] px-2.5 py-1.5 font-medium text-[#3A4256] transition-colors hover:bg-[#E3E9F5]"
+          className="inline-flex items-center gap-1.5 rounded-lg bg-[#F8F9F6] px-2.5 py-1.5 font-medium text-[#292F29] transition-colors hover:bg-[#EDF2E8]"
         >
-          <Syringe className="h-3.5 w-3.5 text-[#2FB394]" />
+          <Syringe className="h-3.5 w-3.5 text-[#34472D]" />
           Vacinação
         </Link>
         <Link
           href="/modules/health/diseases"
-          className="inline-flex items-center gap-1.5 rounded-lg bg-[#F4F7FE] px-2.5 py-1.5 font-medium text-[#3A4256] transition-colors hover:bg-[#E3E9F5]"
+          className="inline-flex items-center gap-1.5 rounded-lg bg-[#F8F9F6] px-2.5 py-1.5 font-medium text-[#292F29] transition-colors hover:bg-[#EDF2E8]"
         >
-          <Bug className="h-3.5 w-3.5 text-[#2FB394]" />
+          <Bug className="h-3.5 w-3.5 text-[#34472D]" />
           Doenças
         </Link>
         <Link
           href="/modules/health/medicines"
-          className="inline-flex items-center gap-1.5 rounded-lg bg-[#F4F7FE] px-2.5 py-1.5 font-medium text-[#3A4256] transition-colors hover:bg-[#E3E9F5]"
+          className="inline-flex items-center gap-1.5 rounded-lg bg-[#F8F9F6] px-2.5 py-1.5 font-medium text-[#292F29] transition-colors hover:bg-[#EDF2E8]"
         >
-          <Thermometer className="h-3.5 w-3.5 text-[#2FB394]" />
+          <Thermometer className="h-3.5 w-3.5 text-[#34472D]" />
           Medicamentos
         </Link>
       </div>
@@ -412,28 +412,28 @@ export default function QuarantinePage() {
       {/* Resumo de quarentena */}
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         <div className="rounded-[20px] bg-white p-4 shadow-card">
-          <div className="flex items-center justify-between text-xs font-semibold text-[#6B7488]">
+          <div className="flex items-center justify-between text-xs font-semibold text-[#737B72]">
             <span>Total de registos</span>
-            <Timer className="h-4 w-4 text-[#2FB394]" />
+            <Timer className="h-4 w-4 text-[#34472D]" />
           </div>
-          <p className="mt-2 text-2xl font-bold text-[#3A4256]">{stats.total}</p>
+          <p className="mt-2 text-2xl font-bold text-[#292F29]">{stats.total}</p>
         </div>
         <div className="rounded-[20px] bg-white p-4 shadow-card">
-          <div className="flex items-center justify-between text-xs font-semibold text-[#6B7488]">
+          <div className="flex items-center justify-between text-xs font-semibold text-[#737B72]">
             <span>Em isolamento ativo</span>
             <Clock3 className="h-4 w-4 text-amber-600" />
           </div>
           <p className="mt-2 text-2xl font-bold text-amber-700">{stats.activeCount}</p>
         </div>
         <div className="rounded-[20px] bg-white p-4 shadow-card">
-          <div className="flex items-center justify-between text-xs font-semibold text-[#6B7488]">
+          <div className="flex items-center justify-between text-xs font-semibold text-[#737B72]">
             <span>Aves isoladas agora</span>
             <ShieldAlert className="h-4 w-4 text-red-600" />
           </div>
           <p className="mt-2 text-2xl font-bold text-red-600">{stats.birdsIsolated.toLocaleString('pt-MZ')}</p>
         </div>
         <div className="rounded-[20px] bg-white p-4 shadow-card">
-          <div className="flex items-center justify-between text-xs font-semibold text-[#6B7488]">
+          <div className="flex items-center justify-between text-xs font-semibold text-[#737B72]">
             <span>Liberadas</span>
             <CheckCircle2 className="h-4 w-4 text-emerald-600" />
           </div>
@@ -444,20 +444,20 @@ export default function QuarantinePage() {
       {/* Filtros */}
       <div className="grid grid-cols-1 gap-3 rounded-[20px] bg-white p-4 shadow-card md:grid-cols-3">
         <div className="relative">
-          <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#6B7488]" />
+          <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#737B72]" />
           <input
             type="text"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Pesquisar por lote, motivo ou área..."
-            className="w-full rounded-xl border border-[#E3E9F5] bg-white py-2 pl-9 pr-3 text-sm text-[#3A4256] outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
+            className="w-full rounded-xl border border-[#E5E8E2] bg-white py-2 pl-9 pr-3 text-sm text-[#292F29] outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
           />
         </div>
         <select
           value={batchFilter}
           onChange={(e) => setBatchFilter(e.target.value)}
           aria-label="Filtrar por lote"
-          className="w-full rounded-xl border border-[#E3E9F5] bg-white px-3 py-2 text-sm text-[#3A4256] outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
+          className="w-full rounded-xl border border-[#E5E8E2] bg-white px-3 py-2 text-sm text-[#292F29] outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
         >
           <option value="all">Todos os lotes</option>
           {batches.map((batch) => (
@@ -470,7 +470,7 @@ export default function QuarantinePage() {
           value={statusFilter}
           onChange={(e) => setStatusFilter(e.target.value as 'all' | QuarantineStatus)}
           aria-label="Filtrar por estado"
-          className="w-full rounded-xl border border-[#E3E9F5] bg-white px-3 py-2 text-sm text-[#3A4256] outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
+          className="w-full rounded-xl border border-[#E5E8E2] bg-white px-3 py-2 text-sm text-[#292F29] outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
         >
           <option value="all">Todos os estados</option>
           {Object.entries(STATUS_META).map(([key, meta]) => (
@@ -501,7 +501,7 @@ export default function QuarantinePage() {
             type="button"
             onClick={() => void fetchRecords(records.length, true)}
             disabled={loadingMore}
-            className="rounded-xl border border-[#E3E9F5] bg-white px-5 py-2 text-sm font-semibold text-[#5F5E73] transition-colors hover:bg-[#F4F7FE] disabled:opacity-60"
+            className="rounded-xl border border-[#E5E8E2] bg-white px-5 py-2 text-sm font-semibold text-[#737B72] transition-colors hover:bg-[#EDF2E8] disabled:opacity-60"
           >
             {loadingMore ? 'A carregar…' : 'Carregar quarentenas anteriores'}
           </button>
@@ -512,12 +512,12 @@ export default function QuarantinePage() {
       {modalOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4 backdrop-blur-[1px]">
           <div className="max-h-[92vh] w-full max-w-xl overflow-y-auto rounded-[20px] bg-white p-6 shadow-xl">
-            <div className="flex items-start justify-between gap-3 border-b border-[#EDF1FB] pb-4">
+            <div className="flex items-start justify-between gap-3 border-b border-[#E5E8E2] pb-4">
               <div>
-                <h2 className="text-lg font-bold text-[#3A4256]">
+                <h2 className="text-lg font-bold text-[#292F29]">
                   {editingId ? 'Editar período de quarentena' : 'Novo período de quarentena'}
                 </h2>
-                <p className="mt-0.5 text-xs text-[#6B7488]">
+                <p className="mt-0.5 text-xs text-[#737B72]">
                   Defina o local de isolamento, o motivo, o prazo previsto e registe a liberação quando concluída.
                 </p>
               </div>
@@ -525,7 +525,7 @@ export default function QuarantinePage() {
                 type="button"
                 onClick={() => setModalOpen(false)}
                 aria-label="Fechar janela"
-                className="rounded-lg p-1.5 text-[#6B7488] hover:bg-[#F4F7FE]"
+                className="rounded-lg p-1.5 text-[#737B72] hover:bg-[#EDF2E8]"
               >
                 <X className="h-5 w-5" />
               </button>
@@ -533,7 +533,7 @@ export default function QuarantinePage() {
 
             <form onSubmit={handleSubmit} className="mt-5 space-y-4">
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                <label className="block text-sm font-medium text-[#3A4256]">
+                <label className="block text-sm font-medium text-[#292F29]">
                   Estado
                   <select
                     value={form.status}
@@ -546,7 +546,7 @@ export default function QuarantinePage() {
                         release_date: next === 'released' && !f.release_date ? today : f.release_date,
                       }))
                     }}
-                    className="mt-1 w-full rounded-xl border border-[#E3E9F5] bg-white px-3 py-2 text-sm outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
+                    className="mt-1 w-full rounded-xl border border-[#E5E8E2] bg-white px-3 py-2 text-sm outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
                   >
                     {Object.entries(STATUS_META).map(([key, meta]) => (
                       <option key={key} value={key}>
@@ -556,12 +556,12 @@ export default function QuarantinePage() {
                   </select>
                 </label>
 
-                <label className="block text-sm font-medium text-[#3A4256]">
+                <label className="block text-sm font-medium text-[#292F29]">
                   Lote associado
                   <select
                     value={form.batch_id}
                     onChange={(e) => setForm((f) => ({ ...f, batch_id: e.target.value }))}
-                    className="mt-1 w-full rounded-xl border border-[#E3E9F5] bg-white px-3 py-2 text-sm outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
+                    className="mt-1 w-full rounded-xl border border-[#E5E8E2] bg-white px-3 py-2 text-sm outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
                   >
                     <option value="">Aves recém-chegadas / Sem lote</option>
                     {batches.map((batch) => (
@@ -574,7 +574,7 @@ export default function QuarantinePage() {
               </div>
 
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                <label className="block text-sm font-medium text-[#3A4256]">
+                <label className="block text-sm font-medium text-[#292F29]">
                   Local / Área de isolamento
                   <input
                     type="text"
@@ -582,11 +582,11 @@ export default function QuarantinePage() {
                     value={form.area_location}
                     onChange={(e) => setForm((f) => ({ ...f, area_location: e.target.value }))}
                     placeholder="Ex: Box Quarentena 1, Galpão Isolado..."
-                    className="mt-1 w-full rounded-xl border border-[#E3E9F5] bg-white px-3 py-2 text-sm outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
+                    className="mt-1 w-full rounded-xl border border-[#E5E8E2] bg-white px-3 py-2 text-sm outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
                   />
                 </label>
 
-                <label className="block text-sm font-medium text-[#3A4256]">
+                <label className="block text-sm font-medium text-[#292F29]">
                   Aves em quarentena
                   <input
                     type="number"
@@ -594,12 +594,12 @@ export default function QuarantinePage() {
                     step={1}
                     value={form.birds_quarantined}
                     onChange={(e) => setForm((f) => ({ ...f, birds_quarantined: e.target.value }))}
-                    className="mt-1 w-full rounded-xl border border-[#E3E9F5] bg-white px-3 py-2 text-sm outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
+                    className="mt-1 w-full rounded-xl border border-[#E5E8E2] bg-white px-3 py-2 text-sm outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
                   />
                 </label>
               </div>
 
-              <label className="block text-sm font-medium text-[#3A4256]">
+              <label className="block text-sm font-medium text-[#292F29]">
                 Motivo do isolamento
                 <input
                   type="text"
@@ -607,45 +607,45 @@ export default function QuarantinePage() {
                   value={form.reason}
                   onChange={(e) => setForm((f) => ({ ...f, reason: e.target.value }))}
                   placeholder="Ex: Chegada de novo lote, suspeita respiratória, observação pós-surto..."
-                  className="mt-1 w-full rounded-xl border border-[#E3E9F5] bg-white px-3 py-2 text-sm outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
+                  className="mt-1 w-full rounded-xl border border-[#E5E8E2] bg-white px-3 py-2 text-sm outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
                 />
               </label>
 
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-                <label className="block text-sm font-medium text-[#3A4256]">
+                <label className="block text-sm font-medium text-[#292F29]">
                   Data de início
                   <input
                     type="date"
                     required
                     value={form.start_date}
                     onChange={(e) => setForm((f) => ({ ...f, start_date: e.target.value }))}
-                    className="mt-1 w-full rounded-xl border border-[#E3E9F5] bg-white px-3 py-2 text-sm outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
+                    className="mt-1 w-full rounded-xl border border-[#E5E8E2] bg-white px-3 py-2 text-sm outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
                   />
                 </label>
 
-                <label className="block text-sm font-medium text-[#3A4256]">
+                <label className="block text-sm font-medium text-[#292F29]">
                   Previsão de término
                   <input
                     type="date"
                     value={form.expected_end_date}
                     onChange={(e) => setForm((f) => ({ ...f, expected_end_date: e.target.value }))}
-                    className="mt-1 w-full rounded-xl border border-[#E3E9F5] bg-white px-3 py-2 text-sm outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
+                    className="mt-1 w-full rounded-xl border border-[#E5E8E2] bg-white px-3 py-2 text-sm outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
                   />
                 </label>
 
-                <label className="block text-sm font-medium text-[#3A4256]">
+                <label className="block text-sm font-medium text-[#292F29]">
                   Data de liberação
                   <input
                     type="date"
                     value={form.release_date}
                     onChange={(e) => setForm((f) => ({ ...f, release_date: e.target.value }))}
-                    className="mt-1 w-full rounded-xl border border-[#E3E9F5] bg-white px-3 py-2 text-sm outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
+                    className="mt-1 w-full rounded-xl border border-[#E5E8E2] bg-white px-3 py-2 text-sm outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
                   />
                 </label>
               </div>
 
               <div className="flex flex-wrap items-center gap-2 text-xs">
-                <span className="text-[#6B7488]">Definir previsão rápida:</span>
+                <span className="text-[#737B72]">Definir previsão rápida:</span>
                 {[7, 14, 21].map((days) => (
                   <button
                     key={days}
@@ -656,21 +656,21 @@ export default function QuarantinePage() {
                         expected_end_date: addDaysISO(f.start_date, days),
                       }))
                     }
-                    className="rounded-lg bg-[#F4F7FE] px-2.5 py-1 font-semibold text-[#3A4256] hover:bg-[#E3E9F5]"
+                    className="rounded-lg bg-[#F8F9F6] px-2.5 py-1 font-semibold text-[#292F29] hover:bg-[#EDF2E8]"
                   >
                     +{days} dias
                   </button>
                 ))}
               </div>
 
-              <label className="block text-sm font-medium text-[#3A4256]">
+              <label className="block text-sm font-medium text-[#292F29]">
                 Observações / Critérios de liberação
                 <textarea
                   rows={2}
                   value={form.notes}
                   onChange={(e) => setForm((f) => ({ ...f, notes: e.target.value }))}
                   placeholder="Protocolo de biossegurança, exames efetuados, aprovação veterinária para saída..."
-                  className="mt-1 w-full rounded-xl border border-[#E3E9F5] bg-white px-3 py-2 text-sm outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
+                  className="mt-1 w-full rounded-xl border border-[#E5E8E2] bg-white px-3 py-2 text-sm outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
                 />
               </label>
 
@@ -684,7 +684,7 @@ export default function QuarantinePage() {
                 <button
                   type="button"
                   onClick={() => setModalOpen(false)}
-                  className="rounded-xl border border-[#E3E9F5] px-4 py-2.5 text-sm font-semibold text-[#6B7488] hover:bg-[#F4F7FE]"
+                  className="rounded-xl border border-[#E5E8E2] px-4 py-2.5 text-sm font-semibold text-[#737B72] hover:bg-[#EDF2E8]"
                 >
                   Cancelar
                 </button>

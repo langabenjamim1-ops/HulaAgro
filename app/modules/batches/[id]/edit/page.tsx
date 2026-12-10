@@ -113,7 +113,7 @@ export default function EditBatchPage() {
   if (loading) {
     return (
       <div className="flex items-center justify-center p-8">
-        <p className="text-[#6B7488]">Carregando...</p>
+        <p className="text-[#737B72]">Carregando...</p>
       </div>
     )
   }
@@ -122,7 +122,7 @@ export default function EditBatchPage() {
     <div className="space-y-4 sm:space-y-6 font-sans">
       <div className="flex items-center gap-2">
         <Link href={`/modules/batches/${batchId}`}>
-          <ArrowLeft className="w-5 h-5 text-[#3A4256] cursor-pointer hover:text-[#6B7488]" />
+          <ArrowLeft className="w-5 h-5 text-[#292F29] cursor-pointer hover:text-[#737B72]" />
         </Link>
         <PageHeader
           title="Editar Lote"
@@ -260,13 +260,13 @@ export default function EditBatchPage() {
           <button
             type="submit"
             disabled={submitting}
-            className="flex-1 px-4 py-2 bg-[#3A4256] text-white rounded hover:bg-brand-hover transition-colors disabled:opacity-50 font-semibold text-sm"
+            className="flex-1 px-4 py-2 bg-[#34472D] text-white rounded hover:bg-brand-hover transition-colors disabled:opacity-50 font-semibold text-sm"
           >
             {submitting ? 'Salvando...' : 'Salvar Alterações'}
           </button>
           <Link
             href={`/modules/batches/${batchId}`}
-            className="flex-1 px-4 py-2 border border-[#D5DDEE] text-[#3A4256] rounded hover:bg-[#F4F7FE] transition-colors font-semibold text-sm text-center"
+            className="flex-1 px-4 py-2 border border-[#E5E8E2] text-[#292F29] rounded hover:bg-[#EDF2E8] transition-colors font-semibold text-sm text-center"
           >
             Cancelar
           </Link>

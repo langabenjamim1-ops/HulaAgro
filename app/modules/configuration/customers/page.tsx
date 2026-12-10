@@ -44,22 +44,22 @@ export default function CustomersPage() {
     finally { setBusyId('') }
   }
 
-  return <main className="h-full overflow-y-auto bg-[#F4F7FE] p-5 text-[#3A4256] md:p-8">
+  return <main className="h-full overflow-y-auto bg-[#F8F9F6] p-5 text-[#292F29] md:p-8">
     <header className="flex flex-wrap items-start justify-between gap-4">
-      <div><p className="text-xs font-bold tracking-widest text-[#2FB394]">PLATAFORMA</p><h1 className="mt-1 text-2xl font-bold">Gestão de clientes</h1><p className="mt-2 text-sm text-[#6B7488]">Organizações inscritas, estado das contas e períodos de avaliação.</p></div>
-      <button onClick={() => void load()} disabled={loading} className="inline-flex items-center gap-2 rounded-lg border border-[#D5DDEE] bg-white px-3 py-2 text-sm font-medium hover:bg-[#F4F7FE] disabled:opacity-50"><RefreshCw className={`h-4 w-4 ${loading ? 'animate-spin' : ''}`} />Actualizar</button>
+      <div><p className="text-xs font-bold tracking-widest text-[#34472D]">PLATAFORMA</p><h1 className="mt-1 text-2xl font-bold">Gestão de clientes</h1><p className="mt-2 text-sm text-[#737B72]">Organizações inscritas, estado das contas e períodos de avaliação.</p></div>
+      <button onClick={() => void load()} disabled={loading} className="inline-flex items-center gap-2 rounded-lg border border-[#E5E8E2] bg-white px-3 py-2 text-sm font-medium hover:bg-[#EDF2E8] disabled:opacity-50"><RefreshCw className={`h-4 w-4 ${loading ? 'animate-spin' : ''}`} />Actualizar</button>
     </header>
     {error && <div role="alert" className="mt-5 rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-800">{error}</div>}
-    <div className="mt-6 overflow-hidden rounded-xl border border-[#E3E9F5] bg-white">
-      <div className="flex items-center gap-2 border-b border-[#E3E9F5] px-4 py-3 text-sm font-semibold"><Users className="h-4 w-4" />{customers.length} clientes</div>
-      {loading ? <p className="p-6 text-sm text-[#6B7488]">A carregar clientes…</p> : customers.length === 0 ? <p className="p-6 text-sm text-[#6B7488]">Ainda não há clientes inscritos.</p> : <div className="overflow-x-auto"><table className="w-full min-w-[850px] text-left text-sm">
-        <thead className="bg-[#F4F7FE] text-xs uppercase text-[#6B7488]"><tr><th className="px-4 py-3">Cliente / Aviário</th><th className="px-4 py-3">Contacto</th><th className="px-4 py-3">Plano</th><th className="px-4 py-3">Inscrição / Avaliação até</th><th className="px-4 py-3">Estado</th></tr></thead>
-        <tbody className="divide-y divide-[#EDF1FB]">{customers.map((customer) => <tr key={customer.id}>
-          <td className="px-4 py-4"><div className="font-semibold">{customer.name}</div><div className="mt-1 flex items-center gap-1 text-xs text-[#6B7488]"><Building2 className="h-3 w-3" />{customer.farms?.map(f => f.farm_name).join(', ') || 'Sem aviário'}</div></td>
-          <td className="px-4 py-4">{customer.email || '—'}<div className="mt-1 text-xs text-[#6B7488]">{customer.phone || 'Sem telefone'}</div></td>
+    <div className="mt-6 overflow-hidden rounded-xl border border-[#E5E8E2] bg-white">
+      <div className="flex items-center gap-2 border-b border-[#E5E8E2] px-4 py-3 text-sm font-semibold"><Users className="h-4 w-4" />{customers.length} clientes</div>
+      {loading ? <p className="p-6 text-sm text-[#737B72]">A carregar clientes…</p> : customers.length === 0 ? <p className="p-6 text-sm text-[#737B72]">Ainda não há clientes inscritos.</p> : <div className="overflow-x-auto"><table className="w-full min-w-[850px] text-left text-sm">
+        <thead className="bg-[#F8F9F6] text-xs uppercase text-[#737B72]"><tr><th className="px-4 py-3">Cliente / Aviário</th><th className="px-4 py-3">Contacto</th><th className="px-4 py-3">Plano</th><th className="px-4 py-3">Inscrição / Avaliação até</th><th className="px-4 py-3">Estado</th></tr></thead>
+        <tbody className="divide-y divide-[#E5E8E2]">{customers.map((customer) => <tr key={customer.id}>
+          <td className="px-4 py-4"><div className="font-semibold">{customer.name}</div><div className="mt-1 flex items-center gap-1 text-xs text-[#737B72]"><Building2 className="h-3 w-3" />{customer.farms?.map(f => f.farm_name).join(', ') || 'Sem aviário'}</div></td>
+          <td className="px-4 py-4">{customer.email || '—'}<div className="mt-1 text-xs text-[#737B72]">{customer.phone || 'Sem telefone'}</div></td>
           <td className="px-4 py-4">{customer.subscriptions?.[0]?.subscription_plans?.name || customer.plan}</td>
-          <td className="px-4 py-4">{date(customer.created_at)}<div className="mt-1 text-xs text-[#6B7488]">Avaliação: {date(customer.trial_ends_at)}</div></td>
-          <td className="px-4 py-4"><select aria-label={`Estado de ${customer.name}`} disabled={busyId === customer.id} value={customer.status} onChange={(e) => void changeStatus(customer,e.target.value)} className="rounded-md border border-[#E3E9F5] bg-white px-2 py-1.5 text-xs">{statuses.map(([value,label]) => <option key={value} value={value}>{label}</option>)}</select></td>
+          <td className="px-4 py-4">{date(customer.created_at)}<div className="mt-1 text-xs text-[#737B72]">Avaliação: {date(customer.trial_ends_at)}</div></td>
+          <td className="px-4 py-4"><select aria-label={`Estado de ${customer.name}`} disabled={busyId === customer.id} value={customer.status} onChange={(e) => void changeStatus(customer,e.target.value)} className="rounded-md border border-[#E5E8E2] bg-white px-2 py-1.5 text-xs">{statuses.map(([value,label]) => <option key={value} value={value}>{label}</option>)}</select></td>
         </tr>)}</tbody>
       </table></div>}
     </div>

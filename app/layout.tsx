@@ -1,13 +1,12 @@
 import React from "react"
 import type { Metadata, Viewport } from 'next'
-import { Inter, Manrope, JetBrains_Mono } from 'next/font/google'
+import { Inter, JetBrains_Mono } from 'next/font/google'
 import { Analytics } from '@vercel/analytics/next'
 import { AviculturaChatbot } from '@/components/ai/avicultura-chatbot'
 import { InstallButton } from '@/components/pwa/install-button'
 import { OfflineIndicator } from '@/components/pwa/offline-indicator'
 import './globals.css'
 
-const manrope = Manrope({ subsets: ['latin'], variable: '--font-manrope' })
 const inter = Inter({ subsets: ['latin'], variable: '--font-inter' });
 const jetbrainsMono = JetBrains_Mono({ subsets: ["latin"], variable: '--font-mono' });
 
@@ -54,7 +53,7 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="pt-BR" className="bg-background">
-      <body className={`${inter.variable} ${manrope.variable} ${jetbrainsMono.variable} font-sans antialiased overflow-hidden`}>
+      <body className={`${inter.variable} ${jetbrainsMono.variable} font-sans antialiased overflow-hidden`}>
         <OfflineIndicator />
         {children}
         <InstallButton />

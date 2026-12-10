@@ -4,6 +4,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import { getAuthenticatedFarmContext } from '@/lib/ai/farm-data'
 import { cleanText, failure, getAdmin, toInt, toNumber } from '@/lib/batches/server'
 import { isMissingWialonTable, SENSOR_TYPES, wialonEnvDbError } from '@/lib/environment/wialon-farm'
+import { bindFacilityGpsUnit } from '@/lib/environment/facility-gps'
 
 function flattenSensor(row: Record<string, unknown>) {
   const facility = row.facilities as { id?: string; name?: string } | null | undefined
@@ -90,6 +91,11 @@ export async function POST(request: NextRequest) {
 
     if (!facility) {
       return NextResponse.json({ error: 'Galpão inválido para esta exploração.' }, { status: 400 })
+    }
+
+    const binding = await bindFacilityGpsUnit(admin, farmId, facilityId, wialonUnitId, wialonUnitName)
+    if (!binding.ok) {
+      return NextResponse.json({ error: binding.error }, { status: 400 })
     }
 
     const { data, error } = await admin

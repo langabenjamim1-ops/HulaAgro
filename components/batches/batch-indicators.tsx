@@ -19,10 +19,10 @@ const RANGES: ChartOption[] = [{ key: '7', label: 'Últimos 7' }, { key: '30', l
 const diffText = (value: number, unit: string) => `${value > 0 ? '+' : ''}${n(value, 1)} ${unit}`
 
 function Kpi({ label, value, hint, tone }: { label: string; value: string; hint?: string; tone?: 'good' | 'bad' }) {
-  return <div className="rounded-xl border border-[#E3E9F5] bg-white p-5">
-    <p className="text-sm text-[#6B7488]">{label}</p>
-    <p className="mt-2 text-xl font-bold text-[#3A4256]">{value}</p>
-    {hint && <p className={`mt-1 text-xs ${tone === 'bad' ? 'text-red-600' : tone === 'good' ? 'text-green-700' : 'text-[#6B7488]'}`}>{hint}</p>}
+  return <div className="rounded-xl border border-[#E5E8E2] bg-white p-5">
+    <p className="text-sm text-[#737B72]">{label}</p>
+    <p className="mt-2 text-xl font-bold text-[#292F29]">{value}</p>
+    {hint && <p className={`mt-1 text-xs ${tone === 'bad' ? 'text-red-600' : tone === 'good' ? 'text-green-700' : 'text-[#737B72]'}`}>{hint}</p>}
   </div>
 }
 
@@ -45,7 +45,7 @@ export function BatchIndicators({ batchId, refreshKey = 0 }: { batchId: string; 
     return () => { active = false }
   }, [batchId, refreshKey])
 
-  if (loading) return <p className="p-4 text-center text-sm text-[#6B7488]">A calcular indicadores…</p>
+  if (loading) return <p className="p-4 text-center text-sm text-[#737B72]">A calcular indicadores…</p>
   if (error || !data) return <p role="alert" className="rounded-lg bg-amber-50 p-3 text-sm text-amber-900">{error || 'Sem dados.'}</p>
 
   const { layers, weight, water, broilers } = data
@@ -53,16 +53,16 @@ export function BatchIndicators({ batchId, refreshKey = 0 }: { batchId: string; 
   const rateGap = last?.rate !== null && last?.rate !== undefined && layers?.target_rate !== null && layers?.target_rate !== undefined ? last.rate - layers.target_rate : null
   const nothing = !layers?.last && !weight && !water
   const take = <T,>(list: T[]) => list.slice(-Number(range))
-  const chartCard = 'rounded-xl border border-[#E3E9F5] bg-white p-5'
+  const chartCard = 'rounded-xl border border-[#E5E8E2] bg-white p-5'
 
   return <section className="space-y-4">
-    <div className="flex items-center gap-2"><Activity className="h-4 w-4 text-[#2FB394]" /><h2 className="font-bold text-[#3A4256]">Indicadores do lote</h2>{data.genetics && <span className="text-xs text-[#6B7488]">· {data.genetics.name}</span>}</div>
+    <div className="flex items-center gap-2"><Activity className="h-4 w-4 text-[#34472D]" /><h2 className="font-bold text-[#292F29]">Indicadores do lote</h2>{data.genetics && <span className="text-xs text-[#737B72]">· {data.genetics.name}</span>}</div>
 
-    {data.notes.length > 0 && <ul className="space-y-1 rounded-lg bg-[#F4F7FE] p-3 text-xs text-[#6B7488]">
+    {data.notes.length > 0 && <ul className="space-y-1 rounded-lg bg-[#F8F9F6] p-3 text-xs text-[#737B72]">
       {data.notes.map((note) => <li key={note} className="flex gap-2"><Info className="mt-0.5 h-3.5 w-3.5 shrink-0" />{note}</li>)}
     </ul>}
 
-    {nothing && <p className="rounded-xl border border-[#E3E9F5] bg-white p-6 text-center text-sm text-[#6B7488]">Os indicadores aparecem assim que existirem registos de {data.batch.bird_type === 'broilers' ? 'pesagem e ração' : 'postura'} neste lote.</p>}
+    {nothing && <p className="rounded-xl border border-[#E5E8E2] bg-white p-6 text-center text-sm text-[#737B72]">Os indicadores aparecem assim que existirem registos de {data.batch.bird_type === 'broilers' ? 'pesagem e ração' : 'postura'} neste lote.</p>}
 
     <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
       {layers?.last && <>
@@ -100,10 +100,10 @@ export function BatchIndicators({ batchId, refreshKey = 0 }: { batchId: string; 
         data={take(water.series).map((row) => ({ label: shortDate(row.date), value: row.ml_per_bird }))} options={RANGES} activeOption={range} onOptionChange={setRange} /></div>}
     </div>}
 
-    {layers && layers.series.length > 0 && <div className="overflow-hidden rounded-xl border border-[#E3E9F5] bg-white">
-      <div className="border-b border-[#EDF1FB] px-5 py-3 text-sm font-bold text-[#3A4256]">Postura por dia (soma das recolhas do dia)</div>
-      <div className="overflow-x-auto"><table className="w-full text-sm"><thead className="bg-[#F4F7FE] text-left text-xs uppercase text-[#6B7488]"><tr><th className="px-4 py-2">Data</th><th className="px-4 py-2">Ovos</th><th className="px-4 py-2">Partidos</th><th className="px-4 py-2">Aves vivas</th><th className="px-4 py-2">Postura</th></tr></thead>
-        <tbody>{[...layers.series].reverse().slice(0, 14).map((row) => <tr key={row.date} className="border-t border-[#EDF1FB]"><td className="px-4 py-2">{dateText(row.date)}</td><td className="px-4 py-2">{n(row.eggs)}</td><td className="px-4 py-2">{n(row.broken)}</td><td className="px-4 py-2">{n(row.alive)}</td><td className="px-4 py-2 font-medium">{row.rate === null ? '—' : `${n(row.rate, 1)}%`}</td></tr>)}</tbody></table></div>
+    {layers && layers.series.length > 0 && <div className="overflow-hidden rounded-xl border border-[#E5E8E2] bg-white">
+      <div className="border-b border-[#E5E8E2] px-5 py-3 text-sm font-bold text-[#292F29]">Postura por dia (soma das recolhas do dia)</div>
+      <div className="overflow-x-auto"><table className="w-full text-sm"><thead className="bg-[#F8F9F6] text-left text-xs uppercase text-[#737B72]"><tr><th className="px-4 py-2">Data</th><th className="px-4 py-2">Ovos</th><th className="px-4 py-2">Partidos</th><th className="px-4 py-2">Aves vivas</th><th className="px-4 py-2">Postura</th></tr></thead>
+        <tbody>{[...layers.series].reverse().slice(0, 14).map((row) => <tr key={row.date} className="border-t border-[#E5E8E2]"><td className="px-4 py-2">{dateText(row.date)}</td><td className="px-4 py-2">{n(row.eggs)}</td><td className="px-4 py-2">{n(row.broken)}</td><td className="px-4 py-2">{n(row.alive)}</td><td className="px-4 py-2 font-medium">{row.rate === null ? '—' : `${n(row.rate, 1)}%`}</td></tr>)}</tbody></table></div>
     </div>}
   </section>
 }

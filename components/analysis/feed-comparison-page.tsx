@@ -10,8 +10,8 @@ type Comparison = { feed: string; phase: string; records: number; actual: number
 
 const today = () => new Intl.DateTimeFormat('en-CA', { timeZone: 'Africa/Maputo' }).format(new Date())
 const addDays = (date: string, days: number) => new Date(Date.parse(`${date}T00:00:00Z`) + days * 86400000).toISOString().slice(0, 10)
-const inputClass = 'h-10 rounded-lg border border-[#D5DDEE] bg-white px-3 text-sm text-[#272D3B] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40'
-const buttonClass = (active: boolean) => `rounded-full border px-3.5 py-1.5 text-sm font-medium ${active ? 'border-transparent bg-brand-tint-strong text-brand-ink' : 'border-[#E3E9F5] bg-white text-[#3A4256] hover:bg-[#F4F7FE]'}`
+const inputClass = 'h-10 rounded-lg border border-[#E5E8E2] bg-white px-3 text-sm text-[#292F29] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40'
+const buttonClass = (active: boolean) => `rounded-full border px-3.5 py-1.5 text-sm font-medium ${active ? 'border-transparent bg-brand-tint-strong text-brand-ink' : 'border-[#E5E8E2] bg-white text-[#292F29] hover:bg-[#EDF2E8]'}`
 const amount = (value: number) => value.toLocaleString('pt-MZ', { maximumFractionDigits: 1 })
 const validDate = (value: string) => /^\d{4}-\d{2}-\d{2}$/.test(value) && !Number.isNaN(Date.parse(`${value}T00:00:00Z`))
 
@@ -109,32 +109,32 @@ export default function FeedComparisonPage() {
     <header className="flex flex-wrap items-start justify-between gap-4 rounded-[20px] bg-white p-5 shadow-card sm:p-6">
       <div>
         <p className="flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.16em] text-brand-ink"><Wheat className="h-4 w-4" />Análise comparativa</p>
-        <h1 className="mt-1 text-2xl font-bold text-[#272D3B] sm:text-3xl">Comparar rações</h1>
-        <p className="mt-2 max-w-3xl text-sm leading-6 text-[#6B7488]">Compare o consumo real com o teórico por tipo de ração e fase. Para consultar ou gerir os registos, use Nutrição → Consumo.</p>
+        <h1 className="mt-1 text-2xl font-bold text-[#292F29] sm:text-3xl">Comparar rações</h1>
+        <p className="mt-2 max-w-3xl text-sm leading-6 text-[#737B72]">Compare o consumo real com o teórico por tipo de ração e fase. Para consultar ou gerir os registos, use Nutrição → Consumo.</p>
       </div>
-      <Link href="/modules/nutrition/consumption" className="inline-flex items-center gap-2 rounded-lg border border-[#D5DDEE] bg-white px-4 py-2.5 text-sm font-semibold text-[#3A4256] hover:bg-[#F4F7FE]">Abrir consumo<ArrowRight className="h-4 w-4" /></Link>
+      <Link href="/modules/nutrition/consumption" className="inline-flex items-center gap-2 rounded-lg border border-[#E5E8E2] bg-white px-4 py-2.5 text-sm font-semibold text-[#292F29] hover:bg-[#EDF2E8]">Abrir consumo<ArrowRight className="h-4 w-4" /></Link>
     </header>
 
-    <section aria-label="Período da comparação" className="flex flex-wrap items-end gap-3 rounded-xl border border-[#E3E9F5] bg-white p-4">
+    <section aria-label="Período da comparação" className="flex flex-wrap items-end gap-3 rounded-xl border border-[#E5E8E2] bg-white p-4">
       {[7, 30, 90, 365].map((days) => <button key={days} type="button" aria-pressed={period === days} className={buttonClass(period === days)} onClick={() => choosePeriod(days)}>{days === 365 ? '1 ano' : `${days} dias`}</button>)}
-      <label className="space-y-1 text-xs font-medium text-[#6B7488]">De<input type="date" value={from} max={to} onChange={(event) => updateFrom(event.target.value)} className={`block ${inputClass}`} /></label>
-      <label className="space-y-1 text-xs font-medium text-[#6B7488]">Até<input type="date" value={to} min={from} max={today()} onChange={(event) => updateTo(event.target.value)} className={`block ${inputClass}`} /></label>
+      <label className="space-y-1 text-xs font-medium text-[#737B72]">De<input type="date" value={from} max={to} onChange={(event) => updateFrom(event.target.value)} className={`block ${inputClass}`} /></label>
+      <label className="space-y-1 text-xs font-medium text-[#737B72]">Até<input type="date" value={to} min={from} max={today()} onChange={(event) => updateTo(event.target.value)} className={`block ${inputClass}`} /></label>
       {rangeError && <p role="alert" className="w-full text-sm text-amber-900">{rangeError}</p>}
     </section>
 
     <section className="grid gap-4 sm:grid-cols-3">
-      <article className="rounded-xl border border-[#E3E9F5] bg-white p-5"><p className="text-sm text-[#6B7488]">Tipos e fases comparados</p><p className="mt-2 text-2xl font-bold text-[#3A4256]">{loading ? '…' : comparisons.length}</p></article>
-      <article className="rounded-xl border border-[#E3E9F5] bg-white p-5"><p className="text-sm text-[#6B7488]">Consumo real</p><p className="mt-2 text-2xl font-bold text-[#3A4256]">{loading ? '…' : `${amount(totalActual)} kg`}</p></article>
-      <article className="rounded-xl border border-[#E3E9F5] bg-white p-5"><p className="text-sm text-[#6B7488]">Consumo teórico</p><p className="mt-2 text-2xl font-bold text-[#3A4256]">{loading ? '…' : hasTheoretical ? `${amount(totalTheoretical)} kg` : 'Sem dados teóricos'}</p></article>
+      <article className="rounded-xl border border-[#E5E8E2] bg-white p-5"><p className="text-sm text-[#737B72]">Tipos e fases comparados</p><p className="mt-2 text-2xl font-bold text-[#292F29]">{loading ? '…' : comparisons.length}</p></article>
+      <article className="rounded-xl border border-[#E5E8E2] bg-white p-5"><p className="text-sm text-[#737B72]">Consumo real</p><p className="mt-2 text-2xl font-bold text-[#292F29]">{loading ? '…' : `${amount(totalActual)} kg`}</p></article>
+      <article className="rounded-xl border border-[#E5E8E2] bg-white p-5"><p className="text-sm text-[#737B72]">Consumo teórico</p><p className="mt-2 text-2xl font-bold text-[#292F29]">{loading ? '…' : hasTheoretical ? `${amount(totalTheoretical)} kg` : 'Sem dados teóricos'}</p></article>
     </section>
 
-    <section className="overflow-hidden rounded-xl border border-[#E3E9F5] bg-white shadow-sm">
-      <div className="border-b border-[#EDF1FB] px-5 py-4"><h2 className="font-bold text-[#3A4256]">Consumo por ração e fase</h2><p className="mt-1 text-sm text-[#6B7488]">{from} — {to}</p></div>
+    <section className="overflow-hidden rounded-xl border border-[#E5E8E2] bg-white shadow-sm">
+      <div className="border-b border-[#E5E8E2] px-5 py-4"><h2 className="font-bold text-[#292F29]">Consumo por ração e fase</h2><p className="mt-1 text-sm text-[#737B72]">{from} — {to}</p></div>
       {error && <p role="alert" className="m-5 rounded-lg bg-amber-50 p-4 text-sm text-amber-900">{error}</p>}
-      {loading ? <p className="p-8 text-center text-sm text-[#6B7488]">A carregar registos de nutrição…</p>
+      {loading ? <p className="p-8 text-center text-sm text-[#737B72]">A carregar registos de nutrição…</p>
         : rangeError || error ? null
-          : comparisons.length === 0 ? <p className="p-8 text-center text-sm text-[#6B7488]">Não há registos de consumo no período selecionado.</p>
-          : <div className="overflow-x-auto"><table className="w-full text-sm"><thead className="bg-[#F4F7FE] text-left text-xs uppercase tracking-wide text-[#6B7488]"><tr><th className="px-4 py-3">Ração</th><th className="px-4 py-3">Fase</th><th className="px-4 py-3">Registos</th><th className="px-4 py-3">Real (kg)</th><th className="px-4 py-3">Teórico (kg)</th><th className="px-4 py-3">Diferença</th></tr></thead><tbody>{comparisons.map((row) => { const hasTheory = row.theoreticalRecords > 0; const diff = row.actualWithTheory - row.theoretical; const percent = row.theoretical > 0 ? diff / row.theoretical * 100 : null; return <tr key={`${row.feed}-${row.phase}`} className="border-t border-[#EDF1FB]"><td className="px-4 py-3 font-semibold text-[#3A4256]">{row.feed}</td><td className="px-4 py-3">{row.phase}</td><td className="px-4 py-3">{amount(row.records)}</td><td className="px-4 py-3">{amount(row.actual)}</td><td className="px-4 py-3">{hasTheory ? amount(row.theoretical) : '—'}</td><td className="px-4 py-3">{!hasTheory ? '—' : `${diff > 0 ? '+' : ''}${amount(diff)} kg${percent === null ? '' : ` · ${percent > 0 ? '+' : ''}${amount(percent)}%`}`}</td></tr> })}</tbody></table></div>}
+          : comparisons.length === 0 ? <p className="p-8 text-center text-sm text-[#737B72]">Não há registos de consumo no período selecionado.</p>
+          : <div className="overflow-x-auto"><table className="w-full text-sm"><thead className="bg-[#F8F9F6] text-left text-xs uppercase tracking-wide text-[#737B72]"><tr><th className="px-4 py-3">Ração</th><th className="px-4 py-3">Fase</th><th className="px-4 py-3">Registos</th><th className="px-4 py-3">Real (kg)</th><th className="px-4 py-3">Teórico (kg)</th><th className="px-4 py-3">Diferença</th></tr></thead><tbody>{comparisons.map((row) => { const hasTheory = row.theoreticalRecords > 0; const diff = row.actualWithTheory - row.theoretical; const percent = row.theoretical > 0 ? diff / row.theoretical * 100 : null; return <tr key={`${row.feed}-${row.phase}`} className="border-t border-[#E5E8E2]"><td className="px-4 py-3 font-semibold text-[#292F29]">{row.feed}</td><td className="px-4 py-3">{row.phase}</td><td className="px-4 py-3">{amount(row.records)}</td><td className="px-4 py-3">{amount(row.actual)}</td><td className="px-4 py-3">{hasTheory ? amount(row.theoretical) : '—'}</td><td className="px-4 py-3">{!hasTheory ? '—' : `${diff > 0 ? '+' : ''}${amount(diff)} kg${percent === null ? '' : ` · ${percent > 0 ? '+' : ''}${amount(percent)}%`}`}</td></tr> })}</tbody></table></div>}
     </section>
   </div>
 }

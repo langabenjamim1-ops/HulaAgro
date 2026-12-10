@@ -147,10 +147,10 @@ export function ModuleTabs({ onOpenSidebar }: { onOpenSidebar?: () => void }) {
   return (
     <nav
       aria-label={`Opções de ${moduleName}`}
-      className="sticky top-0 z-30 -mx-4 border-b border-white/10 bg-[#3D4A2C] px-4 py-2 text-[#E9EEDC] shadow-sm sm:-mx-6 sm:px-6 lg:-mx-8 lg:px-8"
+      className="sticky top-0 z-30 -mx-4 border-b border-[#E5E8E2] bg-white/95 px-4 py-2.5 text-[#292F29] backdrop-blur supports-[backdrop-filter]:bg-white/90 sm:-mx-6 sm:px-6 lg:-mx-8 lg:px-8"
     >
       <div className="flex items-center justify-between gap-2 md:hidden">
-        <button type="button" onClick={onOpenSidebar} aria-label="Abrir menu principal" className="rounded-lg p-2 text-white hover:bg-white/10">
+        <button type="button" onClick={onOpenSidebar} aria-label="Abrir menu principal" className="rounded-lg p-2 text-[#292F29] transition-colors hover:bg-[#EDF2E8]">
           <Menu className="h-5 w-5" />
         </button>
         <button
@@ -158,15 +158,15 @@ export function ModuleTabs({ onOpenSidebar }: { onOpenSidebar?: () => void }) {
           aria-expanded={mobileOpen}
           aria-controls="module-tabs-options"
           onClick={() => setMobileOpen((open) => !open)}
-          className="flex flex-1 items-center justify-between rounded-lg px-3 py-2 text-sm font-semibold text-white"
+          className="flex flex-1 items-center justify-between rounded-lg px-3 py-2 text-sm font-semibold text-[#292F29] transition-colors hover:bg-[#F8F9F6]"
         >
           <span>Opções do módulo</span>
-          <ChevronDown className={`h-4 w-4 transition-transform ${mobileOpen ? 'rotate-180' : ''}`} />
+          <ChevronDown className={`h-4 w-4 text-[#737B72] transition-transform ${mobileOpen ? 'rotate-180' : ''}`} />
         </button>
       </div>
       <div
         id="module-tabs-options"
-        className={`${mobileOpen ? 'grid' : 'hidden'} grid-cols-2 gap-1 md:flex md:flex-wrap md:items-center`}
+        className={`${mobileOpen ? 'grid' : 'hidden'} grid-cols-2 gap-1.5 md:flex md:flex-wrap md:items-center`}
       >
         {items.map(({ label, href, icon: Icon }) => {
           const active = selected?.href === href
@@ -176,11 +176,13 @@ export function ModuleTabs({ onOpenSidebar }: { onOpenSidebar?: () => void }) {
               href={href}
               aria-current={active ? 'page' : undefined}
               onClick={() => setMobileOpen(false)}
-              className={`inline-flex min-w-0 items-center gap-1.5 rounded-lg px-2.5 py-2 text-xs font-semibold transition-colors ${
-                active ? 'bg-[#53602E] text-white shadow-sm' : 'text-[#E9EEDC]/85 hover:bg-white/10 hover:text-white'
+              className={`inline-flex min-w-0 items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-medium transition-colors ${
+                active
+                  ? 'bg-[#EDF2E8] font-semibold text-[#34472D]'
+                  : 'text-[#737B72] hover:bg-[#F8F9F6] hover:text-[#292F29]'
               }`}
             >
-              <Icon className="h-4 w-4 shrink-0" />
+              <Icon className={`h-4 w-4 shrink-0 ${active ? 'text-[#34472D]' : 'text-[#737B72]'}`} />
               <span className="truncate">{label}</span>
             </Link>
           )

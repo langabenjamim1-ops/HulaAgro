@@ -44,8 +44,8 @@ export async function GET(request: NextRequest) {
     const rawTo = request.nextUrl.searchParams.get('to')
     const to = rawTo && /^\d{4}-\d{2}-\d{2}$/.test(rawTo) ? rawTo : new Date().toISOString().slice(0, 10)
 
-    const batchesRes = await admin.from('batches').select('id,status,birds_count,bird_type').eq('farm_id', farmId).limit(1000)
-    const batchRows = rowsOrEmpty('lotes', batchesRes as SummaryResult<{ id: string; status: string; birds_count: number; bird_type: string }>)
+    const batchesRes = await admin.from('batches').select('id,batch_code,status,birds_count,bird_type').eq('farm_id', farmId).limit(1000)
+    const batchRows = rowsOrEmpty('lotes', batchesRes as SummaryResult<{ id: string; batch_code: string | null; status: string; birds_count: number; bird_type: string }>)
     const batchIds = batchRows.map((batch) => batch.id)
     const totals = await lossTotals(admin, batchIds)
     // alive_count = aves iniciais − baixas (batch_losses). É esta a base da taxa de postura e de mortalidade.

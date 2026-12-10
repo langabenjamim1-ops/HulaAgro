@@ -28,6 +28,7 @@ export default function CreateBatchPage() {
     document_number: '',
     ordered_count: '',
     unit_cost: '',
+    record_cost: true,
     notes: ''
   })
 
@@ -71,6 +72,8 @@ export default function CreateBatchPage() {
       if (!response.ok) throw new Error(data.error || 'Failed to create batch')
 
       invalidateClientData('/api/batches')
+      invalidateClientData('/api/purchases')
+      invalidateClientData('/api/costs')
       router.push(data.id ? `/modules/batches/${data.id}` : '/modules/batches/list')
     } catch (err) {
       console.error('[v0] Error creating batch:', err)
@@ -84,7 +87,7 @@ export default function CreateBatchPage() {
     <div className="space-y-4 sm:space-y-6 font-sans">
       <div className="flex items-center gap-2">
         <Link href="/modules/batches/list">
-          <ArrowLeft className="w-5 h-5 text-[#3A4256] cursor-pointer hover:text-[#6B7488]" />
+          <ArrowLeft className="w-5 h-5 text-[#292F29] cursor-pointer hover:text-[#737B72]" />
         </Link>
         <PageHeader
           title="Criar Novo Lote"
@@ -186,18 +189,38 @@ export default function CreateBatchPage() {
             onChange={(e) => setFormData({ ...formData, unit_cost: e.target.value })}
           />
 
-          <div className="flex flex-col justify-end gap-1 text-xs sm:text-sm text-[#3A4256]">
+          <div className="flex flex-col justify-end gap-1 text-xs sm:text-sm text-[#292F29]">
             {unitCost > 0 && received > 0 && (
               <p>Custo total das aves: <strong>{formatMZN(unitCost * received)}</strong></p>
             )}
             {difference !== null && difference !== 0 && (
-              <p className={difference < 0 ? 'text-red-700' : 'text-[#2FB394]'}>
+              <p className={difference < 0 ? 'text-[#C65353]' : 'text-[#34472D]'}>
                 {difference < 0
                   ? `Faltam ${formatNumber(Math.abs(difference))} aves em relação ao encomendado`
                   : `Recebidas ${formatNumber(difference)} aves a mais do que o encomendado`}
               </p>
             )}
           </div>
+
+          {(formData.origin_supplier || formData.document_number || unitCost > 0) && (
+            <div className="sm:col-span-2 space-y-2 rounded-lg border border-[#34472D]/20 bg-[#EDF2E8]/60 p-3.5 text-xs text-[#292F29]">
+              <p>
+                <strong>Integração automática:</strong> ao criar este lote, a aquisição será registada automaticamente em <strong>Compras</strong>
+                {formData.document_number ? ` (Guia ${formData.document_number})` : ''}.
+              </p>
+              {unitCost > 0 && received > 0 && (
+                <label className="flex cursor-pointer items-center gap-2 font-medium text-[#34472D]">
+                  <input
+                    type="checkbox"
+                    checked={formData.record_cost}
+                    onChange={(e) => setFormData({ ...formData, record_cost: e.target.checked })}
+                    className="h-4 w-4 rounded border-[#E5E8E2]"
+                  />
+                  <span>Lançar também {formatMZN(unitCost * received)} em Custos (Aquisição de Pintos / Aves)</span>
+                </label>
+              )}
+            </div>
+          )}
         </FormSection>
 
         <FormSection title="Observações">
@@ -220,13 +243,13 @@ export default function CreateBatchPage() {
           <button
             type="submit"
             disabled={loading}
-            className="flex-1 px-4 py-2 bg-[#3A4256] text-white rounded hover:bg-brand-hover transition-colors disabled:opacity-50 font-semibold text-sm"
+            className="flex-1 rounded-lg bg-primary px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-brand-hover disabled:opacity-50"
           >
             {loading ? 'Criando...' : 'Criar Lote'}
           </button>
           <Link
             href="/modules/batches/list"
-            className="flex-1 px-4 py-2 border border-[#D5DDEE] text-[#3A4256] rounded hover:bg-[#F4F7FE] transition-colors font-semibold text-sm text-center"
+            className="flex-1 rounded-lg border border-[#E5E8E2] bg-white px-4 py-2.5 text-center text-sm font-medium text-[#292F29] transition-colors hover:bg-[#EDF2E8]"
           >
             Cancelar
           </Link>

@@ -202,7 +202,7 @@ export default function KPIsPage() {
             value={daysFilter}
             onChange={(e) => setDaysFilter(e.target.value as '7' | '30' | '90' | 'all')}
             aria-label="Período"
-            className="h-10 rounded-xl border border-[#E3E9F5] bg-white px-3 text-sm text-[#3A4256] outline-none focus:border-primary"
+            className="h-10 rounded-xl border border-[#E5E8E2] bg-white px-3 text-sm text-[#292F29] outline-none focus:border-primary"
           >
             <option value="7">Últimos 7 dias</option>
             <option value="30">Últimos 30 dias</option>
@@ -213,7 +213,7 @@ export default function KPIsPage() {
             value={batchFilter}
             onChange={(e) => setBatchFilter(e.target.value)}
             aria-label="Filtrar por lote"
-            className="h-10 rounded-xl border border-[#E3E9F5] bg-white px-3 text-sm text-[#3A4256] outline-none focus:border-primary"
+            className="h-10 rounded-xl border border-[#E5E8E2] bg-white px-3 text-sm text-[#292F29] outline-none focus:border-primary"
           >
             <option value="all">Todos os lotes</option>
             {batches.map((b) => (
@@ -226,18 +226,18 @@ export default function KPIsPage() {
       </div>
 
       {/* Navegação rápida */}
-      <div className="flex flex-wrap items-center gap-2 rounded-2xl border border-[#E3E9F5] bg-white px-4 py-3 text-xs">
-        <span className="font-semibold text-[#6B7488]">Outras análises:</span>
-        <Link href="/modules/analysis/batch-comparison" className="inline-flex items-center gap-1.5 rounded-lg bg-[#F4F7FE] px-2.5 py-1.5 font-medium text-[#3A4256] hover:bg-[#E3E9F5]">
-          <GitCompareArrows className="h-3.5 w-3.5 text-[#2FB394]" />
+      <div className="flex flex-wrap items-center gap-2 rounded-2xl border border-[#E5E8E2] bg-white px-4 py-3 text-xs">
+        <span className="font-semibold text-[#737B72]">Outras análises:</span>
+        <Link href="/modules/analysis/batch-comparison" className="inline-flex items-center gap-1.5 rounded-lg bg-[#F8F9F6] px-2.5 py-1.5 font-medium text-[#292F29] hover:bg-[#EDF2E8]">
+          <GitCompareArrows className="h-3.5 w-3.5 text-[#34472D]" />
           Comparar lotes
         </Link>
-        <Link href="/modules/analysis/feed-comparison" className="inline-flex items-center gap-1.5 rounded-lg bg-[#F4F7FE] px-2.5 py-1.5 font-medium text-[#3A4256] hover:bg-[#E3E9F5]">
-          <Wheat className="h-3.5 w-3.5 text-[#2FB394]" />
+        <Link href="/modules/analysis/feed-comparison" className="inline-flex items-center gap-1.5 rounded-lg bg-[#F8F9F6] px-2.5 py-1.5 font-medium text-[#292F29] hover:bg-[#EDF2E8]">
+          <Wheat className="h-3.5 w-3.5 text-[#34472D]" />
           Comparar rações
         </Link>
-        <Link href="/modules/analysis/genetics-comparison" className="inline-flex items-center gap-1.5 rounded-lg bg-[#F4F7FE] px-2.5 py-1.5 font-medium text-[#3A4256] hover:bg-[#E3E9F5]">
-          <Dna className="h-3.5 w-3.5 text-[#2FB394]" />
+        <Link href="/modules/analysis/genetics-comparison" className="inline-flex items-center gap-1.5 rounded-lg bg-[#F8F9F6] px-2.5 py-1.5 font-medium text-[#292F29] hover:bg-[#EDF2E8]">
+          <Dna className="h-3.5 w-3.5 text-[#34472D]" />
           Comparar genéticas
         </Link>
       </div>
@@ -247,17 +247,17 @@ export default function KPIsPage() {
       {/* Grid de KPIs */}
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-3">
         <div className="rounded-[20px] bg-white p-4 shadow-card">
-          <div className="flex items-center justify-between text-xs font-semibold text-[#6B7488]">
+          <div className="flex items-center justify-between text-xs font-semibold text-[#737B72]">
             <span>Aves vivas / Alojadas</span>
-            <Bird className="h-4 w-4 text-[#2FB394]" />
+            <Bird className="h-4 w-4 text-[#34472D]" />
           </div>
-          <p className="mt-2 text-2xl font-bold text-[#3A4256]">
+          <p className="mt-2 text-2xl font-bold text-[#292F29]">
             {loading ? '…' : `${summary.alive.toLocaleString('pt-MZ')} / ${summary.housed.toLocaleString('pt-MZ')}`}
           </p>
         </div>
 
         <div className="rounded-[20px] bg-white p-4 shadow-card">
-          <div className="flex items-center justify-between text-xs font-semibold text-[#6B7488]">
+          <div className="flex items-center justify-between text-xs font-semibold text-[#737B72]">
             <span>Mortalidade acumulada</span>
             <Skull className="h-4 w-4 text-red-600" />
           </div>
@@ -267,44 +267,44 @@ export default function KPIsPage() {
         </div>
 
         <div className="rounded-[20px] bg-white p-4 shadow-card">
-          <div className="flex items-center justify-between text-xs font-semibold text-[#6B7488]">
+          <div className="flex items-center justify-between text-xs font-semibold text-[#737B72]">
             <span>Ovos produzidos (período)</span>
-            <Egg className="h-4 w-4 text-[#2FB394]" />
+            <Egg className="h-4 w-4 text-[#34472D]" />
           </div>
-          <p className="mt-2 text-2xl font-bold text-[#3A4256]">
+          <p className="mt-2 text-2xl font-bold text-[#292F29]">
             {loading ? '…' : summary.eggs.toLocaleString('pt-MZ')}
           </p>
           {!loading && summary.eggs > 0 && (
-            <p className="mt-0.5 text-xs text-[#6B7488]">Quebra: {summary.brokenPct}%</p>
+            <p className="mt-0.5 text-xs text-[#737B72]">Quebra: {summary.brokenPct}%</p>
           )}
         </div>
 
         <div className="rounded-[20px] bg-white p-4 shadow-card">
-          <div className="flex items-center justify-between text-xs font-semibold text-[#6B7488]">
+          <div className="flex items-center justify-between text-xs font-semibold text-[#737B72]">
             <span>Peso médio (período)</span>
-            <Scale className="h-4 w-4 text-[#2FB394]" />
+            <Scale className="h-4 w-4 text-[#34472D]" />
           </div>
-          <p className="mt-2 text-2xl font-bold text-[#3A4256]">
+          <p className="mt-2 text-2xl font-bold text-[#292F29]">
             {loading ? '…' : summary.avgWeight != null ? `${summary.avgWeight.toLocaleString('pt-MZ')} g` : '—'}
           </p>
         </div>
 
         <div className="rounded-[20px] bg-white p-4 shadow-card">
-          <div className="flex items-center justify-between text-xs font-semibold text-[#6B7488]">
+          <div className="flex items-center justify-between text-xs font-semibold text-[#737B72]">
             <span>Consumo de ração</span>
             <Wheat className="h-4 w-4 text-amber-600" />
           </div>
-          <p className="mt-2 text-2xl font-bold text-[#3A4256]">
+          <p className="mt-2 text-2xl font-bold text-[#292F29]">
             {loading ? '…' : `${summary.feedKg.toLocaleString('pt-MZ', { maximumFractionDigits: 1 })} kg`}
           </p>
         </div>
 
         <div className="rounded-[20px] bg-white p-4 shadow-card">
-          <div className="flex items-center justify-between text-xs font-semibold text-[#6B7488]">
+          <div className="flex items-center justify-between text-xs font-semibold text-[#737B72]">
             <span>Custos registados</span>
-            <Wallet className="h-4 w-4 text-[#2FB394]" />
+            <Wallet className="h-4 w-4 text-[#34472D]" />
           </div>
-          <p className="mt-2 truncate text-xl font-bold text-[#3A4256]">
+          <p className="mt-2 truncate text-xl font-bold text-[#292F29]">
             {loading ? '…' : `MZN ${summary.totalCost.toLocaleString('pt-MZ', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`}
           </p>
         </div>
@@ -312,45 +312,45 @@ export default function KPIsPage() {
 
       {/* Tabela por lote */}
       {loading ? (
-        <div className="rounded-[20px] bg-white p-10 text-center shadow-card text-sm text-[#6B7488]">
+        <div className="rounded-[20px] bg-white p-10 text-center shadow-card text-sm text-[#737B72]">
           A calcular indicadores por lote…
         </div>
       ) : rowsByBatch.length === 0 ? (
-        <div className="rounded-[20px] border border-dashed border-[#E3E9F5] bg-white px-6 py-12 text-center shadow-sm">
-          <BarChart3 className="mx-auto h-8 w-8 text-[#9AA4BA]" />
-          <p className="mt-2 font-semibold text-[#2FB394]">Sem lotes para analisar</p>
-          <p className="mt-1 text-sm text-[#6B7488]">Os KPIs zootécnicos aparecem assim que houver lotes e registos de produção.</p>
+        <div className="rounded-[20px] border border-dashed border-[#E5E8E2] bg-white px-6 py-12 text-center shadow-sm">
+          <BarChart3 className="mx-auto h-8 w-8 text-[#737B72]" />
+          <p className="mt-2 font-semibold text-[#34472D]">Sem lotes para analisar</p>
+          <p className="mt-1 text-sm text-[#737B72]">Os KPIs zootécnicos aparecem assim que houver lotes e registos de produção.</p>
         </div>
       ) : (
         <div className="w-full overflow-hidden rounded-[20px] bg-white shadow-card">
           <div className="w-full overflow-x-auto">
             <table className="w-full min-w-[760px] font-sans text-sm">
-              <thead className="border-b border-[#E3E9F5] bg-[#EDF1FB]">
+              <thead className="border-b border-[#E5E8E2] bg-[#EDF2E8]">
                 <tr>
-                  <th className="px-5 py-3.5 text-left text-xs font-bold uppercase tracking-wide text-[#6B7488]">Lote</th>
-                  <th className="px-5 py-3.5 text-left text-xs font-bold uppercase tracking-wide text-[#6B7488]">Tipo / Genética</th>
-                  <th className="px-5 py-3.5 text-right text-xs font-bold uppercase tracking-wide text-[#6B7488]">Idade</th>
-                  <th className="px-5 py-3.5 text-right text-xs font-bold uppercase tracking-wide text-[#6B7488]">Aves vivas</th>
-                  <th className="px-5 py-3.5 text-right text-xs font-bold uppercase tracking-wide text-[#6B7488]">Mortalidade</th>
-                  <th className="px-5 py-3.5 text-right text-xs font-bold uppercase tracking-wide text-[#6B7488]">Peso atual</th>
-                  <th className="px-5 py-3.5 text-right text-xs font-bold uppercase tracking-wide text-[#6B7488]">Ovos (período)</th>
-                  <th className="px-5 py-3.5 text-right text-xs font-bold uppercase tracking-wide text-[#6B7488]">Ração (kg)</th>
+                  <th className="px-5 py-3.5 text-left text-xs font-bold uppercase tracking-wide text-[#737B72]">Lote</th>
+                  <th className="px-5 py-3.5 text-left text-xs font-bold uppercase tracking-wide text-[#737B72]">Tipo / Genética</th>
+                  <th className="px-5 py-3.5 text-right text-xs font-bold uppercase tracking-wide text-[#737B72]">Idade</th>
+                  <th className="px-5 py-3.5 text-right text-xs font-bold uppercase tracking-wide text-[#737B72]">Aves vivas</th>
+                  <th className="px-5 py-3.5 text-right text-xs font-bold uppercase tracking-wide text-[#737B72]">Mortalidade</th>
+                  <th className="px-5 py-3.5 text-right text-xs font-bold uppercase tracking-wide text-[#737B72]">Peso atual</th>
+                  <th className="px-5 py-3.5 text-right text-xs font-bold uppercase tracking-wide text-[#737B72]">Ovos (período)</th>
+                  <th className="px-5 py-3.5 text-right text-xs font-bold uppercase tracking-wide text-[#737B72]">Ração (kg)</th>
                 </tr>
               </thead>
               <tbody>
                 {rowsByBatch.map((b) => (
-                  <tr key={b.id} className="border-b border-[#EDF1FB] last:border-0 hover:bg-[#F4F7FE]">
-                    <td className="px-5 py-3.5 font-bold text-[#3A4256]">
-                      <Link href={`/modules/batches/${b.id}`} className="hover:text-[#2FB394] hover:underline">
+                  <tr key={b.id} className="border-b border-[#E5E8E2] last:border-0 hover:bg-[#EDF2E8]">
+                    <td className="px-5 py-3.5 font-bold text-[#292F29]">
+                      <Link href={`/modules/batches/${b.id}`} className="hover:text-[#34472D] hover:underline">
                         {b.batch_code}
                       </Link>
                     </td>
-                    <td className="px-5 py-3.5 text-[#6B7488]">
+                    <td className="px-5 py-3.5 text-[#737B72]">
                       {BIRD_TYPE_LABELS[b.bird_type] || b.bird_type}
                       {b.genetics ? ` · ${b.genetics}` : ''}
                     </td>
-                    <td className="px-5 py-3.5 text-right text-[#3A4256]">{b.age_days != null ? `${b.age_days} d` : '—'}</td>
-                    <td className="px-5 py-3.5 text-right font-medium text-[#3A4256]">
+                    <td className="px-5 py-3.5 text-right text-[#292F29]">{b.age_days != null ? `${b.age_days} d` : '—'}</td>
+                    <td className="px-5 py-3.5 text-right font-medium text-[#292F29]">
                       {(b.alive_count ?? b.birds_count).toLocaleString('pt-MZ')}
                     </td>
                     <td className="px-5 py-3.5 text-right">
@@ -358,11 +358,11 @@ export default function KPIsPage() {
                         {b.mortality_rate ?? 0}%
                       </span>
                     </td>
-                    <td className="px-5 py-3.5 text-right text-[#3A4256]">
+                    <td className="px-5 py-3.5 text-right text-[#292F29]">
                       {b.latestWeight != null ? `${b.latestWeight.toLocaleString('pt-MZ')} g` : '—'}
                     </td>
-                    <td className="px-5 py-3.5 text-right text-[#3A4256]">{b.eggs.toLocaleString('pt-MZ')}</td>
-                    <td className="px-5 py-3.5 text-right text-[#3A4256]">{b.feedKg.toLocaleString('pt-MZ')}</td>
+                    <td className="px-5 py-3.5 text-right text-[#292F29]">{b.eggs.toLocaleString('pt-MZ')}</td>
+                    <td className="px-5 py-3.5 text-right text-[#292F29]">{b.feedKg.toLocaleString('pt-MZ')}</td>
                   </tr>
                 ))}
               </tbody>

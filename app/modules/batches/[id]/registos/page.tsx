@@ -17,7 +17,7 @@ export default function BatchRecordsPage() {
     <div className="space-y-4 sm:space-y-6 font-sans">
       <div className="flex items-center gap-2">
         <Link href={`/modules/batches/${batchId}`} aria-label="Voltar ao lote">
-          <ArrowLeft className="h-5 w-5 cursor-pointer text-[#3A4256] hover:text-[#6B7488]" />
+          <ArrowLeft className="h-5 w-5 cursor-pointer text-[#292F29] hover:text-[#737B72]" />
         </Link>
         <PageHeader title="Registos do lote" description="Postura, consumo e pesagens" />
       </div>

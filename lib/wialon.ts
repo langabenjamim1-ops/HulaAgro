@@ -1,10 +1,13 @@
-import { WialonUnit } from '@/lib/wialon-types'
+import { classifySensor, type WialonUnit } from '@/lib/wialon-types'
+import { assertWialonServiceAllowed, getFleetScope } from '@/lib/wialon-guard'
 
 const DEFAULT_HOST = 'https://hst-api.wialon.com'
 
 export interface WialonCredentials {
   token?: string
   host?: string
+  /** Aplica WIALON_FLEET_SCOPE_* à frota (só para a conta de sistema, nunca para contas de clientes). */
+  applyScope?: boolean
 }
 
 type WialonResponse<T> = T & { error?: number }
@@ -19,6 +22,7 @@ export async function wialonRequest<T>(
   sid?: string,
   hostOverride?: string
 ): Promise<WialonResponse<T>> {
+  assertWialonServiceAllowed(service)
   const url = new URL(`${getHost(hostOverride)}/wialon/ajax.html`)
   url.searchParams.set('svc', service)
   url.searchParams.set('params', JSON.stringify(params))
@@ -121,6 +125,7 @@ export async function getWialonUnits(
         id: Number(sensor.id),
         name: String(sensor.n || `Sensor ${sensor.id}`),
         type: String(sensor.t || ''),
+        kind: classifySensor(String(sensor.t || '')),
         unit: String(sensor.m || ''),
         parameter: String(sensor.p || ''),
         value: value?.value ?? null,
@@ -142,8 +147,11 @@ export async function getWialonUnits(
             timestamp: Number(item.pos.t ?? 0),
           }
         : null,
-      connected: Boolean(item.lmsg?.rt),
+      // `netconn` (flag 2097152) é o estado real da ligação; sem ele, cai para o critério anterior.
+      connected: item.netconn !== undefined ? Number(item.netconn) === 1 : Boolean(item.lmsg?.rt),
       lastMessageTimestamp: Number(item.pos?.t ?? 0),
+      lastCommunication: Number(item.lmsg?.t ?? item.pos?.t ?? 0),
+      accountId: item.bact !== undefined ? Number(item.bact) : null,
       mileage: calc?.mileage?.format?.value ?? null,
       engineHours: calc?.engine_hours?.format?.value ?? null,
       sensors,
@@ -266,11 +274,63 @@ async function loadWialonFleetData(credentials?: WialonCredentials) {
     }
   }))).flat()
 
+  const scope = credentials?.applyScope ? getFleetScope() : null
+  const scopeInfo = {
+    active: false,
+    resourceNames: scope?.resourceNames ?? [],
+    groupNames: scope?.groupNames ?? [],
+    unitsBefore: units.length,
+    unitsAfter: units.length,
+    warnings: [] as string[],
+  }
+
+  let scopedUnits = units
+  let scopedGroups = groups
+  let scopedResources = resources
+  if (scope) {
+    const resourceIds = new Set(
+      resources.filter((resource) => scope.resourceNames.includes(String(resource.nm || '').toLowerCase())).map((resource) => Number(resource.id)),
+    )
+    const scopedGroupRows = groups.filter((group) => scope.groupNames.includes(String(group.nm || '').toLowerCase()))
+    const groupUnitIds = new Set(scopedGroupRows.flatMap((group) => (Array.isArray(group.u) ? group.u.map(Number) : [])))
+
+    for (const name of scope.resourceNames) {
+      if (!resources.some((resource) => String(resource.nm || '').toLowerCase() === name)) scopeInfo.warnings.push(`Recurso "${name}" não encontrado na Wialon.`)
+    }
+    for (const name of scope.groupNames) {
+      if (!groups.some((group) => String(group.nm || '').toLowerCase() === name)) scopeInfo.warnings.push(`Grupo "${name}" não encontrado na Wialon.`)
+    }
+
+    const canFilterByAccount = resourceIds.size > 0 && units.some((unit) => unit.accountId !== null && unit.accountId !== undefined)
+    if (resourceIds.size > 0 && !canFilterByAccount) {
+      scopeInfo.warnings.push('A Wialon não devolveu a conta (bact) das unidades; o filtro por recurso não foi aplicado às unidades.')
+    }
+    const matchesScope = (unit: (typeof units)[number]) =>
+      (canFilterByAccount && unit.accountId != null && resourceIds.has(unit.accountId)) || groupUnitIds.has(unit.id)
+
+    if (canFilterByAccount || groupUnitIds.size > 0) {
+      scopedUnits = units.filter(matchesScope)
+      scopeInfo.active = true
+    }
+    const keptIds = new Set(scopedUnits.map((unit) => unit.id))
+    if (scopeInfo.active) {
+      scopedGroups = groups
+        .map((group) => ({ ...group, u: (Array.isArray(group.u) ? group.u.map(Number) : []).filter((id: number) => keptIds.has(id)) }))
+        .filter((group) => group.u.length > 0)
+    }
+    if (resourceIds.size > 0) scopedResources = resources.filter((resource) => resourceIds.has(Number(resource.id)))
+    scopeInfo.unitsAfter = scopedUnits.length
+  }
+
+  const inScopeResource = (resourceId: number) => !scope || scopedResources.some((resource) => Number(resource.id) === resourceId)
+  const keepScopedResource = <T extends { resourceId: number }>(rows: T[]) => rows.filter((row) => inScopeResource(row.resourceId))
+
   return {
     updatedAt: new Date().toISOString(),
+    scope: scopeInfo,
     account: { id: Number(session.user?.id || 0), name: String(session.user?.nm || '') },
-    units,
-    groups: groups.map((group) => ({
+    units: scopedUnits,
+    groups: scopedGroups.map((group) => ({
       id: Number(group.id),
       name: String(group.nm || `Grupo ${group.id}`),
       unitIds: Array.isArray(group.u) ? group.u.map(Number) : [],
@@ -280,9 +340,9 @@ async function loadWialonFleetData(credentials?: WialonCredentials) {
       name: String(user.nm || `Utilizador ${user.id}`),
       lastLogin: Number(user.ld || 0),
     })),
-    resources: resources.map((resource) => ({ id: Number(resource.id), name: String(resource.nm || '') })),
-    drivers,
-    driverGroups,
+    resources: scopedResources.map((resource) => ({ id: Number(resource.id), name: String(resource.nm || '') })),
+    drivers: keepScopedResource(drivers),
+    driverGroups: keepScopedResource(driverGroups),
     routes: routes.map((route) => ({
       id: Number(route.id),
       name: String(route.nm || `Rota ${route.id}`),
@@ -294,10 +354,10 @@ async function loadWialonFleetData(credentials?: WialonCredentials) {
       schedulesCount: Object.keys(route.rs || {}).length,
       ridesCount: Object.keys(route.rr || {}).length,
     })),
-    notifications,
-    reportTemplates,
-    geofences,
-    trailers,
+    notifications: keepScopedResource(notifications),
+    reportTemplates: keepScopedResource(reportTemplates),
+    geofences: keepScopedResource(geofences),
+    trailers: keepScopedResource(trailers),
   }
 }
 
@@ -311,7 +371,7 @@ export async function getWialonFleetData(
   credentials?: WialonCredentials
 ): Promise<FleetData> {
   const token = (credentials?.token ?? process.env.WIALON_TOKEN)?.trim() || ''
-  const cacheKey = `${credentials?.host || ''}:${token}`
+  const cacheKey = `${credentials?.host || ''}:${token}:${credentials?.applyScope ? 'scoped' : 'all'}`
   const cached = cachedFleets.get(cacheKey)
   if (!forceRefresh && cached && cached.expiresAt > Date.now()) return cached.data
   const pending = pendingFleets.get(cacheKey)
@@ -328,48 +388,105 @@ export async function getWialonFleetData(
   return promise
 }
 
-export async function runWialonReport(
-  input: {
-    resourceId: number
-    templateId: number
-    objectId: number
-    from: number
-    to: number
-  },
-  credentials?: WialonCredentials
-) {
+export interface WialonReportTable {
+  name: string
+  headers: string[]
+  total: string[]
+  rows: string[][]
+  /** Número de linhas que a Wialon devolveu para a tabela. */
+  rowCount: number
+  truncated: boolean
+}
+
+export interface ExecuteWialonReportInput {
+  resourceId: number
+  templateId: number
+  /** Unidades (modelos de unidade) ou um único grupo (modelos de grupo). */
+  objectIds: number[]
+  from: number
+  to: number
+}
+
+const REPORT_CHUNK = 500
+const REPORT_MAX_ROWS_PER_TABLE = 5000
+
+function cellText(cell: unknown) {
+  if (cell && typeof cell === 'object') return String((cell as { t?: unknown }).t ?? '')
+  return String(cell ?? '')
+}
+
+/**
+ * Ciclo completo: exec_report → get_result_rows (por blocos) → cleanup_result → logout.
+ * Os resultados da Wialon são temporários e ligados à sessão, por isso são sempre lidos
+ * na mesma execução e libertados no fim.
+ */
+export async function executeWialonReport(input: ExecuteWialonReportInput, credentials?: WialonCredentials) {
+  const startedAt = Date.now()
   const session = await getWialonSession(credentials)
   const host = credentials?.host
-  const result = await wialonRequest<{ reportResult?: { tables?: Array<Record<string, any>> } }>(
-    'report/exec_report',
-    {
+  try {
+    const params: Record<string, unknown> = {
       reportResourceId: input.resourceId,
       reportTemplateId: input.templateId,
-      reportObjectId: input.objectId,
+      reportObjectId: input.objectIds[0],
       reportObjectSecId: 0,
       interval: { from: input.from, to: input.to, flags: 0 },
-    },
-    session.eid,
-    host,
-  )
-  const tables = result.reportResult?.tables ?? []
-  const populatedTables = await Promise.all(tables.map(async (table, tableIndex) => {
-    const rowCount = Math.min(Number(table.rows || 0), 250)
-    const rows = rowCount > 0
-      ? await wialonRequest<Array<Record<string, any>>>(
+    }
+    if (input.objectIds.length > 1) params.reportObjectIdList = input.objectIds
+
+    const result = await wialonRequest<{ reportResult?: { tables?: Array<Record<string, any>> } }>(
+      'report/exec_report',
+      params,
+      session.eid,
+      host,
+    )
+    const tables = result.reportResult?.tables ?? []
+    const populated: WialonReportTable[] = []
+    for (let tableIndex = 0; tableIndex < tables.length; tableIndex++) {
+      const table = tables[tableIndex]
+      const rowCount = Number(table.rows || 0)
+      const limit = Math.min(rowCount, REPORT_MAX_ROWS_PER_TABLE)
+      const rows: string[][] = []
+      for (let from = 0; from < limit; from += REPORT_CHUNK) {
+        const to = Math.min(from + REPORT_CHUNK, limit) - 1
+        const chunk = await wialonRequest<Array<Record<string, any>>>(
           'report/get_result_rows',
-          { tableIndex, indexFrom: 0, indexTo: rowCount - 1 },
+          { tableIndex, indexFrom: from, indexTo: to },
           session.eid,
           host,
         )
-      : []
-    return {
-      name: String(table.label || table.name || `Tabela ${tableIndex + 1}`),
-      headers: Array.isArray(table.header) ? table.header.map(String) : [],
-      total: Array.isArray(table.total) ? table.total.map(String) : [],
-      rows: rows.map((row) => Array.isArray(row.c) ? row.c.map((cell: any) => String(cell.t ?? '')) : []),
-      truncated: Number(table.rows || 0) > rowCount,
+        for (const row of Array.isArray(chunk) ? chunk : []) {
+          rows.push(Array.isArray(row.c) ? row.c.map(cellText) : [])
+        }
+      }
+      populated.push({
+        name: String(table.label || table.name || `Tabela ${tableIndex + 1}`),
+        headers: Array.isArray(table.header) ? table.header.map(String) : [],
+        total: Array.isArray(table.total) ? table.total.map(String) : [],
+        rows,
+        rowCount,
+        truncated: rowCount > limit,
+      })
     }
-  }))
-  return { tables: populatedTables }
+    return {
+      tables: populated,
+      durationMs: Date.now() - startedAt,
+      rowsTotal: populated.reduce((sum, table) => sum + table.rowCount, 0),
+    }
+  } finally {
+    await wialonRequest('report/cleanup_result', {}, session.eid, host).catch(() => undefined)
+    await wialonRequest('core/logout', {}, session.eid, host).catch(() => undefined)
+  }
+}
+
+/** Compatibilidade com o código anterior (uma só unidade, máx. 250 linhas por tabela). */
+export async function runWialonReport(
+  input: { resourceId: number; templateId: number; objectId: number; from: number; to: number },
+  credentials?: WialonCredentials
+) {
+  const result = await executeWialonReport(
+    { resourceId: input.resourceId, templateId: input.templateId, objectIds: [input.objectId], from: input.from, to: input.to },
+    credentials,
+  )
+  return { tables: result.tables.map((table) => ({ ...table, rows: table.rows.slice(0, 250) })) }
 }

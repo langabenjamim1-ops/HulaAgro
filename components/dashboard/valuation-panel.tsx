@@ -84,8 +84,8 @@ const PRICE_LABELS: Record<PriceKey, string> = {
   layer_bird_value: 'valor da galinha poedeira',
 }
 const TYPE_LABELS: Record<string, string> = { layers: 'Postura', broilers: 'Corte', breeders: 'Reprodução' }
-const COLORS = { gain: '#1E9E7E', loss: '#D96970', cost: '#7A55B8', net: '#272D3B', brand: '#2D62ED' }
-const CATEGORY_COLORS = ['#2D62ED', '#7A55B8', '#3B6FB8', '#1E9E7E', '#D96970', '#9AA4BA']
+const COLORS = { gain: '#34472D', loss: '#C65353', cost: '#637C45', net: '#292F29', brand: '#34472D' }
+const CATEGORY_COLORS = ['#34472D', '#637C45', '#A88952', '#4E6439', '#C65353', '#737B72']
 
 const round = (value: number) => Math.round(value * 100) / 100
 const sum = (values: number[]) => values.reduce((total, value) => total + value, 0)
@@ -95,7 +95,7 @@ const moneyShort = (value: number) => (Math.abs(value) >= 1_000_000 ? `MZN ${num
 const shortDate = (date: string) => new Date(`${date}T12:00:00`).toLocaleDateString('pt-MZ', { day: '2-digit', month: '2-digit' })
 const longDate = (date: string) => new Date(`${date}T12:00:00`).toLocaleDateString('pt-MZ', { day: '2-digit', month: 'short', year: 'numeric' })
 const change = (current: number, previous: number | null | undefined) => (previous && previous !== 0 ? ((current - previous) / Math.abs(previous)) * 100 : null)
-const card = 'rounded-[20px] bg-white p-5 shadow-card'
+const card = 'rounded-xl border border-[#E5E8E2] bg-white p-5'
 const focusRing = 'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40'
 
 /** Junta os segmentos do serviço escolhido. Em "Todas as produções" somam-se os três tipos e os custos sem lote. */
@@ -134,6 +134,9 @@ function build(data: ValuationData, service: Service) {
   }
 }
 
+/** Cálculo partilhado com o painel principal (ganhos, custos e séries diárias por tipo de produção). */
+export { build as buildValuation }
+
 const parsePrice = (text: string) => { const clean = text.trim().replace(',', '.'); if (!clean) return { value: null as number | null, ok: true }; const n = Number(clean); return Number.isFinite(n) && n >= 0 ? { value: n, ok: true } : { value: null, ok: false } }
 const toText = (value: number | null) => (value === null ? '' : String(value).replace('.', ','))
 
@@ -146,22 +149,22 @@ function trend(values: number[]) {
 
 type Tone = 'good' | 'warn' | 'bad' | 'info'
 type Insight = { tone: Tone; title: string; text: string }
-const TONE_STYLE: Record<Tone, { box: string; icon: string; Icon: typeof Info }> = {
-  good: { box: 'border-[#D5EFE6] bg-[#F3FBF8]', icon: 'text-[#1E9E7E]', Icon: CheckCircle2 },
-  warn: { box: 'border-[#F2DDBF] bg-[#FFFAF2]', icon: 'text-[#B85F0A]', Icon: AlertTriangle },
-  bad: { box: 'border-[#F3C9CC] bg-[#FFF7F7]', icon: 'text-[#C0383F]', Icon: XCircle },
-  info: { box: 'border-[#E2E8F5] bg-[#F7F9FD]', icon: 'text-[#3B6FB8]', Icon: Lightbulb },
+const TONE_STYLE: Record<Tone, { box: string; icon: string; label: string; Icon: typeof Info }> = {
+  good: { box: 'bg-[#E6F2E3]', icon: 'text-[#2F6B2A]', label: '', Icon: CheckCircle2 },
+  warn: { box: 'bg-[#FBF0D5]', icon: 'text-[#8A6100]', label: 'Atenção', Icon: AlertTriangle },
+  bad: { box: 'bg-[#FBE5E3]', icon: 'text-[#A32B20]', label: 'Crítico', Icon: XCircle },
+  info: { box: 'bg-[#F1F3EF]', icon: 'text-[#556B3A]', label: '', Icon: Lightbulb },
 }
 
 // ───────────────────────── Peças visuais ─────────────────────────
 function Chip({ active, onClick, children, label }: { active: boolean; onClick: () => void; children: React.ReactNode; label?: string }) {
-  return <button type="button" aria-pressed={active} aria-label={label} onClick={onClick} className={`inline-flex items-center gap-1.5 rounded-full border px-3.5 py-1.5 text-sm font-medium transition ${focusRing} ${active ? 'border-transparent bg-brand-tint-strong text-brand-ink' : 'border-[#E3E9F5] bg-white text-[#3A4256] hover:bg-[#F4F7FE]'}`}>{active && <Check className="h-3.5 w-3.5" />}{children}</button>
+  return <button type="button" aria-pressed={active} aria-label={label} onClick={onClick} className={`inline-flex h-8 items-center gap-1.5 rounded-lg border px-3 text-xs font-medium transition-colors ${focusRing} ${active ? 'border-transparent bg-primary text-white' : 'border-[#E5E8E2] bg-white text-[#292F29] hover:bg-[#EDF2E8]'}`}>{active && <Check className="h-3.5 w-3.5" />}{children}</button>
 }
 
 function Delta({ value, upIsGood, title }: { value: number | null; upIsGood: boolean; title: string }) {
   if (value === null || Math.abs(value) < 1) return null
   const good = (value > 0) === upIsGood
-  return <span title={title} className={`inline-flex items-center rounded-full px-2 py-0.5 text-xs font-semibold ${good ? 'bg-[#E1F7F0] text-[#1E7F66]' : 'bg-[#FCEBEC] text-[#C0383F]'}`}>{value > 0 ? '▲' : '▼'} {number(Math.abs(value))}%</span>
+  return <span title={title} className={`inline-flex items-center rounded-md px-2 py-0.5 text-xs font-medium ${good ? 'bg-[#EDF2E8] text-[#34472D]' : 'bg-[#FBF2F1] text-[#C65353]'}`}>{value > 0 ? '▲' : '▼'} {number(Math.abs(value))}%</span>
 }
 
 function Spark({ id, values, color }: { id: string; values: number[]; color: string }) {
@@ -172,18 +175,18 @@ function Spark({ id, values, color }: { id: string; values: number[]; color: str
   </AreaChart></ResponsiveContainer></div>
 }
 
-function Kpi({ id, title, value, valueClass, icon, iconClass, sub, note, series, color, delta, upIsGood, deltaTitle }: {
-  id: string; title: string; value: string; valueClass?: string; icon: React.ReactNode; iconClass: string; sub: string; note?: string; series: number[]; color: string; delta: number | null; upIsGood: boolean; deltaTitle: string
+function Kpi({ id, title, value, valueClass, icon, sub, note, series, color, delta, upIsGood, deltaTitle }: {
+  id: string; title: string; value: string; valueClass?: string; icon: React.ReactNode; iconClass?: string; sub: string; note?: string; series: number[]; color: string; delta: number | null; upIsGood: boolean; deltaTitle: string
 }) {
-  return <article className={`${card} flex flex-col !p-4 transition hover:shadow-[0_6px_22px_rgba(39,45,59,0.14)]`}>
+  return <article className={`${card} flex flex-col !p-4 transition-colors hover:border-[#637C45]/40`}>
     <div className="flex items-start justify-between gap-2">
-      <p className="text-[11px] font-semibold uppercase leading-snug tracking-wider text-[#6B7488]">{title}</p>
-      <div className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-md [&>svg]:h-4 [&>svg]:w-4 ${iconClass}`}>{icon}</div>
+      <p className="text-xs font-medium uppercase leading-snug tracking-wider text-[#737B72]">{title}</p>
+      <div className="shrink-0 text-[#737B72] [&>svg]:h-4 [&>svg]:w-4">{icon}</div>
     </div>
-    <div className="mt-2 flex flex-wrap items-center gap-2"><p className={`text-[26px] font-bold leading-none tracking-tight tabular-nums ${valueClass || ''}`}>{value}</p><Delta value={delta} upIsGood={upIsGood} title={deltaTitle} /></div>
-    <div className="mt-3 border-t border-dotted border-[#D5DDEE] pt-2">
-      <p className="text-xs text-[#9AA4BA]">{sub}</p>
-      {note && <p className="mt-1 text-xs text-[#B85F0A]">{note}</p>}
+    <div className="mt-2 flex flex-wrap items-center gap-2"><p className={`text-2xl font-semibold leading-none tracking-tight tabular-nums ${valueClass || 'text-[#292F29]'}`}>{value}</p><Delta value={delta} upIsGood={upIsGood} title={deltaTitle} /></div>
+    <div className="mt-3 border-t border-[#E5E8E2] pt-2">
+      <p className="text-xs text-[#737B72]">{sub}</p>
+      {note && <p className="mt-1 text-xs text-amber-700">{note}</p>}
     </div>
     <div className="mt-auto pt-3"><Spark id={id} values={series} color={color} /></div>
   </article>
@@ -191,7 +194,7 @@ function Kpi({ id, title, value, valueClass, icon, iconClass, sub, note, series,
 
 const axis = { fontSize: 11, fill: CHART_COLORS.tick }
 const compactTick = (v: number) => (Math.abs(v) >= 1000 ? `${number(v / 1000, 1)}k` : String(v))
-const tooltipStyle = { borderRadius: 12, border: '1px solid #E3E9F5', fontSize: 12, boxShadow: '0 8px 24px rgba(0,0,0,.10)' }
+const tooltipStyle = { borderRadius: 8, border: '1px solid #E5E8E2', fontSize: 12, boxShadow: '0 2px 8px rgba(41,47,41,0.06)' }
 
 export default function ValuationPanel({ data, loading, error, service, filters, onFilters, onSavePrices, followsBar = false }: Props) {
   const [editing, setEditing] = useState(false)
@@ -312,123 +315,123 @@ export default function ValuationPanel({ data, loading, error, service, filters,
 
   const totalCats = view ? sum(view.categories.map((c) => c.value)) : 0
   const resultTone = result >= 0 ? COLORS.gain : COLORS.loss
-  const inputCls = `rounded-full border border-[#E3E9F5] bg-white px-3 py-1.5 text-sm text-[#3A4256] ${focusRing}`
+  const inputCls = `h-8 rounded-lg border border-[#E5E8E2] bg-white px-3 text-xs font-medium text-[#292F29] ${focusRing}`
 
   return <section aria-label="Custos e valorização" className="space-y-5">
-    {/* Barra de filtros fixa */}
-    <div className="z-10 -mx-1 rounded-xl border border-[#E7EAE5] bg-white/95 px-4 py-3 backdrop-blur supports-[backdrop-filter]:bg-white/90 md:sticky" style={{ top: 'var(--dash-bar-h, 3.5rem)' }}>
+    {/* Barra de filtros */}
+    <div className="z-10 -mx-1 rounded-xl border border-[#E5E8E2] bg-white/95 px-4 py-3 backdrop-blur supports-[backdrop-filter]:bg-white/90 md:sticky" style={{ top: 'var(--dash-bar-h, 3.5rem)' }}>
       {!followsBar && <div className="flex flex-wrap items-center gap-2" role="group" aria-label="Período">
-        <CalendarDays className="mr-1 h-4 w-4 text-[#6B7488]" aria-hidden="true" />
+        <CalendarDays className="mr-1 h-4 w-4 text-[#737B72]" aria-hidden="true" />
         {([['7', '7 dias'], ['14', '14 dias'], ['30', '30 dias'], ['90', '90 dias'], ['month', 'Este mês']] as [Exclude<Preset, 'custom'>, string][]).map(([key, label]) => <Chip key={key} active={filters.preset === key} onClick={() => setPreset(key)}>{label}</Chip>)}
         <Chip active={filters.preset === 'custom'} onClick={() => onFilters({ ...filters, preset: 'custom' })}>Personalizado</Chip>
         {filters.preset === 'custom' && <span className="flex flex-wrap items-center gap-2">
           <label className="sr-only" htmlFor="vp-from">Data inicial</label><input id="vp-from" type="date" value={filters.from} max={filters.to} onChange={(e) => setDate('from', e.target.value)} className={inputCls} />
-          <span className="text-xs text-[#9AA4BA]">até</span>
+          <span className="text-xs text-[#737B72]">até</span>
           <label className="sr-only" htmlFor="vp-to">Data final</label><input id="vp-to" type="date" value={filters.to} min={filters.from} max={today} onChange={(e) => setDate('to', e.target.value)} className={inputCls} />
         </span>}
       </div>}
       <div className={`${followsBar ? '' : 'mt-2.5 '}flex flex-wrap items-center gap-2`}>
-        <Layers className="mr-1 h-4 w-4 text-[#6B7488]" aria-hidden="true" />
+        <Layers className="mr-1 h-4 w-4 text-[#737B72]" aria-hidden="true" />
         <label className="sr-only" htmlFor="vp-batch">Lote</label>
         <select id="vp-batch" value={filters.batch ?? ''} onChange={(e) => onFilters({ ...filters, batch: e.target.value || null })} className={`${inputCls} max-w-[16rem] truncate pr-7`}>
           <option value="">Todos os lotes</option>
           {batchOptions.map((b) => <option key={b.id} value={b.id}>{b.code} · {TYPE_LABELS[b.type] || b.type}{b.status !== 'active' ? ' (terminado)' : ''}</option>)}
         </select>
-        <button type="button" role="switch" aria-checked={filters.compare} onClick={() => onFilters({ ...filters, compare: !filters.compare })} className={`inline-flex items-center gap-2 rounded-full border px-3.5 py-1.5 text-sm font-medium transition ${focusRing} ${filters.compare ? 'border-transparent bg-brand-tint-strong text-brand-ink' : 'border-[#E3E9F5] bg-white text-[#3A4256] hover:bg-[#F4F7FE]'}`}>
-          <ArrowLeftRight className="h-3.5 w-3.5" />Comparar com o período anterior
-          <span className={`relative inline-block h-4 w-7 rounded-full transition ${filters.compare ? 'bg-primary' : 'bg-[#CFD6D4]'}`}><span className={`absolute top-0.5 h-3 w-3 rounded-full bg-white shadow transition-all ${filters.compare ? 'left-3.5' : 'left-0.5'}`} /></span>
+        <button type="button" role="switch" aria-checked={filters.compare} onClick={() => onFilters({ ...filters, compare: !filters.compare })} className={`inline-flex h-8 items-center gap-2 rounded-lg border px-3 text-xs font-medium transition-colors ${focusRing} ${filters.compare ? 'border-primary/30 bg-[#EDF2E8] text-[#34472D]' : 'border-[#E5E8E2] bg-white text-[#292F29] hover:bg-[#EDF2E8]'}`}>
+          <ArrowLeftRight className="h-3.5 w-3.5" />Comparar período
+          <span className={`relative inline-block h-4 w-7 rounded-full transition ${filters.compare ? 'bg-primary' : 'bg-[#D0D6CB]'}`}><span className={`absolute top-0.5 h-3 w-3 rounded-full bg-white shadow transition-all ${filters.compare ? 'left-3.5' : 'left-0.5'}`} /></span>
         </button>
         <span className="ml-auto flex items-center gap-2">
-          {!isDefault && <button type="button" onClick={() => onFilters(followsBar ? { ...filters, batch: null, compare: false } : defaultFilters())} className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-sm font-medium text-[#6B7488] transition hover:bg-[#F4F7FE] ${focusRing}`}><RotateCcw className="h-3.5 w-3.5" />Repor</button>}
-          <button type="button" onClick={() => (editing ? setEditing(false) : openForm())} className={`inline-flex items-center gap-2 rounded-full border border-[#E3E9F5] bg-white px-3.5 py-1.5 text-sm font-medium text-[#3A4256] transition hover:bg-[#F4F7FE] ${focusRing}`}><Tag className="h-3.5 w-3.5" />Definir preços</button>
+          {!isDefault && <button type="button" onClick={() => onFilters(followsBar ? { ...filters, batch: null, compare: false } : defaultFilters())} className={`inline-flex h-8 items-center gap-1.5 rounded-lg px-3 text-xs font-medium text-[#737B72] transition-colors hover:bg-[#EDF2E8] hover:text-[#292F29] ${focusRing}`}><RotateCcw className="h-3.5 w-3.5" />Repor</button>}
+          <button type="button" onClick={() => (editing ? setEditing(false) : openForm())} className={`inline-flex h-8 items-center gap-1.5 rounded-lg border border-[#E5E8E2] bg-white px-3 text-xs font-medium text-[#292F29] transition-colors hover:bg-[#EDF2E8] ${focusRing}`}><Tag className="h-3.5 w-3.5" />Definir preços</button>
         </span>
       </div>
-      <p className="mt-2.5 text-xs text-[#6B7488]" aria-live="polite">
-        <span className="font-semibold text-[#3A4256]">{SERVICE_LABELS[service]}</span> · {data ? `${longDate(data.from)} a ${longDate(data.to)} (${data.days} ${data.days === 1 ? 'dia' : 'dias'})` : 'a carregar…'} · {selectedBatch ? `Lote ${selectedBatch.code}` : 'Todos os lotes'}{data?.previous ? ` · vs ${shortDate(data.previous.from)} a ${shortDate(data.previous.to)}` : ''}
+      <p className="mt-2 text-xs text-[#737B72]" aria-live="polite">
+        <span className="font-semibold text-[#292F29]">{SERVICE_LABELS[service]}</span> · {data ? `${longDate(data.from)} a ${longDate(data.to)} (${data.days} ${data.days === 1 ? 'dia' : 'dias'})` : 'a carregar…'} · {selectedBatch ? `Lote ${selectedBatch.code}` : 'Todos os lotes'}{data?.previous ? ` · vs ${shortDate(data.previous.from)} a ${shortDate(data.previous.to)}` : ''}
       </p>
-      {loading && <div className="absolute inset-x-4 bottom-0 h-0.5 overflow-hidden rounded-full bg-[#F1F3F2]" aria-hidden="true"><div className="h-full w-1/3 animate-pulse rounded-full bg-primary" /></div>}
+      {loading && <div className="absolute inset-x-4 bottom-0 h-0.5 overflow-hidden rounded-full bg-[#F1F3EE]" aria-hidden="true"><div className="h-full w-1/3 animate-pulse rounded-full bg-primary" /></div>}
     </div>
 
     {editing && <div className={card}>
-      <h3 className="font-bold">Preços de referência</h3>
-      <p className="mt-1 text-xs text-[#6B7488]">Usados só para valorizar ganhos e perdas no painel. Deixe em branco o que não quiser usar. Valores em MZN.</p>
+      <h3 className="font-heading text-base font-semibold text-[#292F29]">Preços de referência</h3>
+      <p className="mt-1 text-xs text-[#737B72]">Usados só para valorizar ganhos e perdas no painel. Deixe em branco o que não quiser usar. Valores em MZN.</p>
       <div className="mt-4 grid gap-4 sm:grid-cols-3">
         {([['egg_price', 'Preço do ovo', 'Por ovo'], ['broiler_price_kg', 'Preço do kg de frango vivo', 'Por kg'], ['layer_bird_value', 'Valor de uma galinha poedeira', 'Por ave (se o lote não tiver custo por ave)']] as [PriceKey, string, string][]).map(([key, label, hint]) =>
-          <label key={key} className="block text-sm font-semibold text-[#3A4256]">{label}<input inputMode="decimal" value={form[key]} onChange={(e) => setForm({ ...form, [key]: e.target.value })} placeholder="0,00" className="mt-1 w-full rounded-lg border border-[#E3E9F5] bg-white px-3 py-2 text-sm font-normal outline-none focus:border-primary focus:ring-2 focus:ring-primary/20" /><span className="mt-1 block text-xs font-normal text-[#9AA4BA]">{hint}</span></label>)}
+          <label key={key} className="block text-sm font-medium text-[#292F29]">{label}<input inputMode="decimal" value={form[key]} onChange={(e) => setForm({ ...form, [key]: e.target.value })} placeholder="0,00" className="mt-1 h-9 w-full rounded-lg border border-[#E5E8E2] bg-white px-3 text-sm font-normal outline-none focus:border-primary focus:ring-2 focus:ring-primary/20" /><span className="mt-1 block text-xs font-normal text-[#737B72]">{hint}</span></label>)}
       </div>
-      {formError && <p role="alert" className="mt-3 rounded-lg bg-[#FCEBEC] px-3 py-2 text-sm text-[#C0383F]">{formError}</p>}
+      {formError && <p role="alert" className="mt-3 rounded-lg bg-[#FBF2F1] px-3 py-2 text-sm text-[#C65353]">{formError}</p>}
       <div className="mt-4 flex gap-2">
-        <button type="button" disabled={saving} onClick={save} className={`rounded-full bg-primary px-5 py-2 text-sm font-semibold text-white transition hover:bg-brand-hover disabled:opacity-60 ${focusRing}`}>{saving ? 'A guardar…' : 'Guardar preços'}</button>
-        <button type="button" disabled={saving} onClick={() => setEditing(false)} className={`rounded-full border border-[#E3E9F5] px-5 py-2 text-sm font-semibold text-[#3A4256] hover:bg-[#F4F7FE] ${focusRing}`}>Cancelar</button>
+        <button type="button" disabled={saving} onClick={save} className={`rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-brand-hover disabled:opacity-60 ${focusRing}`}>{saving ? 'A guardar…' : 'Guardar preços'}</button>
+        <button type="button" disabled={saving} onClick={() => setEditing(false)} className={`rounded-lg border border-[#E5E8E2] px-4 py-2 text-sm font-medium text-[#292F29] transition-colors hover:bg-[#EDF2E8] ${focusRing}`}>Cancelar</button>
       </div>
     </div>}
 
-    {error && <div role="alert" className="rounded-2xl border border-[#F3C9CC] bg-[#FFF7F7] p-4 text-sm text-[#C0383F]">{error}</div>}
-    {data?.prices_table_missing && <div className="rounded-2xl border border-[#F2DDBF] bg-[#FFFAF2] p-3 text-sm text-[#B85F0A]">Falta criar a tabela de preços. Execute o ficheiro <strong>05_farm_prices.sql</strong> no Supabase (SQL Editor) para poder guardar preços.</div>}
+    {error && <div role="alert" className="rounded-xl border border-[#EABFBC] bg-[#FBF2F1] p-4 text-sm text-[#C65353]">{error}</div>}
+    {data?.prices_table_missing && <div className="rounded-xl border border-[#F2DDBF] bg-[#FDF6EB] p-3 text-sm text-[#9A5B13]">Falta criar a tabela de preços. Execute o ficheiro <strong>05_farm_prices.sql</strong> no Supabase (SQL Editor) para poder guardar preços.</div>}
 
-    {!data && loading && <div className="grid gap-4 xl:grid-cols-4" aria-busy="true"><div className={`${card} h-64 animate-pulse bg-[#F4F7FE] xl:col-span-2 xl:row-span-2`} />{[0, 1, 2, 3].map((i) => <div key={i} className={`${card} h-48 animate-pulse bg-[#F4F7FE]`} />)}</div>}
+    {!data && loading && <div className="grid gap-4 xl:grid-cols-4" aria-busy="true"><div className={`${card} h-64 animate-pulse bg-[#F8F9F6] xl:col-span-2 xl:row-span-2`} />{[0, 1, 2, 3].map((i) => <div key={i} className={`${card} h-48 animate-pulse bg-[#F8F9F6]`} />)}</div>}
 
     {data && view && <div className={`space-y-5 ${dim}`}>
-      {pricesNeeded.size > 0 && <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-[#F2DDBF] bg-[#FFFAF2] px-4 py-3 text-sm text-[#B85F0A]"><span>Falta definir: {missingText}. Os valores que dependem deles ficam de fora.</span><button type="button" onClick={openForm} className="font-semibold underline">Definir preços</button></div>}
-      {empty && <div className="rounded-2xl border border-dashed border-[#D9DEDC] bg-white px-5 py-8 text-center"><p className="font-semibold text-[#3A4256]">Sem registos neste período</p><p className="mt-1 text-sm text-[#6B7488]">Experimente alargar o período{filters.batch ? ', escolher “Todos os lotes”' : ''} ou registar produção e custos.</p></div>}
+      {pricesNeeded.size > 0 && <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[#F2DDBF] bg-[#FDF6EB] px-4 py-3 text-sm text-[#9A5B13]"><span>Falta definir: {missingText}. Os valores que dependem deles ficam de fora.</span><button type="button" onClick={openForm} className="font-semibold underline">Definir preços</button></div>}
+      {empty && <div className="rounded-xl border border-dashed border-[#E5E8E2] bg-white px-5 py-8 text-center"><p className="font-semibold text-[#292F29]">Sem registos neste período</p><p className="mt-1 text-sm text-[#737B72]">Experimente alargar o período{filters.batch ? ', escolher “Todos os lotes”' : ''} ou registar produção e custos.</p></div>}
 
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         {/* Cartão principal: resultado */}
-        <article className="relative overflow-hidden rounded-3xl border border-[#F2DDBF] bg-gradient-to-br from-brand-tint via-white to-white p-6 shadow-[0_2px_18px_rgba(232,130,28,0.10)] sm:col-span-2 xl:row-span-2">
-          <div className="flex flex-wrap items-center gap-2"><span className="flex h-9 w-9 items-center justify-center rounded-xl text-white" style={{ background: resultTone }}><Scale className="h-5 w-5" /></span><p className="text-sm font-semibold text-[#3A4256]">Resultado estimado</p><Delta value={dResult} upIsGood title="Face ao período anterior" /></div>
-          <p className="mt-4 text-4xl font-bold tracking-tight tabular-nums sm:text-5xl" style={{ color: resultTone }}>{moneyShort(result)}</p>
-          <p className="mt-2 text-sm text-[#6B7488]">Ganhos {moneyShort(view.gains.total)} − custos {moneyShort(view.costsTotal)}{view.gains.total > 0 ? ` · margem ${number((result / view.gains.total) * 100)}%` : ''}</p>
-          {view.missingGains.length > 0 && <p className="mt-1 text-xs text-[#B85F0A]">Parcial: faltam preços definidos.</p>}
+        <article className="relative overflow-hidden rounded-xl border border-[#34472D]/20 bg-[#EDF2E8]/45 p-5 sm:col-span-2 xl:row-span-2">
+          <div className="flex flex-wrap items-center gap-2"><span className="flex h-8 w-8 items-center justify-center rounded-lg text-white" style={{ background: resultTone }}><Scale className="h-4 w-4" /></span><p className="text-sm font-semibold text-[#292F29]">Resultado estimado</p><Delta value={dResult} upIsGood title="Face ao período anterior" /></div>
+          <p className="mt-3 text-3xl font-semibold tracking-tight tabular-nums sm:text-4xl" style={{ color: resultTone }}>{moneyShort(result)}</p>
+          <p className="mt-2 text-sm text-[#737B72]">Ganhos {moneyShort(view.gains.total)} − custos {moneyShort(view.costsTotal)}{view.gains.total > 0 ? ` · margem ${number((result / view.gains.total) * 100)}%` : ''}</p>
+          {view.missingGains.length > 0 && <p className="mt-1 text-xs text-amber-700">Parcial: faltam preços definidos.</p>}
           <div className="mt-4" style={{ height: 170 }} aria-label="Resultado acumulado ao longo do período" role="img">
-            {!hasChart ? <div className="flex h-full items-center justify-center rounded-xl bg-white/70 text-sm text-[#6B7488]">Sem valores neste período.</div>
+            {!hasChart ? <div className="flex h-full items-center justify-center rounded-lg bg-white/80 text-sm text-[#737B72]">Sem valores neste período.</div>
               : <ResponsiveContainer width="100%" height="100%"><AreaChart data={chartData} margin={{ top: 6, right: 4, left: 0, bottom: 0 }}>
-                <defs><linearGradient id="hero-acc" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stopColor={resultTone} stopOpacity={0.3} /><stop offset="100%" stopColor={resultTone} stopOpacity={0} /></linearGradient></defs>
+                <defs><linearGradient id="hero-acc" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stopColor={resultTone} stopOpacity={0.25} /><stop offset="100%" stopColor={resultTone} stopOpacity={0} /></linearGradient></defs>
                 <XAxis dataKey="day" tick={{ fontSize: 10, fill: CHART_COLORS.tick }} tickLine={false} axisLine={false} minTickGap={28} />
                 <YAxis hide domain={['auto', 'auto']} />
-                <ReferenceLine y={0} stroke="#D5DDEE" strokeDasharray="4 4" />
+                <ReferenceLine y={0} stroke="#E5E8E2" strokeDasharray="4 4" />
                 <Tooltip contentStyle={tooltipStyle} formatter={(value) => [money(Number(value)), 'Acumulado']} />
-                <Area type="monotone" dataKey="Acumulado" stroke={resultTone} strokeWidth={2.5} fill="url(#hero-acc)" isAnimationActive={false} dot={false} />
+                <Area type="monotone" dataKey="Acumulado" stroke={resultTone} strokeWidth={2} fill="url(#hero-acc)" isAnimationActive={false} dot={false} />
               </AreaChart></ResponsiveContainer>}
           </div>
-          <p className="mt-1 text-[11px] text-[#9AA4BA]">Resultado acumulado{bucket > 1 ? ' (por semana)' : ''}</p>
+          <p className="mt-1 text-xs text-[#737B72]">Resultado acumulado{bucket > 1 ? ' (por semana)' : ''}</p>
         </article>
 
-        <Kpi id="k-gain" title="Ganhos em valorização" icon={<TrendingUp className="h-5 w-5" />} iconClass="bg-[#E1F7F0] text-[#1E9E7E]" color={COLORS.gain} series={view.daily.gains} delta={dGains} upIsGood deltaTitle={vsLabel}
-          value={view.gains.total > 0 || view.missingGains.length === 0 ? moneyShort(view.gains.total) : '—'} valueClass="text-[#1E7F66]"
+        <Kpi id="k-gain" title="Ganhos em valorização" icon={<TrendingUp className="h-4 w-4" />} color={COLORS.gain} series={view.daily.gains} delta={dGains} upIsGood deltaTitle={vsLabel}
+          value={view.gains.total > 0 || view.missingGains.length === 0 ? moneyShort(view.gains.total) : '—'} valueClass="text-[#34472D]"
           sub={service === 'broilers' ? (view.counts.weight_gain_batches > 0 ? `Ganho de peso: ${number(view.counts.weight_gain_kg, 1)} kg` : 'Precisa de 2 pesagens por lote') : service === 'all' ? `Ovos ${money(view.gains.eggs)} · Peso ${money(view.gains.weight)}` : `${number(goodEggs)} ovos bons (sem partidos)`}
           note={service === 'broilers' && view.counts.weight_gain_missing > 0 ? `${view.counts.weight_gain_missing} lote(s) sem pesagens suficientes` : undefined} />
-        <Kpi id="k-loss" title="Perdas em valorização" icon={<TrendingDown className="h-5 w-5" />} iconClass="bg-[#FCEBEC] text-[#D96970]" color={COLORS.loss} series={view.daily.losses} delta={dLosses} upIsGood={false} deltaTitle={vsLabel}
-          value={view.losses.total > 0 || view.missingLosses.length === 0 ? moneyShort(view.losses.total) : '—'} valueClass="text-[#C0383F]"
+        <Kpi id="k-loss" title="Perdas em valorização" icon={<TrendingDown className="h-4 w-4" />} color={COLORS.loss} series={view.daily.losses} delta={dLosses} upIsGood={false} deltaTitle={vsLabel}
+          value={view.losses.total > 0 || view.missingLosses.length === 0 ? moneyShort(view.losses.total) : '—'} valueClass="text-[#C65353]"
           sub={`${number(view.counts.birds_dead + view.counts.birds_culled)} aves mortas ou descartadas${service !== 'broilers' ? ` · ${number(view.counts.eggs_broken)} ovos partidos` : ''}`}
           note={view.counts.birds_unvalued > 0 ? `${number(view.counts.birds_unvalued)} ave(s) sem valor definido` : undefined} />
-        <Kpi id="k-cost" title="Custos do período" icon={<Wallet className="h-5 w-5" />} iconClass="bg-[#F0E9FB] text-[#7A55B8]" color={COLORS.cost} series={view.daily.costs} delta={dCosts} upIsGood={false} deltaTitle={vsLabel}
+        <Kpi id="k-cost" title="Custos do período" icon={<Wallet className="h-4 w-4" />} color={COLORS.cost} series={view.daily.costs} delta={dCosts} upIsGood={false} deltaTitle={vsLabel}
           value={moneyShort(view.costsTotal)}
           sub={layerLike && goodEggs > 0 ? `${money(view.costsTotal / goodEggs)} por ovo bom` : view.categories[0] ? `Maior: ${view.categories[0].name} (${number((view.categories[0].value / view.costsTotal) * 100)}%)` : 'Sem custos registados'}
           note={view.outsideCosts > 0 ? `${money(view.outsideCosts)} em custos sem lote ficam de fora` : undefined} />
-        <Kpi id="k-roi" title="Retorno por MZN gasto" icon={<Coins className="h-5 w-5" />} iconClass="bg-brand-tint text-brand-ink" color={COLORS.brand} series={netDaily} delta={null} upIsGood deltaTitle=""
-          value={roi !== null ? `MZN ${number(roi, 2)}` : '—'} valueClass={roi !== null && roi < 1 ? 'text-[#C0383F]' : undefined}
+        <Kpi id="k-roi" title="Retorno por MZN gasto" icon={<Coins className="h-4 w-4" />} color={COLORS.brand} series={netDaily} delta={null} upIsGood deltaTitle=""
+          value={roi !== null ? `MZN ${number(roi, 2)}` : '—'} valueClass={roi !== null && roi < 1 ? 'text-[#C65353]' : undefined}
           sub={roi !== null ? (roi >= 1 ? 'Cada MZN 1 gasto devolve este valor em ganhos' : 'Abaixo de 1: os custos superam os ganhos') : 'Precisa de ganhos e custos no período'} />
       </div>
 
       {view.previous && data.previous && <article className={card}>
-        <h3 className="text-[15px] font-extrabold uppercase leading-tight tracking-wide" style={{ color: CHART_COLORS.navy }}>Período atual vs anterior</h3>
-        <p className="mt-1 text-xs text-[#6B7488]">{shortDate(data.from)} a {shortDate(data.to)} comparado com {shortDate(data.previous.from)} a {shortDate(data.previous.to)}</p>
-        <div className="mt-3 overflow-x-auto"><table className="w-full min-w-[420px] text-sm"><thead><tr className="text-left text-xs text-[#9AA4BA]"><th className="pb-2 font-medium">Indicador</th><th className="pb-2 text-right font-medium">Atual</th><th className="pb-2 text-right font-medium">Anterior</th><th className="pb-2 text-right font-medium">Variação</th></tr></thead><tbody>
-          {([['Ganhos', view.gains.total, view.previous.gains, true], ['Perdas', view.losses.total, view.previous.losses, false], ['Custos', view.costsTotal, view.previous.costs, false], ['Resultado', result, view.previous.result, true]] as [string, number, number, boolean][]).map(([label, cur, prev, upGood]) => { const pct = change(cur, prev); const good = pct !== null && (pct > 0) === upGood; return <tr key={label} className="border-t border-[#EDF1FB]"><td className="py-2 font-medium text-[#3A4256]">{label}</td><td className="py-2 text-right tabular-nums">{money(cur)}</td><td className="py-2 text-right tabular-nums text-[#6B7488]">{money(prev)}</td><td className={`py-2 text-right tabular-nums font-semibold ${pct === null || Math.abs(pct) < 1 ? 'text-[#9AA4BA]' : good ? 'text-[#1E7F66]' : 'text-[#C0383F]'}`}>{pct === null ? '—' : `${pct > 0 ? '▲' : '▼'} ${number(Math.abs(pct))}%`}</td></tr> })}
+        <h3 className="font-heading text-base font-semibold text-[#292F29]">Período atual vs anterior</h3>
+        <p className="mt-1 text-xs text-[#737B72]">{shortDate(data.from)} a {shortDate(data.to)} comparado com {shortDate(data.previous.from)} a {shortDate(data.previous.to)}</p>
+        <div className="mt-3 overflow-x-auto rounded-lg border border-[#E5E8E2]"><table className="w-full min-w-[420px] text-sm"><thead className="border-b border-[#E5E8E2] bg-[#EDF2E8]/60"><tr className="text-left text-xs font-semibold text-[#737B72]"><th className="px-4 py-2.5">Indicador</th><th className="px-4 py-2.5 text-right">Atual</th><th className="px-4 py-2.5 text-right">Anterior</th><th className="px-4 py-2.5 text-right">Variação</th></tr></thead><tbody className="divide-y divide-[#E5E8E2]">
+          {([['Ganhos', view.gains.total, view.previous.gains, true], ['Perdas', view.losses.total, view.previous.losses, false], ['Custos', view.costsTotal, view.previous.costs, false], ['Resultado', result, view.previous.result, true]] as [string, number, number, boolean][]).map(([label, cur, prev, upGood]) => { const pct = change(cur, prev); const good = pct !== null && (pct > 0) === upGood; return <tr key={label} className="transition-colors hover:bg-[#F8F9F6]"><td className="px-4 py-2.5 font-medium text-[#292F29]">{label}</td><td className="px-4 py-2.5 text-right tabular-nums text-[#292F29]">{money(cur)}</td><td className="px-4 py-2.5 text-right tabular-nums text-[#737B72]">{money(prev)}</td><td className={`px-4 py-2.5 text-right tabular-nums font-semibold ${pct === null || Math.abs(pct) < 1 ? 'text-[#737B72]' : good ? 'text-[#34472D]' : 'text-[#C65353]'}`}>{pct === null ? '—' : `${pct > 0 ? '▲' : '▼'} ${number(Math.abs(pct))}%`}</td></tr> })}
         </tbody></table></div>
       </article>}
 
       <div className="grid gap-4 xl:grid-cols-3">
         <article className={`${card} xl:col-span-2`}>
-          <h3 className="text-[15px] font-extrabold uppercase leading-tight tracking-wide" style={{ color: CHART_COLORS.navy }}>Ganhos, perdas e custos {bucket > 1 ? 'por semana' : 'por dia'}</h3>
-          <p className="mt-1 text-xs text-[#6B7488]">Barras em MZN; a linha é o resultado (ganhos − custos)</p>
+          <h3 className="font-heading text-base font-semibold text-[#292F29]">Ganhos, perdas e custos {bucket > 1 ? 'por semana' : 'por dia'}</h3>
+          <p className="mt-1 text-xs text-[#737B72]">Barras em MZN; a linha é o resultado (ganhos − custos)</p>
           <div className="mt-3" style={{ height: 300 }}>
-            {!hasChart ? <div className="flex h-full items-center justify-center rounded-lg bg-[#F4F7FE] px-4 text-center text-sm text-[#6B7488]">Sem valores neste período.</div>
+            {!hasChart ? <div className="flex h-full items-center justify-center rounded-lg border border-dashed border-[#E5E8E2] bg-[#F8F9F6] px-4 text-center text-sm text-[#737B72]">Sem valores neste período.</div>
               : <ResponsiveContainer width="100%" height="100%"><ComposedChart data={chartData} margin={{ top: 8, right: 8, left: 0, bottom: 0 }}>
                 <CartesianGrid stroke={CHART_COLORS.grid} vertical={false} />
-                <XAxis dataKey="day" tick={axis} tickLine={false} axisLine={{ stroke: '#D5DDEE' }} minTickGap={14} />
+                <XAxis dataKey="day" tick={axis} tickLine={false} axisLine={{ stroke: '#E5E8E2' }} minTickGap={14} />
                 <YAxis width={48} tick={axis} tickLine={false} axisLine={false} tickFormatter={compactTick} />
-                <ReferenceLine y={0} stroke="#D5DDEE" />
+                <ReferenceLine y={0} stroke="#E5E8E2" />
                 <Tooltip cursor={{ fill: CHART_COLORS.area, fillOpacity: 0.6 }} contentStyle={tooltipStyle} formatter={(value, name) => [money(Number(value)), String(name)]} />
                 <Legend iconType="circle" wrapperStyle={{ fontSize: 12 }} />
                 <Bar dataKey="Ganhos" fill={COLORS.gain} radius={[4, 4, 0, 0]} maxBarSize={14} isAnimationActive={false} />
@@ -440,36 +443,36 @@ export default function ValuationPanel({ data, loading, error, service, filters,
         </article>
 
         <article className={card}>
-          <h3 className="text-[15px] font-extrabold uppercase leading-tight tracking-wide" style={{ color: CHART_COLORS.navy }}>Para onde vai o dinheiro</h3>
-          <p className="mt-1 text-xs text-[#6B7488]">Custos por categoria</p>
-          {view.categories.length === 0 ? <div className="mt-3 flex h-[260px] items-center justify-center rounded-lg bg-[#F4F7FE] px-4 text-center text-sm text-[#6B7488]">Sem custos registados neste período.</div> : <>
+          <h3 className="font-heading text-base font-semibold text-[#292F29]">Para onde vai o dinheiro</h3>
+          <p className="mt-1 text-xs text-[#737B72]">Custos por categoria</p>
+          {view.categories.length === 0 ? <div className="mt-3 flex h-[260px] items-center justify-center rounded-lg border border-dashed border-[#E5E8E2] bg-[#F8F9F6] px-4 text-center text-sm text-[#737B72]">Sem custos registados neste período.</div> : <>
             <div className="relative mx-auto mt-2 h-[170px] w-[170px]">
               <ResponsiveContainer width="100%" height="100%"><PieChart><Pie data={view.categories} dataKey="value" nameKey="name" innerRadius={54} outerRadius={80} paddingAngle={2} stroke="none" isAnimationActive={false}>{view.categories.map((item, i) => <Cell key={item.name} fill={CATEGORY_COLORS[i % CATEGORY_COLORS.length]} />)}</Pie><Tooltip contentStyle={tooltipStyle} formatter={(value, name) => [money(Number(value)), String(name)]} /></PieChart></ResponsiveContainer>
-              <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center"><span className="text-[10px] uppercase tracking-wider text-[#9AA4BA]">Total</span><span className="text-sm font-bold tabular-nums">{moneyShort(totalCats)}</span></div>
+              <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center"><span className="text-[10px] text-[#737B72]">Total</span><span className="text-sm font-semibold tabular-nums text-[#292F29]">{moneyShort(totalCats)}</span></div>
             </div>
-            <ul className="mt-3 space-y-2">{view.categories.slice(0, 6).map((item, i) => <li key={item.name} className="text-xs"><div className="flex items-center justify-between gap-2"><span className="flex items-center gap-2 font-medium text-[#3A4256]"><span className="h-2.5 w-2.5 rounded-full" style={{ background: CATEGORY_COLORS[i % CATEGORY_COLORS.length] }} />{item.name}</span><span className="tabular-nums text-[#6B7488]">{money(item.value)} · {number((item.value / totalCats) * 100)}%</span></div><div className="mt-1 h-1.5 rounded-full bg-[#F1F3F2]"><div className="h-1.5 rounded-full" style={{ width: `${(item.value / totalCats) * 100}%`, background: CATEGORY_COLORS[i % CATEGORY_COLORS.length] }} /></div></li>)}</ul>
+            <ul className="mt-3 space-y-2">{view.categories.slice(0, 6).map((item, i) => <li key={item.name} className="text-xs"><div className="flex items-center justify-between gap-2"><span className="flex items-center gap-2 font-medium text-[#292F29]"><span className="h-2.5 w-2.5 rounded-full" style={{ background: CATEGORY_COLORS[i % CATEGORY_COLORS.length] }} />{item.name}</span><span className="tabular-nums text-[#737B72]">{money(item.value)} · {number((item.value / totalCats) * 100)}%</span></div><div className="mt-1 h-1.5 rounded-full bg-[#F1F3EE]"><div className="h-1.5 rounded-full" style={{ width: `${(item.value / totalCats) * 100}%`, background: CATEGORY_COLORS[i % CATEGORY_COLORS.length] }} /></div></li>)}</ul>
           </>}
         </article>
       </div>
 
       <article className={card}>
-        <div className="flex items-center gap-2"><Lightbulb className="h-4 w-4 text-brand-ink" /><h3 className="text-[15px] font-extrabold uppercase leading-tight tracking-wide" style={{ color: CHART_COLORS.navy }}>Leitura do período</h3></div>
-        {insights.length === 0 ? <p className="mt-3 text-sm text-[#6B7488]">Ainda não há dados suficientes para tirar conclusões. Registe produção, custos e defina os preços.</p>
-          : <ul className="mt-3 grid gap-2.5 sm:grid-cols-2 xl:grid-cols-3">{insights.map((item) => { const style = TONE_STYLE[item.tone]; return <li key={item.title} className={`flex gap-2.5 rounded-xl border p-3 ${style.box}`}><style.Icon className={`mt-0.5 h-4 w-4 shrink-0 ${style.icon}`} /><div className="min-w-0"><p className="text-sm font-semibold text-[#272D3B]">{item.title}</p><p className="mt-0.5 text-xs leading-relaxed text-[#6B7488]">{item.text}</p></div></li> })}</ul>}
+        <h3 className="font-heading text-base font-semibold text-[#292F29]">Análise do período</h3>
+        {insights.length === 0 ? <p className="mt-3 text-sm text-[#737B72]">Ainda não há dados suficientes para tirar conclusões. Registe produção, custos e defina os preços.</p>
+          : <ul className="mt-3 divide-y divide-[#E5E8E2] border-t border-[#E5E8E2] text-sm">{insights.map((item) => { const style = TONE_STYLE[item.tone]; return <li key={item.title} className="grid gap-x-6 gap-y-1 py-3 md:grid-cols-[minmax(0,2fr)_minmax(0,3fr)_5rem]"><p className="font-medium text-[#292F29]">{item.title}</p><p className="text-[#737B72]">{item.text}</p><p className={`font-medium md:text-right ${style.icon}`}>{style.label}</p></li> })}</ul>}
       </article>
 
-      <details className="group rounded-2xl border border-[#EFEFEF] bg-white px-5 py-4 text-sm text-[#3A4256]">
-        <summary className={`flex cursor-pointer list-none items-center gap-2 rounded font-semibold ${focusRing}`}><Info className="h-4 w-4 text-brand-ink" />Como são calculados estes valores<ChevronDown className="ml-auto h-4 w-4 transition group-open:rotate-180" /></summary>
-        <ul className="mt-3 list-disc space-y-1.5 pl-5 text-[#6B7488]">
-          <li><strong className="text-[#3A4256]">Ganhos (postura):</strong> ovos recolhidos menos partidos, vezes o preço do ovo. Nas reprodutoras usa-se o mesmo preço.</li>
-          <li><strong className="text-[#3A4256]">Ganhos (corte):</strong> (última pesagem do período − pesagem de partida) × aves vivas × preço do kg. É valorização do lote, não uma venda registada.</li>
-          <li><strong className="text-[#3A4256]">Perdas:</strong> ovos partidos × preço do ovo, mais as aves mortas ou descartadas, ao custo por ave do lote (ou valor da galinha). No corte, último peso médio × preço do kg.</li>
-          <li><strong className="text-[#3A4256]">Custos:</strong> soma dos custos do período. Em Postura ou Corte só entram custos ligados a lotes desse tipo; com um lote escolhido, só os desse lote. Os custos sem lote só aparecem em “Todas as produções” com “Todos os lotes”.</li>
-          <li><strong className="text-[#3A4256]">Resultado:</strong> ganhos − custos. As perdas já ficam fora dos ganhos, por isso não se subtraem outra vez.</li>
-          <li><strong className="text-[#3A4256]">Retorno por MZN gasto:</strong> ganhos ÷ custos.</li>
-          <li><strong className="text-[#3A4256]">Setas ▲▼:</strong> com a comparação ligada, comparam com o período anterior de igual duração; sem ela, comparam a segunda metade do período com a primeira. Acima de 45 dias, os gráficos agrupam por semana.</li>
-          <li><strong className="text-[#3A4256]">Leitura do período:</strong> regras simples sobre estes números; os limiares (por exemplo 3% de ovos partidos) são referências habituais, não metas do sistema.</li>
-        </ul>
+      <details className="group rounded-xl border border-[#E5E8E2] bg-white px-5 py-4 text-sm text-[#292F29]">
+        <summary className={`flex cursor-pointer list-none items-center gap-2 rounded font-semibold ${focusRing}`}>Notas de cálculo<ChevronDown className="ml-auto h-4 w-4 transition group-open:rotate-180" /></summary>
+        <dl className="mt-3 divide-y divide-[#E5E8E2] border-t border-[#E5E8E2] text-[#737B72]">
+          <div className="grid gap-x-6 py-2.5 md:grid-cols-[14rem_minmax(0,1fr)]"><dt className="font-medium text-[#292F29]">Ganhos (postura)</dt><dd>Ovos recolhidos menos partidos, vezes o preço do ovo. Nas reprodutoras usa-se o mesmo preço.</dd></div>
+          <div className="grid gap-x-6 py-2.5 md:grid-cols-[14rem_minmax(0,1fr)]"><dt className="font-medium text-[#292F29]">Ganhos (corte)</dt><dd>(última pesagem do período − pesagem de partida) × aves vivas × preço do kg. É valorização do lote, não uma venda registada.</dd></div>
+          <div className="grid gap-x-6 py-2.5 md:grid-cols-[14rem_minmax(0,1fr)]"><dt className="font-medium text-[#292F29]">Perdas</dt><dd>Ovos partidos × preço do ovo, mais as aves mortas ou descartadas, ao custo por ave do lote (ou valor da galinha). No corte, último peso médio × preço do kg.</dd></div>
+          <div className="grid gap-x-6 py-2.5 md:grid-cols-[14rem_minmax(0,1fr)]"><dt className="font-medium text-[#292F29]">Custos</dt><dd>Soma dos custos do período. Em Postura ou Corte só entram custos ligados a lotes desse tipo; com um lote escolhido, só os desse lote. Os custos sem lote só aparecem em “Todas as produções” com “Todos os lotes”.</dd></div>
+          <div className="grid gap-x-6 py-2.5 md:grid-cols-[14rem_minmax(0,1fr)]"><dt className="font-medium text-[#292F29]">Resultado</dt><dd>Ganhos − custos. As perdas já ficam fora dos ganhos, por isso não se subtraem outra vez.</dd></div>
+          <div className="grid gap-x-6 py-2.5 md:grid-cols-[14rem_minmax(0,1fr)]"><dt className="font-medium text-[#292F29]">Retorno por MZN gasto</dt><dd>Ganhos ÷ custos.</dd></div>
+          <div className="grid gap-x-6 py-2.5 md:grid-cols-[14rem_minmax(0,1fr)]"><dt className="font-medium text-[#292F29]">Setas ▲▼</dt><dd>Com a comparação ligada, comparam com o período anterior de igual duração; sem ela, comparam a segunda metade do período com a primeira. Acima de 45 dias, os gráficos agrupam por semana.</dd></div>
+          <div className="grid gap-x-6 py-2.5 md:grid-cols-[14rem_minmax(0,1fr)]"><dt className="font-medium text-[#292F29]">Análise do período</dt><dd>Regras simples sobre estes números; os limiares (por exemplo 3% de ovos partidos) são referências habituais, não metas do sistema.</dd></div>
+        </dl>
       </details>
     </div>}
   </section>

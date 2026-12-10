@@ -27,8 +27,8 @@ type Flock = {
 }
 
 const today = () => new Date().toISOString().slice(0, 10)
-const field = 'w-full rounded-lg border border-[#E3E9F5] bg-white px-3 py-2.5 text-sm text-[#3A4256]'
-const label = 'space-y-1 text-sm font-medium text-[#5F5E73]'
+const field = 'w-full rounded-lg border border-[#E5E8E2] bg-white px-3 py-2.5 text-sm text-[#292F29]'
+const label = 'space-y-1 text-sm font-medium text-[#737B72]'
 
 async function readJson(response: Response) {
   return response.json().catch(() => ({})) as Promise<{ error?: string }>
@@ -38,21 +38,21 @@ async function readJson(response: Response) {
 function CycleBar({ flock }: { flock: Flock }) {
   const config = phaseSegments(flock.bird_type)
   const age = flock.age_days
-  if (!config || typeof age !== 'number') return <p className="text-sm text-[#6B7488]">Defina a data de entrada ou de nascimento para ver o ciclo.</p>
+  if (!config || typeof age !== 'number') return <p className="text-sm text-[#737B72]">Defina a data de entrada ou de nascimento para ver o ciclo.</p>
   const pct = (days: number) => Math.min(100, (days / config.scale) * 100)
-  const colors = ['bg-[#CDEFE7]', 'bg-[#9DD9CB]', 'bg-[#2FB394]']
+  const colors = ['bg-[#DCE7D4]', 'bg-[#9DD9CB]', 'bg-[#34472D]']
   const markerLeft = pct(age)
   return <div>
     <div className="relative">
       <div className="flex h-3 overflow-hidden rounded-full">
-        {config.segments.map((segment, index) => <div key={segment.name} className={colors[index] ?? 'bg-[#2FB394]'} style={{ width: `${pct(segment.to + 1) - pct(segment.from)}%` }} title={`${segment.name}: dia ${segment.from} a ${segment.to}`} />)}
+        {config.segments.map((segment, index) => <div key={segment.name} className={colors[index] ?? 'bg-[#34472D]'} style={{ width: `${pct(segment.to + 1) - pct(segment.from)}%` }} title={`${segment.name}: dia ${segment.from} a ${segment.to}`} />)}
       </div>
-      <span className="absolute -top-1 h-5 w-1 -translate-x-1/2 rounded bg-[#272D3B]" style={{ left: `${markerLeft}%` }} aria-hidden />
+      <span className="absolute -top-1 h-5 w-1 -translate-x-1/2 rounded bg-[#34472D]" style={{ left: `${markerLeft}%` }} aria-hidden />
     </div>
-    <div className="mt-2 flex text-xs text-[#6B7488]">
-      {config.segments.map((segment) => <div key={segment.name} style={{ width: `${pct(segment.to + 1) - pct(segment.from)}%` }} className={batchPhase(flock.bird_type, age) === segment.name ? 'font-bold text-[#3A4256]' : ''}>{segment.name}<span className="block font-normal">{formatAge(segment.from)}</span></div>)}
+    <div className="mt-2 flex text-xs text-[#737B72]">
+      {config.segments.map((segment) => <div key={segment.name} style={{ width: `${pct(segment.to + 1) - pct(segment.from)}%` }} className={batchPhase(flock.bird_type, age) === segment.name ? 'font-bold text-[#292F29]' : ''}>{segment.name}<span className="block font-normal">{formatAge(segment.from)}</span></div>)}
     </div>
-    <p className="mt-2 text-xs text-[#6B7488]">Idade atual: <strong className="text-[#3A4256]">{formatAge(age)}</strong> · fases de referência; ajuste ao manual da linhagem.</p>
+    <p className="mt-2 text-xs text-[#737B72]">Idade atual: <strong className="text-[#292F29]">{formatAge(age)}</strong> · fases de referência; ajuste ao manual da linhagem.</p>
   </div>
 }
 
@@ -164,17 +164,17 @@ export function FlocksPage() {
     } finally { setChanging(false) }
   }
 
-  const actionBtn = 'inline-flex items-center gap-1 rounded-md border border-[#E3E9F5] bg-white px-2.5 py-1.5 text-xs font-semibold text-[#3A4256] hover:bg-[#F4F7FE]'
-  const kpiCard = 'rounded-xl border border-[#E3E9F5] bg-white p-5'
+  const actionBtn = 'inline-flex items-center gap-1 rounded-md border border-[#E5E8E2] bg-white px-2.5 py-1.5 text-xs font-semibold text-[#292F29] hover:bg-[#EDF2E8]'
+  const kpiCard = 'rounded-xl border border-[#E5E8E2] bg-white p-5'
 
   return <div className="space-y-6 pb-8">
-    <section className="flex flex-col justify-between gap-4 border-b border-[#E3E9F5] pb-4 sm:flex-row sm:items-center">
+    <section className="flex flex-col justify-between gap-4 border-b border-[#E5E8E2] pb-4 sm:flex-row sm:items-center">
       <div>
-        <h1 className="text-2xl font-bold text-[#3A4256]">Bandos em produção</h1>
-        <p className="mt-1 max-w-2xl text-sm leading-6 text-[#6B7488]">Acompanhe o ciclo, as aves vivas e a mortalidade de cada bando, e registe baixas ou encerre lotes.</p>
+        <h1 className="text-2xl font-bold text-[#292F29]">Bandos em produção</h1>
+        <p className="mt-1 max-w-2xl text-sm leading-6 text-[#737B72]">Acompanhe o ciclo, as aves vivas e a mortalidade de cada bando, e registe baixas ou encerre lotes.</p>
       </div>
       <div className="flex shrink-0 flex-wrap gap-3">
-        <button onClick={() => void load(0, true)} disabled={loading} className="inline-flex items-center gap-2 rounded-lg border border-[#E3E9F5] bg-white px-4 py-2.5 text-sm font-semibold text-[#3A4256] hover:bg-[#F4F7FE] disabled:opacity-60"><RefreshCw className={`h-4 w-4 ${loading ? 'animate-spin' : ''}`} />Atualizar</button>
+        <button onClick={() => void load(0, true)} disabled={loading} className="inline-flex items-center gap-2 rounded-lg border border-[#E5E8E2] bg-white px-4 py-2.5 text-sm font-semibold text-[#292F29] hover:bg-[#EDF2E8] disabled:opacity-60"><RefreshCw className={`h-4 w-4 ${loading ? 'animate-spin' : ''}`} />Atualizar</button>
         <Link href="/modules/batches/create" className="inline-flex items-center gap-2 rounded-lg bg-green-500 px-4 py-2.5 text-sm font-semibold text-white hover:bg-green-600"><Plus className="h-4 w-4" />Novo bando</Link>
       </div>
     </section>
@@ -183,37 +183,37 @@ export function FlocksPage() {
     {error && <div role="alert" className="flex items-start justify-between gap-3 rounded-lg border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900"><span>{error}</span><button type="button" onClick={() => setError('')} className="font-semibold underline">Fechar</button></div>}
 
     <section className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-      <div className={kpiCard}><p className="text-sm text-[#6B7488]">Bandos ativos</p><p className="mt-2 text-2xl font-bold text-[#3A4256]">{loading ? '…' : formatNumber(kpis.active)}</p></div>
-      <div className={kpiCard}><p className="text-sm text-[#6B7488]">Aves vivas (ativos)</p><p className="mt-2 text-2xl font-bold text-[#3A4256]">{loading ? '…' : formatNumber(kpis.alive)}</p></div>
-      <div className={kpiCard}><p className="text-sm text-[#6B7488]">Mortalidade acumulada</p><p className={`mt-2 text-2xl font-bold ${kpis.mortality >= 5 ? 'text-red-700' : 'text-[#3A4256]'}`}>{loading ? '…' : `${kpis.mortality.toLocaleString('pt-MZ')}%`}</p></div>
-      <div className={kpiCard}><p className="text-sm text-[#6B7488]">Idade média</p><p className="mt-2 text-2xl font-bold text-[#3A4256]">{loading ? '…' : formatAge(kpis.avgAge)}</p></div>
+      <div className={kpiCard}><p className="text-sm text-[#737B72]">Bandos ativos</p><p className="mt-2 text-2xl font-bold text-[#292F29]">{loading ? '…' : formatNumber(kpis.active)}</p></div>
+      <div className={kpiCard}><p className="text-sm text-[#737B72]">Aves vivas (ativos)</p><p className="mt-2 text-2xl font-bold text-[#292F29]">{loading ? '…' : formatNumber(kpis.alive)}</p></div>
+      <div className={kpiCard}><p className="text-sm text-[#737B72]">Mortalidade acumulada</p><p className={`mt-2 text-2xl font-bold ${kpis.mortality >= 5 ? 'text-red-700' : 'text-[#292F29]'}`}>{loading ? '…' : `${kpis.mortality.toLocaleString('pt-MZ')}%`}</p></div>
+      <div className={kpiCard}><p className="text-sm text-[#737B72]">Idade média</p><p className="mt-2 text-2xl font-bold text-[#292F29]">{loading ? '…' : formatAge(kpis.avgAge)}</p></div>
     </section>
 
-    <section className="grid gap-3 rounded-xl border border-[#E3E9F5] bg-white p-4 sm:grid-cols-2 lg:grid-cols-4">
-      <label className="relative sm:col-span-2 lg:col-span-1"><span className="sr-only">Pesquisar</span><Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#9AA4BA]" /><input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Código, genética ou galpão" className={`${field} pl-9`} /></label>
+    <section className="grid gap-3 rounded-xl border border-[#E5E8E2] bg-white p-4 sm:grid-cols-2 lg:grid-cols-4">
+      <label className="relative sm:col-span-2 lg:col-span-1"><span className="sr-only">Pesquisar</span><Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#737B72]" /><input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Código, genética ou galpão" className={`${field} pl-9`} /></label>
       <select aria-label="Tipo de ave" value={typeFilter} onChange={(e) => setTypeFilter(e.target.value)} className={field}><option value="all">Todos os tipos</option><option value="layers">Postura</option><option value="broilers">Corte</option><option value="breeders">Reprodução</option></select>
       <select aria-label="Estado" value={statusFilter} onChange={(e) => setStatusFilter(e.target.value)} className={field}><option value="active">Ativos</option><option value="finished">Finalizados</option><option value="ended">Culminados</option><option value="all">Todos os estados</option></select>
-      <button type="button" onClick={() => { setSearch(''); setTypeFilter('all'); setStatusFilter('active') }} className="rounded-lg border border-[#E3E9F5] px-3 py-2.5 text-sm font-semibold text-[#5F5E73] hover:bg-[#F4F7FE]">Limpar filtros</button>
+      <button type="button" onClick={() => { setSearch(''); setTypeFilter('all'); setStatusFilter('active') }} className="rounded-lg border border-[#E5E8E2] px-3 py-2.5 text-sm font-semibold text-[#737B72] hover:bg-[#EDF2E8]">Limpar filtros</button>
     </section>
 
-    <section className="overflow-hidden rounded-xl border border-[#E3E9F5] bg-white shadow-sm">
-      <div className="flex items-center justify-between border-b border-[#EDF1FB] px-5 py-4"><h2 className="font-bold text-[#3A4256]">Bandos</h2><span className="text-sm text-[#6B7488]">{loading ? '' : `${filtered.length} de ${rows.length}`}</span></div>
-      {loading ? <div className="p-8 text-center text-sm text-[#6B7488]">A carregar bandos…</div>
-        : filtered.length === 0 ? <div className="p-10 text-center"><Activity className="mx-auto h-8 w-8 text-[#9AA4BA]" /><p className="mt-3 text-sm font-semibold text-[#2FB394]">{rows.length === 0 ? 'Ainda não existem bandos registados.' : 'Nenhum bando corresponde aos filtros.'}</p>{rows.length === 0 && <Link href="/modules/batches/create" className="mt-3 inline-block text-sm font-semibold text-[#2FB394] underline">Registar o primeiro lote</Link>}</div>
+    <section className="overflow-hidden rounded-xl border border-[#E5E8E2] bg-white shadow-sm">
+      <div className="flex items-center justify-between border-b border-[#E5E8E2] px-5 py-4"><h2 className="font-bold text-[#292F29]">Bandos</h2><span className="text-sm text-[#737B72]">{loading ? '' : `${filtered.length} de ${rows.length}`}</span></div>
+      {loading ? <div className="p-8 text-center text-sm text-[#737B72]">A carregar bandos…</div>
+        : filtered.length === 0 ? <div className="p-10 text-center"><Activity className="mx-auto h-8 w-8 text-[#737B72]" /><p className="mt-3 text-sm font-semibold text-[#34472D]">{rows.length === 0 ? 'Ainda não existem bandos registados.' : 'Nenhum bando corresponde aos filtros.'}</p>{rows.length === 0 && <Link href="/modules/batches/create" className="mt-3 inline-block text-sm font-semibold text-[#34472D] underline">Registar o primeiro lote</Link>}</div>
         : <div className="overflow-x-auto"><table className="w-full text-sm">
-          <thead className="bg-[#F4F7FE] text-left text-xs uppercase tracking-wide text-[#6B7488]"><tr>{['Lote', 'Tipo', 'Galpão', 'Fase · idade', 'Aves vivas', 'Mortalidade', 'Estado', 'Ações'].map((h) => <th key={h} className="px-4 py-3">{h}</th>)}</tr></thead>
+          <thead className="bg-[#F8F9F6] text-left text-xs uppercase tracking-wide text-[#737B72]"><tr>{['Lote', 'Tipo', 'Galpão', 'Fase · idade', 'Aves vivas', 'Mortalidade', 'Estado', 'Ações'].map((h) => <th key={h} className="px-4 py-3">{h}</th>)}</tr></thead>
           <tbody>{filtered.map((row) => {
             const open = expanded === row.id
             const phase = batchPhase(row.bird_type, row.age_days)
             const isActive = row.status === 'active'
             return <Fragment key={row.id}>
-              <tr className="border-t border-[#EDF1FB] align-middle hover:bg-[#F4F7FE]">
-                <td className="px-4 py-3"><Link href={`/modules/batches/${row.id}/registos`} className="font-semibold text-[#3A4256] hover:text-[#2FB394] hover:underline">{row.batch_code}</Link><p className="text-xs text-[#6B7488]">Início {formatDate(row.start_date)}{row.end_date ? ` · fim ${formatDate(row.end_date)}` : ''}</p></td>
-                <td className="px-4 py-3 text-[#5F5E73]">{birdTypeLabel(row.bird_type)}{row.genetics && <p className="text-xs text-[#6B7488]">{row.genetics}</p>}</td>
-                <td className="px-4 py-3 text-[#5F5E73]">{row.facility_location || '—'}</td>
-                <td className="px-4 py-3 text-[#5F5E73]">{phase ?? '—'}<p className="text-xs text-[#6B7488]">{formatAge(row.age_days)}</p></td>
-                <td className="px-4 py-3"><strong className="text-[#3A4256]">{formatNumber(row.alive_count ?? row.birds_count)}</strong><span className="text-[#6B7488]"> / {formatNumber(row.birds_count)}</span></td>
-                <td className={`px-4 py-3 ${(row.mortality_rate ?? 0) >= 5 ? 'font-semibold text-red-700' : 'text-[#5F5E73]'}`}>{(row.mortality_rate ?? 0).toLocaleString('pt-MZ')}%</td>
+              <tr className="border-t border-[#E5E8E2] align-middle hover:bg-[#EDF2E8]">
+                <td className="px-4 py-3"><Link href={`/modules/batches/${row.id}/registos`} className="font-semibold text-[#292F29] hover:text-[#34472D] hover:underline">{row.batch_code}</Link><p className="text-xs text-[#737B72]">Início {formatDate(row.start_date)}{row.end_date ? ` · fim ${formatDate(row.end_date)}` : ''}</p></td>
+                <td className="px-4 py-3 text-[#737B72]">{birdTypeLabel(row.bird_type)}{row.genetics && <p className="text-xs text-[#737B72]">{row.genetics}</p>}</td>
+                <td className="px-4 py-3 text-[#737B72]">{row.facility_location || '—'}</td>
+                <td className="px-4 py-3 text-[#737B72]">{phase ?? '—'}<p className="text-xs text-[#737B72]">{formatAge(row.age_days)}</p></td>
+                <td className="px-4 py-3"><strong className="text-[#292F29]">{formatNumber(row.alive_count ?? row.birds_count)}</strong><span className="text-[#737B72]"> / {formatNumber(row.birds_count)}</span></td>
+                <td className={`px-4 py-3 ${(row.mortality_rate ?? 0) >= 5 ? 'font-semibold text-red-700' : 'text-[#737B72]'}`}>{(row.mortality_rate ?? 0).toLocaleString('pt-MZ')}%</td>
                 <td className="px-4 py-3"><span className={`rounded px-2 py-1 text-xs font-semibold ${statusClass(row.status)}`}>{statusLabel(row.status)}</span></td>
                 <td className="px-4 py-3"><div className="flex flex-wrap gap-1.5">
                   <button type="button" onClick={() => setExpanded(open ? null : row.id)} aria-expanded={open} className={actionBtn}>{open ? <ChevronUp className="h-3.5 w-3.5" /> : <ChevronDown className="h-3.5 w-3.5" />}Ciclo</button>
@@ -224,15 +224,15 @@ export function FlocksPage() {
                     : <button type="button" onClick={() => setStatusFor({ flock: row, next: 'active' })} className={actionBtn}><RotateCcw className="h-3.5 w-3.5" />Reabrir</button>}
                 </div></td>
               </tr>
-              {open && <tr className="border-t border-[#EDF1FB] bg-[#FAFBFF]"><td colSpan={8} className="space-y-5 px-5 py-5">
+              {open && <tr className="border-t border-[#E5E8E2] bg-[#FAFBFF]"><td colSpan={8} className="space-y-5 px-5 py-5">
                 <div className="grid gap-4 md:grid-cols-4">
-                  <div><p className="text-xs text-[#6B7488]">Aves alojadas</p><p className="font-bold text-[#3A4256]">{formatNumber(row.birds_count)}</p></div>
-                  <div><p className="text-xs text-[#6B7488]">Mortalidade</p><p className="font-bold text-[#3A4256]">{formatNumber(row.mortality_total ?? 0)}</p></div>
-                  <div><p className="text-xs text-[#6B7488]">Descartes</p><p className="font-bold text-[#3A4256]">{formatNumber(row.culled_total ?? 0)}</p></div>
-                  <div><p className="text-xs text-[#6B7488]">Aves vivas</p><p className="font-bold text-[#3A4256]">{formatNumber(row.alive_count ?? row.birds_count)}</p></div>
+                  <div><p className="text-xs text-[#737B72]">Aves alojadas</p><p className="font-bold text-[#292F29]">{formatNumber(row.birds_count)}</p></div>
+                  <div><p className="text-xs text-[#737B72]">Mortalidade</p><p className="font-bold text-[#292F29]">{formatNumber(row.mortality_total ?? 0)}</p></div>
+                  <div><p className="text-xs text-[#737B72]">Descartes</p><p className="font-bold text-[#292F29]">{formatNumber(row.culled_total ?? 0)}</p></div>
+                  <div><p className="text-xs text-[#737B72]">Aves vivas</p><p className="font-bold text-[#292F29]">{formatNumber(row.alive_count ?? row.birds_count)}</p></div>
                 </div>
                 <CycleBar flock={row} />
-                <Link href={`/modules/production/classification?batch=${row.id}`} className="inline-flex items-center gap-2 rounded-lg border border-[#E3E9F5] bg-white px-3 py-2 text-sm font-semibold text-[#3A4256] hover:bg-[#F4F7FE]">Classificar este bando (ovos ou aves)</Link>
+                <Link href={`/modules/production/classification?batch=${row.id}`} className="inline-flex items-center gap-2 rounded-lg border border-[#E5E8E2] bg-white px-3 py-2 text-sm font-semibold text-[#292F29] hover:bg-[#EDF2E8]">Classificar este bando (ovos ou aves)</Link>
                 <BatchIndicators batchId={row.id} refreshKey={refreshKey} />
               </td></tr>}
             </Fragment>
@@ -240,7 +240,7 @@ export function FlocksPage() {
         </table></div>}
     </section>
 
-    {hasMore && <div className="flex justify-center"><button onClick={() => void load(rows.length)} disabled={loadingMore} className="rounded-lg border border-[#E3E9F5] bg-white px-5 py-2.5 text-sm font-semibold text-[#5F5E73] shadow-sm hover:bg-[#F4F7FE] disabled:opacity-60">{loadingMore ? 'A carregar…' : 'Carregar mais bandos'}</button></div>}
+    {hasMore && <div className="flex justify-center"><button onClick={() => void load(rows.length)} disabled={loadingMore} className="rounded-lg border border-[#E5E8E2] bg-white px-5 py-2.5 text-sm font-semibold text-[#737B72] shadow-sm hover:bg-[#EDF2E8] disabled:opacity-60">{loadingMore ? 'A carregar…' : 'Carregar mais bandos'}</button></div>}
 
     <Dialog open={lossFor !== null} onOpenChange={(openState) => { if (!openState && !saving) setLossFor(null) }}>
       <DialogContent>
@@ -257,8 +257,8 @@ export function FlocksPage() {
         </div>
         {lossError && <p role="alert" className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">{lossError}</p>}
         <DialogFooter>
-          <button type="button" onClick={() => setLossFor(null)} disabled={saving} className="rounded-lg border border-[#E3E9F5] px-4 py-2 text-sm font-semibold text-[#5F5E73] hover:bg-[#F4F7FE]">Cancelar</button>
-          <button type="button" onClick={() => void submitLoss()} disabled={saving} className="rounded-lg bg-[#3A4256] px-4 py-2 text-sm font-semibold text-white disabled:opacity-60">{saving ? 'A guardar…' : 'Registar baixa'}</button>
+          <button type="button" onClick={() => setLossFor(null)} disabled={saving} className="rounded-lg border border-[#E5E8E2] px-4 py-2 text-sm font-semibold text-[#737B72] hover:bg-[#EDF2E8]">Cancelar</button>
+          <button type="button" onClick={() => void submitLoss()} disabled={saving} className="rounded-lg bg-[#34472D] px-4 py-2 text-sm font-semibold text-white disabled:opacity-60">{saving ? 'A guardar…' : 'Registar baixa'}</button>
         </DialogFooter>
       </DialogContent>
     </Dialog>

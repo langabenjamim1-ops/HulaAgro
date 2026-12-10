@@ -23,7 +23,11 @@ export async function POST() {
       .map((item) => ({ ...item, farm_id: farmId, genetic_code: slugCode(item.genetic_name), is_active: true }))
 
     if (toInsert.length) {
-      const { error } = await admin.from('genetics').insert(toInsert)
+      let { error } = await admin.from('genetics').insert(toInsert)
+      if (error && (error.code === '42703' || String(error.message || '').includes('column'))) {
+        const legacyInsert = toInsert.map(({ egg_type: _egg, ...rest }) => rest)
+        ;({ error } = await admin.from('genetics').insert(legacyInsert))
+      }
       if (error) {
         console.error('[genetics] seed:', error)
         return NextResponse.json({ error: geneticsError(error) }, { status: 400 })

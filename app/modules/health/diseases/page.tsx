@@ -250,8 +250,8 @@ export default function DiseasesPage() {
       label: 'Doença',
       render: (value: string, row: Disease) => (
         <div>
-          <p className="font-semibold text-[#3A4256]">{value}</p>
-          {row.disease_code && <p className="text-xs text-[#6B7488]">Cód.: {row.disease_code}</p>}
+          <p className="font-semibold text-[#292F29]">{value}</p>
+          {row.disease_code && <p className="text-xs text-[#737B72]">Cód.: {row.disease_code}</p>}
         </div>
       ),
     },
@@ -259,21 +259,21 @@ export default function DiseasesPage() {
       key: 'symptoms',
       label: 'Sintomas principais',
       render: (value: string | null) => (
-        <span className="line-clamp-2 max-w-xs text-[#3A4256]">{value || '—'}</span>
+        <span className="line-clamp-2 max-w-xs text-[#292F29]">{value || '—'}</span>
       ),
     },
     {
       key: 'treatment_method',
       label: 'Protocolo de tratamento',
       render: (value: string | null) => (
-        <span className="line-clamp-2 max-w-xs text-[#3A4256]">{value || '—'}</span>
+        <span className="line-clamp-2 max-w-xs text-[#292F29]">{value || '—'}</span>
       ),
     },
     {
       key: 'prevention_measures',
       label: 'Medidas preventivas',
       render: (value: string | null) => (
-        <span className="line-clamp-2 max-w-xs text-[#3A4256]">{value || '—'}</span>
+        <span className="line-clamp-2 max-w-xs text-[#292F29]">{value || '—'}</span>
       ),
     },
   ]
@@ -305,34 +305,34 @@ export default function DiseasesPage() {
       </div>
 
       {/* Navegação rápida para as restantes áreas do módulo de Sanidade */}
-      <div className="flex flex-wrap items-center gap-2 rounded-2xl border border-[#E3E9F5] bg-white px-4 py-3 text-xs">
-        <span className="font-semibold text-[#6B7488]">Outras áreas de Sanidade:</span>
+      <div className="flex flex-wrap items-center gap-2 rounded-2xl border border-[#E5E8E2] bg-white px-4 py-3 text-xs">
+        <span className="font-semibold text-[#737B72]">Outras áreas de Sanidade:</span>
         <Link
           href="/modules/health/records"
-          className="inline-flex items-center gap-1.5 rounded-lg bg-[#F4F7FE] px-2.5 py-1.5 font-medium text-[#3A4256] transition-colors hover:bg-[#E3E9F5]"
+          className="inline-flex items-center gap-1.5 rounded-lg bg-[#F8F9F6] px-2.5 py-1.5 font-medium text-[#292F29] transition-colors hover:bg-[#EDF2E8]"
         >
-          <Activity className="h-3.5 w-3.5 text-[#2FB394]" />
+          <Activity className="h-3.5 w-3.5 text-[#34472D]" />
           Registos de saúde
         </Link>
         <Link
           href="/modules/health/vaccination"
-          className="inline-flex items-center gap-1.5 rounded-lg bg-[#F4F7FE] px-2.5 py-1.5 font-medium text-[#3A4256] transition-colors hover:bg-[#E3E9F5]"
+          className="inline-flex items-center gap-1.5 rounded-lg bg-[#F8F9F6] px-2.5 py-1.5 font-medium text-[#292F29] transition-colors hover:bg-[#EDF2E8]"
         >
-          <Syringe className="h-3.5 w-3.5 text-[#2FB394]" />
+          <Syringe className="h-3.5 w-3.5 text-[#34472D]" />
           Vacinação
         </Link>
         <Link
           href="/modules/health/medicines"
-          className="inline-flex items-center gap-1.5 rounded-lg bg-[#F4F7FE] px-2.5 py-1.5 font-medium text-[#3A4256] transition-colors hover:bg-[#E3E9F5]"
+          className="inline-flex items-center gap-1.5 rounded-lg bg-[#F8F9F6] px-2.5 py-1.5 font-medium text-[#292F29] transition-colors hover:bg-[#EDF2E8]"
         >
-          <Thermometer className="h-3.5 w-3.5 text-[#2FB394]" />
+          <Thermometer className="h-3.5 w-3.5 text-[#34472D]" />
           Medicamentos
         </Link>
         <Link
           href="/modules/health/quarantine"
-          className="inline-flex items-center gap-1.5 rounded-lg bg-[#F4F7FE] px-2.5 py-1.5 font-medium text-[#3A4256] transition-colors hover:bg-[#E3E9F5]"
+          className="inline-flex items-center gap-1.5 rounded-lg bg-[#F8F9F6] px-2.5 py-1.5 font-medium text-[#292F29] transition-colors hover:bg-[#EDF2E8]"
         >
-          <Timer className="h-3.5 w-3.5 text-[#2FB394]" />
+          <Timer className="h-3.5 w-3.5 text-[#34472D]" />
           Quarentena
         </Link>
       </div>
@@ -340,21 +340,21 @@ export default function DiseasesPage() {
       {/* Resumo do catálogo */}
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
         <div className="rounded-[20px] bg-white p-4 shadow-card">
-          <div className="flex items-center justify-between text-xs font-semibold text-[#6B7488]">
+          <div className="flex items-center justify-between text-xs font-semibold text-[#737B72]">
             <span>Doenças catalogadas</span>
-            <Bug className="h-4 w-4 text-[#2FB394]" />
+            <Bug className="h-4 w-4 text-[#34472D]" />
           </div>
-          <p className="mt-2 text-2xl font-bold text-[#3A4256]">{stats.total}</p>
+          <p className="mt-2 text-2xl font-bold text-[#292F29]">{stats.total}</p>
         </div>
         <div className="rounded-[20px] bg-white p-4 shadow-card">
-          <div className="flex items-center justify-between text-xs font-semibold text-[#6B7488]">
+          <div className="flex items-center justify-between text-xs font-semibold text-[#737B72]">
             <span>Com protocolo terapêutico</span>
-            <ClipboardCheck className="h-4 w-4 text-[#2FB394]" />
+            <ClipboardCheck className="h-4 w-4 text-[#34472D]" />
           </div>
-          <p className="mt-2 text-2xl font-bold text-[#3A4256]">{stats.withTreatment}</p>
+          <p className="mt-2 text-2xl font-bold text-[#292F29]">{stats.withTreatment}</p>
         </div>
         <div className="rounded-[20px] bg-white p-4 shadow-card">
-          <div className="flex items-center justify-between text-xs font-semibold text-[#6B7488]">
+          <div className="flex items-center justify-between text-xs font-semibold text-[#737B72]">
             <span>Com medidas preventivas</span>
             <ShieldCheck className="h-4 w-4 text-emerald-600" />
           </div>
@@ -365,13 +365,13 @@ export default function DiseasesPage() {
       {/* Pesquisa */}
       <div className="rounded-[20px] bg-white p-4 shadow-card">
         <div className="relative">
-          <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#6B7488]" />
+          <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#737B72]" />
           <input
             type="text"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Pesquisar por nome, código, sintomas, tratamento ou prevenção..."
-            className="w-full rounded-xl border border-[#E3E9F5] bg-white py-2 pl-9 pr-3 text-sm text-[#3A4256] outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
+            className="w-full rounded-xl border border-[#E5E8E2] bg-white py-2 pl-9 pr-3 text-sm text-[#292F29] outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
           />
         </div>
       </div>
@@ -396,7 +396,7 @@ export default function DiseasesPage() {
             type="button"
             onClick={() => void fetchRecords(records.length, true)}
             disabled={loadingMore}
-            className="rounded-xl border border-[#E3E9F5] bg-white px-5 py-2 text-sm font-semibold text-[#5F5E73] transition-colors hover:bg-[#F4F7FE] disabled:opacity-60"
+            className="rounded-xl border border-[#E5E8E2] bg-white px-5 py-2 text-sm font-semibold text-[#737B72] transition-colors hover:bg-[#EDF2E8] disabled:opacity-60"
           >
             {loadingMore ? 'A carregar…' : 'Carregar mais doenças'}
           </button>
@@ -407,12 +407,12 @@ export default function DiseasesPage() {
       {modalOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4 backdrop-blur-[1px]">
           <div className="max-h-[92vh] w-full max-w-xl overflow-y-auto rounded-[20px] bg-white p-6 shadow-xl">
-            <div className="flex items-start justify-between gap-3 border-b border-[#EDF1FB] pb-4">
+            <div className="flex items-start justify-between gap-3 border-b border-[#E5E8E2] pb-4">
               <div>
-                <h2 className="text-lg font-bold text-[#3A4256]">
+                <h2 className="text-lg font-bold text-[#292F29]">
                   {editingId ? 'Editar doença no catálogo' : 'Adicionar doença ao catálogo'}
                 </h2>
-                <p className="mt-0.5 text-xs text-[#6B7488]">
+                <p className="mt-0.5 text-xs text-[#737B72]">
                   Documente sintomas, protocolo de tratamento e medidas preventivas para referência da equipa.
                 </p>
               </div>
@@ -420,7 +420,7 @@ export default function DiseasesPage() {
                 type="button"
                 onClick={() => setModalOpen(false)}
                 aria-label="Fechar janela"
-                className="rounded-lg p-1.5 text-[#6B7488] hover:bg-[#F4F7FE]"
+                className="rounded-lg p-1.5 text-[#737B72] hover:bg-[#EDF2E8]"
               >
                 <X className="h-5 w-5" />
               </button>
@@ -429,7 +429,7 @@ export default function DiseasesPage() {
             <form onSubmit={handleSubmit} className="mt-5 space-y-4">
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
                 <div ref={diseaseDropdownRef} className="relative sm:col-span-2">
-                  <label className="block text-sm font-medium text-[#3A4256]">
+                  <label className="block text-sm font-medium text-[#292F29]">
                     Nome da doença
                     <div className="relative mt-1">
                       <input
@@ -442,13 +442,13 @@ export default function DiseasesPage() {
                           setDiseaseMenuOpen(true)
                         }}
                         placeholder="Escolha da lista ou escreva o nome..."
-                        className="w-full rounded-xl border border-[#E3E9F5] bg-white py-2 pl-3 pr-9 text-sm outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
+                        className="w-full rounded-xl border border-[#E5E8E2] bg-white py-2 pl-3 pr-9 text-sm outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
                       />
                       <button
                         type="button"
                         onClick={() => setDiseaseMenuOpen((open) => !open)}
                         aria-label="Mostrar lista de doenças"
-                        className="absolute right-2 top-1/2 -translate-y-1/2 rounded-md p-1 text-[#6B7488] hover:bg-[#F4F7FE]"
+                        className="absolute right-2 top-1/2 -translate-y-1/2 rounded-md p-1 text-[#737B72] hover:bg-[#EDF2E8]"
                       >
                         <ChevronDown className={`h-4 w-4 transition-transform ${diseaseMenuOpen ? 'rotate-180' : ''}`} />
                       </button>
@@ -456,20 +456,20 @@ export default function DiseasesPage() {
                   </label>
 
                   {diseaseMenuOpen && (
-                    <div className="absolute z-30 mt-1.5 w-full overflow-hidden rounded-xl border border-[#E3E9F5] bg-white shadow-lg">
-                      <div className="border-b border-[#EDF1FB] bg-[#F8FAFF] px-3 py-1.5 text-[11px] font-semibold text-[#6B7488]">
+                    <div className="absolute z-30 mt-1.5 w-full overflow-hidden rounded-xl border border-[#E5E8E2] bg-white shadow-lg">
+                      <div className="border-b border-[#E5E8E2] bg-[#F8F9F6] px-3 py-1.5 text-[11px] font-semibold text-[#737B72]">
                         Base de doenças avícolas ({matchingPresets.length}) — clique para preencher ou escreva um nome próprio
                       </div>
-                      <ul className="max-h-56 overflow-y-auto divide-y divide-[#F4F7FE]">
+                      <ul className="max-h-56 overflow-y-auto divide-y divide-[#EDF2E8]">
                         {form.disease_name.trim() && !hasExactPresetMatch && (
                           <li>
                             <button
                               type="button"
                               onClick={() => setDiseaseMenuOpen(false)}
-                              className="flex w-full items-center justify-between bg-[#F0FDF9] px-3 py-2 text-left text-xs font-semibold text-[#1E826A] hover:bg-[#E3F5F0]"
+                              className="flex w-full items-center justify-between bg-[#F0FDF9] px-3 py-2 text-left text-xs font-semibold text-[#1E826A] hover:bg-[#EDF2E8]"
                             >
                               <span>Usar nome personalizado: &ldquo;{form.disease_name.trim()}&rdquo;</span>
-                              <span className="rounded bg-white px-1.5 py-0.5 text-[10px] font-bold text-[#2FB394]">Novo</span>
+                              <span className="rounded bg-white px-1.5 py-0.5 text-[10px] font-bold text-[#34472D]">Novo</span>
                             </button>
                           </li>
                         )}
@@ -478,20 +478,20 @@ export default function DiseasesPage() {
                             <button
                               type="button"
                               onClick={() => selectDiseasePreset(preset)}
-                              className="flex w-full items-center justify-between gap-2 px-3 py-2 text-left transition-colors hover:bg-[#F4F7FE]"
+                              className="flex w-full items-center justify-between gap-2 px-3 py-2 text-left transition-colors hover:bg-[#EDF2E8]"
                             >
                               <div className="min-w-0">
-                                <p className="truncate text-sm font-medium text-[#3A4256]">{preset.disease_name}</p>
-                                <p className="truncate text-[11px] text-[#6B7488]">{preset.symptoms}</p>
+                                <p className="truncate text-sm font-medium text-[#292F29]">{preset.disease_name}</p>
+                                <p className="truncate text-[11px] text-[#737B72]">{preset.symptoms}</p>
                               </div>
-                              <span className="shrink-0 rounded-full bg-[#EDF1FB] px-2 py-0.5 text-[10px] font-semibold text-[#5F5E73]">
+                              <span className="shrink-0 rounded-full bg-[#EDF2E8] px-2 py-0.5 text-[10px] font-semibold text-[#737B72]">
                                 {preset.category}
                               </span>
                             </button>
                           </li>
                         ))}
                         {matchingPresets.length === 0 && (
-                          <li className="px-3 py-3 text-xs text-[#6B7488]">
+                          <li className="px-3 py-3 text-xs text-[#737B72]">
                             Nenhuma doença correspondente na base padrão. Continue a escrever para registar com nome personalizado.
                           </li>
                         )}
@@ -500,48 +500,48 @@ export default function DiseasesPage() {
                   )}
                 </div>
 
-                <label className="block text-sm font-medium text-[#3A4256]">
+                <label className="block text-sm font-medium text-[#292F29]">
                   Código (opcional)
                   <input
                     type="text"
                     value={form.disease_code}
                     onChange={(e) => setForm((f) => ({ ...f, disease_code: e.target.value }))}
                     placeholder="Ex: COC-01"
-                    className="mt-1 w-full rounded-xl border border-[#E3E9F5] bg-white px-3 py-2 text-sm outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
+                    className="mt-1 w-full rounded-xl border border-[#E5E8E2] bg-white px-3 py-2 text-sm outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
                   />
                 </label>
               </div>
 
-              <label className="block text-sm font-medium text-[#3A4256]">
+              <label className="block text-sm font-medium text-[#292F29]">
                 Sintomas principais
                 <textarea
                   rows={3}
                   value={form.symptoms}
                   onChange={(e) => setForm((f) => ({ ...f, symptoms: e.target.value }))}
                   placeholder="Sinais clínicos observáveis nas aves (ex: diarreia sanguinolenta, prostração, penas arrepiadas...)"
-                  className="mt-1 w-full rounded-xl border border-[#E3E9F5] bg-white px-3 py-2 text-sm outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
+                  className="mt-1 w-full rounded-xl border border-[#E5E8E2] bg-white px-3 py-2 text-sm outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
                 />
               </label>
 
-              <label className="block text-sm font-medium text-[#3A4256]">
+              <label className="block text-sm font-medium text-[#292F29]">
                 Protocolo de tratamento
                 <textarea
                   rows={3}
                   value={form.treatment_method}
                   onChange={(e) => setForm((f) => ({ ...f, treatment_method: e.target.value }))}
                   placeholder="Conduta terapêutica recomendada, medicação de referência e duração..."
-                  className="mt-1 w-full rounded-xl border border-[#E3E9F5] bg-white px-3 py-2 text-sm outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
+                  className="mt-1 w-full rounded-xl border border-[#E5E8E2] bg-white px-3 py-2 text-sm outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
                 />
               </label>
 
-              <label className="block text-sm font-medium text-[#3A4256]">
+              <label className="block text-sm font-medium text-[#292F29]">
                 Medidas preventivas e biossegurança
                 <textarea
                   rows={3}
                   value={form.prevention_measures}
                   onChange={(e) => setForm((f) => ({ ...f, prevention_measures: e.target.value }))}
                   placeholder="Vacinação, desinfeção do galpão, controlo de humidade da cama, isolamento..."
-                  className="mt-1 w-full rounded-xl border border-[#E3E9F5] bg-white px-3 py-2 text-sm outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
+                  className="mt-1 w-full rounded-xl border border-[#E5E8E2] bg-white px-3 py-2 text-sm outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
                 />
               </label>
 
@@ -555,7 +555,7 @@ export default function DiseasesPage() {
                 <button
                   type="button"
                   onClick={() => setModalOpen(false)}
-                  className="rounded-xl border border-[#E3E9F5] px-4 py-2.5 text-sm font-semibold text-[#6B7488] hover:bg-[#F4F7FE]"
+                  className="rounded-xl border border-[#E5E8E2] px-4 py-2.5 text-sm font-semibold text-[#737B72] hover:bg-[#EDF2E8]"
                 >
                   Cancelar
                 </button>

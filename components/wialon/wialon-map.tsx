@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef } from 'react'
 import {
   CircleMarker,
   MapContainer,
@@ -18,23 +18,32 @@ type Props = {
   onSelectUnit: (id: number) => void
 }
 
+/** O mapa só é seguro de mexer enquanto o contentor está no DOM e com tamanho: caso contrário o Leaflet lê `_leaflet_pos` de um painel já removido. */
+function mapIsUsable(map: ReturnType<typeof useMap>) {
+  const container = map.getContainer()
+  return container.isConnected && container.clientWidth > 0 && container.clientHeight > 0
+}
+
 function FitUnits({ units }: { units: WialonUnit[] }) {
   const map = useMap()
+  // Enquadra só uma vez, quando aparecem as primeiras posições: as actualizações seguintes não devem roubar o zoom ao utilizador.
+  const fitted = useRef(false)
 
   useEffect(() => {
+    if (fitted.current) return
     const points = units
       .filter((unit) => unit.position)
-      .map((unit) => [unit.position!.latitude, unit.position!.longitude] as LatLngExpression)
-
+      .map((unit) => [unit.position!.latitude, unit.position!.longitude] as [number, number])
     if (!points.length) return
 
-    if (points.length === 1) {
-      map.setView(points[0], 15)
-      return
-    }
-
-    const bounds = points as [number, number][]
-    map.fitBounds(bounds, { padding: [40, 40], maxZoom: 15 })
+    const frame = requestAnimationFrame(() => {
+      if (!mapIsUsable(map)) return
+      map.invalidateSize()
+      if (points.length === 1) map.setView(points[0], 15, { animate: false })
+      else map.fitBounds(points, { padding: [40, 40], maxZoom: 15, animate: false })
+      fitted.current = true
+    })
+    return () => cancelAnimationFrame(frame)
   }, [map, units])
 
   return null
@@ -42,15 +51,15 @@ function FitUnits({ units }: { units: WialonUnit[] }) {
 
 function SelectUnit({ unit }: { unit: WialonUnit | undefined }) {
   const map = useMap()
+  const lat = unit?.position?.latitude
+  const lng = unit?.position?.longitude
 
   useEffect(() => {
-    if (!unit?.position) return
-    map.flyTo(
-      [unit.position.latitude, unit.position.longitude],
-      Math.max(map.getZoom(), 15),
-      { duration: 0.6 }
-    )
-  }, [map, unit])
+    if (lat === undefined || lng === undefined || !mapIsUsable(map)) return
+    map.flyTo([lat, lng], Math.max(map.getZoom(), 15), { duration: 0.6 })
+    // Ao desmontar, pára a animação em curso para ela não correr sobre um mapa removido.
+    return () => { try { map.stop() } catch {} }
+  }, [map, lat, lng])
 
   return null
 }
@@ -104,9 +113,9 @@ export default function WialonMap({
             center={[position.latitude, position.longitude]}
             radius={isSelected ? 10 : 8}
             pathOptions={{
-              color: isSelected ? '#3A4256' : '#ffffff',
+              color: isSelected ? '#292F29' : '#ffffff',
               weight: isSelected ? 4 : 2,
-              fillColor: unit.connected ? '#2FB394' : '#dc2626',
+              fillColor: unit.connected ? '#34472D' : '#dc2626',
               fillOpacity: 0.95,
             }}
             eventHandlers={{

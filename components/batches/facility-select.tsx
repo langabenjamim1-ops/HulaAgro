@@ -8,7 +8,7 @@ type Option = { id: string; name: string; capacity: number | null; status: strin
 
 type Value = { facility_id: string; facility_location: string }
 
-const fieldClass = 'px-3 py-2 text-xs sm:text-sm border border-[#D5DDEE] rounded bg-white text-[#3A4256] placeholder-[#9AA4BA] focus:outline-none focus:border-[#6B7488]'
+const fieldClass = 'px-3 py-2 text-xs sm:text-sm border border-[#E5E8E2] rounded bg-white text-[#292F29] placeholder-[#929A90] focus:outline-none focus:border-[#A8B69B]'
 
 // Escolha do galpão do lote. Sem galpão escolhido, continua a ser possível escrever o local à mão.
 export default function FacilitySelect({ facilityId, location, onChange }: { facilityId: string; location: string; onChange: (value: Value) => void }) {
@@ -49,7 +49,7 @@ export default function FacilitySelect({ facilityId, location, onChange }: { fac
       )}
       {error && <p className="mt-1 text-xs text-red-600">{error}</p>}
       {loaded && !error && options.length === 0 && (
-        <p className="mt-1 text-xs text-[#6B7488]">Ainda não há galpões. <Link href="/modules/batches/facilities" className="font-semibold underline">Criar galpão</Link></p>
+        <p className="mt-1 text-xs text-[#737B72]">Ainda não há galpões. <Link href="/modules/batches/facilities" className="font-semibold underline">Criar galpão</Link></p>
       )}
     </FormField>
   )

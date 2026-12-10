@@ -360,7 +360,11 @@ export default function CostsManager({ scope = 'all' }: { scope?: CostsScope }) 
     {
       key: 'record_date',
       label: 'Data',
-      render: (v: string) => (v ? new Date(`${v.slice(0, 10)}T00:00:00`).toLocaleDateString('pt-MZ') : '—'),
+      render: (v: string) => (
+        <span className="whitespace-nowrap tabular-nums text-[#737B72]">
+          {v ? new Date(`${v.slice(0, 10)}T00:00:00`).toLocaleDateString('pt-MZ') : '—'}
+        </span>
+      ),
     },
     {
       key: 'cost_type',
@@ -368,10 +372,10 @@ export default function CostsManager({ scope = 'all' }: { scope?: CostsScope }) 
       render: (value: string) => {
         const cat = COST_CATEGORIES[value] || {
           label: value || 'Outro',
-          badgeClass: 'bg-slate-50 text-slate-700 border-slate-200',
+          badgeClass: 'bg-[#F8F9F6] text-[#292F29] border-[#E5E8E2]',
         }
         return (
-          <span className={`inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-semibold ${cat.badgeClass}`}>
+          <span className={`inline-flex items-center rounded-md border px-2 py-0.5 text-xs font-medium ${cat.badgeClass}`}>
             {cat.label}
           </span>
         )
@@ -380,23 +384,26 @@ export default function CostsManager({ scope = 'all' }: { scope?: CostsScope }) 
     {
       key: 'batch_code',
       label: 'Lote',
-      render: (v: string | null) => <span className="font-medium text-[#3A4256]">{v || 'Geral'}</span>,
+      render: (v: string | null) => <span className="font-medium text-[#292F29]">{v || 'Geral'}</span>,
     },
     {
       key: 'description',
       label: 'Descrição',
       render: (value: string | null, row: CostRecord) => (
         <div>
-          <p className="font-medium text-[#3A4256]">{value || '—'}</p>
-          {row.supplier_name && <p className="text-xs text-[#6B7488]">Forn.: {row.supplier_name}</p>}
+          <p className="font-medium text-[#292F29]">{value || '—'}</p>
+          {row.supplier_name && <p className="text-xs text-[#737B72]">Forn.: {row.supplier_name}</p>}
         </div>
       ),
     },
     {
       key: 'amount',
       label: 'Valor',
+      align: 'right' as const,
       render: (v: number, row: CostRecord) => (
-        <strong className="whitespace-nowrap text-[#3A4256]">{formatMoney(v, row.currency || 'MZN')}</strong>
+        <strong className="whitespace-nowrap font-semibold tabular-nums text-[#292F29]">
+          {formatMoney(v, row.currency || 'MZN')}
+        </strong>
       ),
     },
   ]
@@ -419,20 +426,24 @@ export default function CostsManager({ scope = 'all' }: { scope?: CostsScope }) 
         <button
           type="button"
           onClick={openCreateModal}
-          className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-primary px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-brand-hover sm:w-auto"
+          className="inline-flex w-full items-center justify-center gap-2 rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-brand-hover sm:w-auto"
         >
           <Plus className="h-4 w-4" />
           Novo custo
         </button>
       </div>
 
+      <div className="rounded-xl border border-[#34472D]/20 bg-[#EDF2E8]/50 px-4 py-2.5 text-xs text-[#292F29]">
+        <strong>Custos vs Compras:</strong> aqui acompanhe as despesas operacionais que entram no cálculo de margem e resultado dos lotes. Encomendas, fornecedores e receção de stock ficam em{' '}
+        <Link href="/modules/purchases" className="font-semibold text-[#34472D] underline">Compras</Link>.
+      </div>
+
       {/* Navegação entre áreas de Custos */}
-      <div className="flex flex-wrap items-center gap-2 rounded-2xl border border-[#E3E9F5] bg-white px-4 py-3 text-xs">
-        <span className="font-semibold text-[#6B7488]">Áreas de Custos:</span>
+      <nav aria-label="Áreas de Custos" className="flex flex-wrap items-center gap-1 rounded-xl border border-[#E5E8E2] bg-white p-1 text-xs">
         <Link
           href="/modules/costs"
-          className={`inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 font-medium transition-colors ${
-            scope === 'all' ? 'bg-primary text-white' : 'bg-[#F4F7FE] text-[#3A4256] hover:bg-[#E3E9F5]'
+          className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 font-medium transition-colors ${
+            scope === 'all' ? 'bg-primary text-white' : 'text-[#737B72] hover:bg-[#EDF2E8] hover:text-[#292F29]'
           }`}
         >
           <Layers className="h-3.5 w-3.5" />
@@ -440,8 +451,8 @@ export default function CostsManager({ scope = 'all' }: { scope?: CostsScope }) 
         </Link>
         <Link
           href="/modules/costs/feed"
-          className={`inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 font-medium transition-colors ${
-            scope === 'feed' ? 'bg-primary text-white' : 'bg-[#F4F7FE] text-[#3A4256] hover:bg-[#E3E9F5]'
+          className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 font-medium transition-colors ${
+            scope === 'feed' ? 'bg-primary text-white' : 'text-[#737B72] hover:bg-[#EDF2E8] hover:text-[#292F29]'
           }`}
         >
           <Wheat className="h-3.5 w-3.5" />
@@ -449,8 +460,8 @@ export default function CostsManager({ scope = 'all' }: { scope?: CostsScope }) 
         </Link>
         <Link
           href="/modules/costs/health"
-          className={`inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 font-medium transition-colors ${
-            scope === 'health' ? 'bg-primary text-white' : 'bg-[#F4F7FE] text-[#3A4256] hover:bg-[#E3E9F5]'
+          className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 font-medium transition-colors ${
+            scope === 'health' ? 'bg-primary text-white' : 'text-[#737B72] hover:bg-[#EDF2E8] hover:text-[#292F29]'
           }`}
         >
           <HeartPulse className="h-3.5 w-3.5" />
@@ -458,8 +469,8 @@ export default function CostsManager({ scope = 'all' }: { scope?: CostsScope }) 
         </Link>
         <Link
           href="/modules/costs/operational"
-          className={`inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 font-medium transition-colors ${
-            scope === 'operational' ? 'bg-primary text-white' : 'bg-[#F4F7FE] text-[#3A4256] hover:bg-[#E3E9F5]'
+          className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 font-medium transition-colors ${
+            scope === 'operational' ? 'bg-primary text-white' : 'text-[#737B72] hover:bg-[#EDF2E8] hover:text-[#292F29]'
           }`}
         >
           <Wrench className="h-3.5 w-3.5" />
@@ -467,61 +478,71 @@ export default function CostsManager({ scope = 'all' }: { scope?: CostsScope }) 
         </Link>
         <Link
           href="/modules/costs/losses"
-          className="inline-flex items-center gap-1.5 rounded-lg bg-[#F4F7FE] px-2.5 py-1.5 font-medium text-[#3A4256] hover:bg-[#E3E9F5]"
+          className="ml-auto inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 font-medium text-[#C65353] transition-colors hover:bg-[#FBF2F1]"
         >
-          <Skull className="h-3.5 w-3.5 text-red-600" />
+          <Skull className="h-3.5 w-3.5" />
           Perdas e mortalidade
         </Link>
-      </div>
+      </nav>
 
-      {/* KPIs */}
+      {/* KPIs com hierarquia financeira */}
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-        <div className="rounded-[20px] bg-white p-4 shadow-card">
-          <div className="flex items-center justify-between text-xs font-semibold text-[#6B7488]">
-            <span>Registos</span>
-            <Activity className="h-4 w-4 text-[#2FB394]" />
-          </div>
-          <p className="mt-2 text-2xl font-bold text-[#3A4256]">{stats.count}</p>
-        </div>
-        <div className="rounded-[20px] bg-white p-4 shadow-card">
-          <div className="flex items-center justify-between text-xs font-semibold text-[#6B7488]">
+        <div className="rounded-xl border border-[#34472D]/20 bg-[#EDF2E8]/55 p-4">
+          <div className="flex items-center justify-between text-[11px] font-medium uppercase tracking-wider text-[#34472D]">
             <span>Total gasto</span>
-            <Wallet className="h-4 w-4 text-[#2FB394]" />
+            <Wallet className="h-4 w-4 text-[#34472D]" />
           </div>
-          <p className="mt-2 truncate text-xl font-bold text-[#3A4256]">{formatMoney(stats.totalAmount)}</p>
+          <p className="mt-2 truncate text-2xl font-semibold tabular-nums text-[#292F29]">{formatMoney(stats.totalAmount)}</p>
+          <p className="mt-1 text-xs text-[#737B72]">Soma dos registos filtrados</p>
         </div>
-        <div className="rounded-[20px] bg-white p-4 shadow-card">
-          <div className="flex items-center justify-between text-xs font-semibold text-[#6B7488]">
+        <div className="rounded-xl border border-[#E5E8E2] bg-white p-4">
+          <div className="flex items-center justify-between text-[11px] font-medium uppercase tracking-wider text-[#737B72]">
+            <span>Registos</span>
+            <Activity className="h-4 w-4 text-[#737B72]" />
+          </div>
+          <p className="mt-2 text-2xl font-semibold tabular-nums text-[#292F29]">{stats.count}</p>
+          <p className="mt-1 text-xs text-[#737B72]">Lançamentos no filtro atual</p>
+        </div>
+        <div className="rounded-xl border border-[#E5E8E2] bg-white p-4">
+          <div className="flex items-center justify-between text-[11px] font-medium uppercase tracking-wider text-[#737B72]">
             <span>Média / registo</span>
-            <Calculator className="h-4 w-4 text-[#2FB394]" />
+            <Calculator className="h-4 w-4 text-[#737B72]" />
           </div>
-          <p className="mt-2 truncate text-xl font-bold text-[#3A4256]">{formatMoney(stats.avg)}</p>
+          <p className="mt-2 truncate text-xl font-semibold tabular-nums text-[#292F29]">{formatMoney(stats.avg)}</p>
+          <p className="mt-1 text-xs text-[#737B72]">Valor médio por lançamento</p>
         </div>
-        <div className="rounded-[20px] bg-white p-4 shadow-card">
-          <div className="flex items-center justify-between text-xs font-semibold text-[#6B7488]">
+        <div className="rounded-xl border border-[#E5E8E2] bg-white p-4">
+          <div className="flex items-center justify-between text-[11px] font-medium uppercase tracking-wider text-[#737B72]">
             <span>{scope === 'all' ? 'Em ração' : 'Lotes com custo'}</span>
             {scope === 'all' ? (
-              <Wheat className="h-4 w-4 text-amber-600" />
+              <Wheat className="h-4 w-4 text-[#737B72]" />
             ) : (
-              <Layers className="h-4 w-4 text-[#2FB394]" />
+              <Layers className="h-4 w-4 text-[#737B72]" />
             )}
           </div>
-          <p className="mt-2 truncate text-xl font-bold text-[#3A4256]">
+          <p className="mt-2 truncate text-xl font-semibold tabular-nums text-[#292F29]">
             {scope === 'all' ? formatMoney(stats.feedAmount) : stats.batchesCount}
+          </p>
+          <p className="mt-1 text-xs text-[#737B72]">
+            {scope === 'all' && stats.totalAmount > 0
+              ? `${Math.round((stats.feedAmount / stats.totalAmount) * 100)}% do total gasto`
+              : scope === 'all'
+                ? 'Sem registos de ração'
+                : 'Lotes distintos associados'}
           </p>
         </div>
       </div>
 
       {/* Filtros */}
-      <div className="grid grid-cols-1 gap-3 rounded-[20px] bg-white p-4 shadow-card md:grid-cols-2 lg:grid-cols-5">
+      <div className="grid grid-cols-1 gap-2.5 rounded-xl border border-[#E5E8E2] bg-white p-3 md:grid-cols-2 lg:grid-cols-5">
         <div className="relative lg:col-span-2">
-          <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#6B7488]" />
+          <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#737B72]" />
           <input
             type="text"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Pesquisar descrição, fornecedor ou lote..."
-            className="w-full rounded-xl border border-[#E3E9F5] bg-white py-2 pl-9 pr-3 text-sm text-[#3A4256] outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
+            className="h-9 w-full rounded-lg border border-[#E5E8E2] bg-white pl-9 pr-3 text-sm text-[#292F29] outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
           />
         </div>
         {scope === 'all' && (
@@ -529,7 +550,7 @@ export default function CostsManager({ scope = 'all' }: { scope?: CostsScope }) 
             value={typeFilter}
             onChange={(e) => setTypeFilter(e.target.value)}
             aria-label="Filtrar por categoria"
-            className="w-full rounded-xl border border-[#E3E9F5] bg-white px-3 py-2 text-sm text-[#3A4256] outline-none focus:border-primary"
+            className="h-9 w-full rounded-lg border border-[#E5E8E2] bg-white px-3 text-sm text-[#292F29] outline-none focus:border-primary"
           >
             <option value="all">Todas as categorias</option>
             {Object.entries(COST_CATEGORIES).map(([k, c]) => (
@@ -543,7 +564,7 @@ export default function CostsManager({ scope = 'all' }: { scope?: CostsScope }) 
           value={batchFilter}
           onChange={(e) => setBatchFilter(e.target.value)}
           aria-label="Filtrar por lote"
-          className="w-full rounded-xl border border-[#E3E9F5] bg-white px-3 py-2 text-sm text-[#3A4256] outline-none focus:border-primary"
+          className="h-9 w-full rounded-lg border border-[#E5E8E2] bg-white px-3 text-sm text-[#292F29] outline-none focus:border-primary"
         >
           <option value="all">Todos os lotes</option>
           {batches.map((b) => (
@@ -558,14 +579,14 @@ export default function CostsManager({ scope = 'all' }: { scope?: CostsScope }) 
             value={dateStart}
             onChange={(e) => setDateStart(e.target.value)}
             aria-label="Data inicial"
-            className="w-full rounded-xl border border-[#E3E9F5] bg-white px-2.5 py-2 text-xs text-[#3A4256] outline-none focus:border-primary"
+            className="h-9 w-full rounded-lg border border-[#E5E8E2] bg-white px-2.5 text-xs tabular-nums text-[#292F29] outline-none focus:border-primary"
           />
           <input
             type="date"
             value={dateEnd}
             onChange={(e) => setDateEnd(e.target.value)}
             aria-label="Data final"
-            className="w-full rounded-xl border border-[#E3E9F5] bg-white px-2.5 py-2 text-xs text-[#3A4256] outline-none focus:border-primary"
+            className="h-9 w-full rounded-lg border border-[#E5E8E2] bg-white px-2.5 text-xs tabular-nums text-[#292F29] outline-none focus:border-primary"
           />
         </div>
       </div>
@@ -590,7 +611,7 @@ export default function CostsManager({ scope = 'all' }: { scope?: CostsScope }) 
             type="button"
             onClick={() => void fetchRecords(records.length, true)}
             disabled={loadingMore}
-            className="rounded-xl border border-[#E3E9F5] bg-white px-5 py-2 text-sm font-semibold text-[#5F5E73] hover:bg-[#F4F7FE] disabled:opacity-60"
+            className="rounded-xl border border-[#E5E8E2] bg-white px-5 py-2 text-sm font-semibold text-[#737B72] hover:bg-[#EDF2E8] disabled:opacity-60"
           >
             {loadingMore ? 'A carregar…' : 'Carregar custos anteriores'}
           </button>
@@ -601,12 +622,12 @@ export default function CostsManager({ scope = 'all' }: { scope?: CostsScope }) 
       {modalOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4 backdrop-blur-[1px]">
           <div className="max-h-[92vh] w-full max-w-xl overflow-y-auto rounded-[20px] bg-white p-6 shadow-xl">
-            <div className="flex items-start justify-between gap-3 border-b border-[#EDF1FB] pb-4">
+            <div className="flex items-start justify-between gap-3 border-b border-[#E5E8E2] pb-4">
               <div>
-                <h2 className="text-lg font-bold text-[#3A4256]">
+                <h2 className="text-lg font-bold text-[#292F29]">
                   {editingId ? 'Editar registo de custo' : 'Novo registo de custo'}
                 </h2>
-                <p className="mt-0.5 text-xs text-[#6B7488]">
+                <p className="mt-0.5 text-xs text-[#737B72]">
                   Associe o custo a um lote ou registe como despesa geral da exploração.
                 </p>
               </div>
@@ -614,7 +635,7 @@ export default function CostsManager({ scope = 'all' }: { scope?: CostsScope }) 
                 type="button"
                 onClick={() => setModalOpen(false)}
                 aria-label="Fechar janela"
-                className="rounded-lg p-1.5 text-[#6B7488] hover:bg-[#F4F7FE]"
+                className="rounded-lg p-1.5 text-[#737B72] hover:bg-[#EDF2E8]"
               >
                 <X className="h-5 w-5" />
               </button>
@@ -622,23 +643,23 @@ export default function CostsManager({ scope = 'all' }: { scope?: CostsScope }) 
 
             <form onSubmit={handleSubmit} className="mt-5 space-y-4">
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-                <label className="block text-sm font-medium text-[#3A4256]">
+                <label className="block text-sm font-medium text-[#292F29]">
                   Data
                   <input
                     type="date"
                     required
                     value={form.record_date}
                     onChange={(e) => setForm((f) => ({ ...f, record_date: e.target.value }))}
-                    className="mt-1 w-full rounded-xl border border-[#E3E9F5] bg-white px-3 py-2 text-sm outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
+                    className="mt-1 w-full rounded-xl border border-[#E5E8E2] bg-white px-3 py-2 text-sm outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
                   />
                 </label>
 
-                <label className="block text-sm font-medium text-[#3A4256]">
+                <label className="block text-sm font-medium text-[#292F29]">
                   Categoria
                   <select
                     value={form.cost_type}
                     onChange={(e) => setForm((f) => ({ ...f, cost_type: e.target.value }))}
-                    className="mt-1 w-full rounded-xl border border-[#E3E9F5] bg-white px-3 py-2 text-sm outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
+                    className="mt-1 w-full rounded-xl border border-[#E5E8E2] bg-white px-3 py-2 text-sm outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
                   >
                     {Object.entries(COST_CATEGORIES).map(([k, c]) => (
                       <option key={k} value={k}>
@@ -648,12 +669,12 @@ export default function CostsManager({ scope = 'all' }: { scope?: CostsScope }) 
                   </select>
                 </label>
 
-                <label className="block text-sm font-medium text-[#3A4256]">
+                <label className="block text-sm font-medium text-[#292F29]">
                   Lote associado
                   <select
                     value={form.batch_id}
                     onChange={(e) => setForm((f) => ({ ...f, batch_id: e.target.value }))}
-                    className="mt-1 w-full rounded-xl border border-[#E3E9F5] bg-white px-3 py-2 text-sm outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
+                    className="mt-1 w-full rounded-xl border border-[#E5E8E2] bg-white px-3 py-2 text-sm outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
                   >
                     <option value="">Geral da exploração</option>
                     {batches.map((b) => (
@@ -666,7 +687,7 @@ export default function CostsManager({ scope = 'all' }: { scope?: CostsScope }) 
               </div>
 
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-                <label className="block text-sm font-medium text-[#3A4256] sm:col-span-2">
+                <label className="block text-sm font-medium text-[#292F29] sm:col-span-2">
                   Descrição
                   <input
                     type="text"
@@ -675,7 +696,7 @@ export default function CostsManager({ scope = 'all' }: { scope?: CostsScope }) 
                     value={form.description}
                     onChange={(e) => setForm((f) => ({ ...f, description: e.target.value }))}
                     placeholder="Escolha uma sugestão ou escreva a descrição..."
-                    className="mt-1 w-full rounded-xl border border-[#E3E9F5] bg-white px-3 py-2 text-sm outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
+                    className="mt-1 w-full rounded-xl border border-[#E5E8E2] bg-white px-3 py-2 text-sm outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
                   />
                   <datalist id="cost-description-suggestions">
                     {(COST_CATEGORIES[form.cost_type]?.suggestions || []).map((item) => (
@@ -684,7 +705,7 @@ export default function CostsManager({ scope = 'all' }: { scope?: CostsScope }) 
                   </datalist>
                 </label>
 
-                <label className="block text-sm font-medium text-[#3A4256]">
+                <label className="block text-sm font-medium text-[#292F29]">
                   Valor (MZN)
                   <input
                     type="number"
@@ -694,30 +715,30 @@ export default function CostsManager({ scope = 'all' }: { scope?: CostsScope }) 
                     value={form.amount}
                     onChange={(e) => setForm((f) => ({ ...f, amount: e.target.value }))}
                     placeholder="0.00"
-                    className="mt-1 w-full rounded-xl border border-[#E3E9F5] bg-white px-3 py-2 text-sm outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
+                    className="mt-1 w-full rounded-xl border border-[#E5E8E2] bg-white px-3 py-2 text-sm outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
                   />
                 </label>
               </div>
 
-              <label className="block text-sm font-medium text-[#3A4256]">
+              <label className="block text-sm font-medium text-[#292F29]">
                 Fornecedor (opcional)
                 <input
                   type="text"
                   value={form.supplier_name}
                   onChange={(e) => setForm((f) => ({ ...f, supplier_name: e.target.value }))}
                   placeholder="Nome do fornecedor ou prestador"
-                  className="mt-1 w-full rounded-xl border border-[#E3E9F5] bg-white px-3 py-2 text-sm outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
+                  className="mt-1 w-full rounded-xl border border-[#E5E8E2] bg-white px-3 py-2 text-sm outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
                 />
               </label>
 
-              <label className="block text-sm font-medium text-[#3A4256]">
+              <label className="block text-sm font-medium text-[#292F29]">
                 Notas
                 <textarea
                   rows={2}
                   value={form.notes}
                   onChange={(e) => setForm((f) => ({ ...f, notes: e.target.value }))}
                   placeholder="Número de fatura, referência de pagamento..."
-                  className="mt-1 w-full rounded-xl border border-[#E3E9F5] bg-white px-3 py-2 text-sm outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
+                  className="mt-1 w-full rounded-xl border border-[#E5E8E2] bg-white px-3 py-2 text-sm outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
                 />
               </label>
 
@@ -731,7 +752,7 @@ export default function CostsManager({ scope = 'all' }: { scope?: CostsScope }) 
                 <button
                   type="button"
                   onClick={() => setModalOpen(false)}
-                  className="rounded-xl border border-[#E3E9F5] px-4 py-2.5 text-sm font-semibold text-[#6B7488] hover:bg-[#F4F7FE]"
+                  className="rounded-xl border border-[#E5E8E2] px-4 py-2.5 text-sm font-semibold text-[#737B72] hover:bg-[#EDF2E8]"
                 >
                   Cancelar
                 </button>

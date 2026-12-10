@@ -66,6 +66,16 @@ export function getSystemWialonFallback(purpose: WialonAccountPurpose): Omit<Res
   }
 }
 
+/**
+ * A conta Wialon "de sistema" (variáveis de ambiente) só pode servir a exploração dona da plataforma
+ * (HULAAGRO_FARM_ID). Cada cliente tem de ter o seu próprio token em wialon_accounts; sem isto,
+ * um cliente sem conta configurada passaria a ver as viaturas e sensores de outras contas.
+ */
+export function isSystemFallbackAllowed(farmId: string) {
+  const ownerFarmId = process.env.HULAAGRO_FARM_ID?.trim()
+  return Boolean(ownerFarmId) && farmId === ownerFarmId
+}
+
 export async function resolveFarmWialonAccount(
   admin: ReturnType<typeof getAdmin>,
   farmId: string,
@@ -90,7 +100,7 @@ export async function resolveFarmWialonAccount(
   }
 
   if (error && isMissingWialonTable(error)) {
-    const fallback = getSystemWialonFallback(purpose)
+    const fallback = isSystemFallbackAllowed(farmId) ? getSystemWialonFallback(purpose) : null
     return {
       migrationRequired: true,
       resolved: fallback
@@ -115,7 +125,7 @@ export async function resolveFarmWialonAccount(
     }
   }
 
-  const fallback = getSystemWialonFallback(purpose)
+  const fallback = isSystemFallbackAllowed(farmId) ? getSystemWialonFallback(purpose) : null
   return {
     migrationRequired: false,
     resolved: fallback

@@ -221,7 +221,7 @@ export default function PayrollPage() {
   }, [records])
 
   const columns = [
-    { key: 'employee_name', label: 'Funcionário', render: (v: string | null) => <span className="font-semibold text-[#3A4256]">{v || '—'}</span> },
+    { key: 'employee_name', label: 'Funcionário', render: (v: string | null) => <span className="font-semibold text-[#292F29]">{v || '—'}</span> },
     {
       key: 'pay_period_start',
       label: 'Período',
@@ -229,7 +229,7 @@ export default function PayrollPage() {
         `${v ? new Date(`${v.slice(0, 10)}T00:00:00`).toLocaleDateString('pt-MZ') : '—'} → ${row.pay_period_end ? new Date(`${row.pay_period_end.slice(0, 10)}T00:00:00`).toLocaleDateString('pt-MZ') : '—'}`,
     },
     { key: 'base_salary', label: 'Base', render: (v: number, row: PayrollRecord) => formatMoney(v, row.currency || 'MZN') },
-    { key: 'net_salary', label: 'Líquido', render: (v: number, row: PayrollRecord) => <strong className="text-[#3A4256]">{formatMoney(v, row.currency || 'MZN')}</strong> },
+    { key: 'net_salary', label: 'Líquido', render: (v: number, row: PayrollRecord) => <strong className="text-[#292F29]">{formatMoney(v, row.currency || 'MZN')}</strong> },
     {
       key: 'status',
       label: 'Estado',
@@ -258,21 +258,21 @@ export default function PayrollPage() {
 
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
         <div className="rounded-[20px] bg-white p-4 shadow-card">
-          <div className="flex items-center justify-between text-xs font-semibold text-[#6B7488]">
+          <div className="flex items-center justify-between text-xs font-semibold text-[#737B72]">
             <span>Lançamentos</span>
-            <Wallet className="h-4 w-4 text-[#2FB394]" />
+            <Wallet className="h-4 w-4 text-[#34472D]" />
           </div>
-          <p className="mt-2 text-2xl font-bold text-[#3A4256]">{stats.count}</p>
+          <p className="mt-2 text-2xl font-bold text-[#292F29]">{stats.count}</p>
         </div>
         <div className="rounded-[20px] bg-white p-4 shadow-card">
-          <div className="flex items-center justify-between text-xs font-semibold text-[#6B7488]">
+          <div className="flex items-center justify-between text-xs font-semibold text-[#737B72]">
             <span>Total pago</span>
             <CheckCircle2 className="h-4 w-4 text-emerald-600" />
           </div>
           <p className="mt-2 text-xl font-bold text-emerald-700">{formatMoney(stats.totalPaid)}</p>
         </div>
         <div className="rounded-[20px] bg-white p-4 shadow-card">
-          <div className="flex items-center justify-between text-xs font-semibold text-[#6B7488]">
+          <div className="flex items-center justify-between text-xs font-semibold text-[#737B72]">
             <span>Pendente de pagamento</span>
             <Clock3 className="h-4 w-4 text-amber-600" />
           </div>
@@ -282,10 +282,10 @@ export default function PayrollPage() {
 
       <div className="grid grid-cols-1 gap-3 rounded-[20px] bg-white p-4 shadow-card md:grid-cols-2">
         <div className="relative">
-          <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#6B7488]" />
-          <input type="text" value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Pesquisar funcionário..." className="w-full rounded-xl border border-[#E3E9F5] bg-white py-2 pl-9 pr-3 text-sm text-[#3A4256] outline-none focus:border-primary" />
+          <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#737B72]" />
+          <input type="text" value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Pesquisar funcionário..." className="w-full rounded-xl border border-[#E5E8E2] bg-white py-2 pl-9 pr-3 text-sm text-[#292F29] outline-none focus:border-primary" />
         </div>
-        <select value={statusFilter} onChange={(e) => setStatusFilter(e.target.value as 'all' | PayrollStatus)} aria-label="Filtrar por estado" className="w-full rounded-xl border border-[#E3E9F5] bg-white px-3 py-2 text-sm text-[#3A4256] outline-none focus:border-primary">
+        <select value={statusFilter} onChange={(e) => setStatusFilter(e.target.value as 'all' | PayrollStatus)} aria-label="Filtrar por estado" className="w-full rounded-xl border border-[#E5E8E2] bg-white px-3 py-2 text-sm text-[#292F29] outline-none focus:border-primary">
           <option value="all">Todos os estados</option>
           {Object.entries(STATUS_META).map(([k, m]) => <option key={k} value={k}>{m.label}</option>)}
         </select>
@@ -298,13 +298,13 @@ export default function PayrollPage() {
       {modalOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4 backdrop-blur-[1px]">
           <div className="max-h-[92vh] w-full max-w-xl overflow-y-auto rounded-[20px] bg-white p-6 shadow-xl">
-            <div className="flex items-start justify-between gap-3 border-b border-[#EDF1FB] pb-4">
-              <h2 className="text-lg font-bold text-[#3A4256]">{editingId ? 'Editar pagamento' : 'Novo pagamento salarial'}</h2>
-              <button type="button" onClick={() => setModalOpen(false)} aria-label="Fechar" className="rounded-lg p-1.5 text-[#6B7488] hover:bg-[#F4F7FE]"><X className="h-5 w-5" /></button>
+            <div className="flex items-start justify-between gap-3 border-b border-[#E5E8E2] pb-4">
+              <h2 className="text-lg font-bold text-[#292F29]">{editingId ? 'Editar pagamento' : 'Novo pagamento salarial'}</h2>
+              <button type="button" onClick={() => setModalOpen(false)} aria-label="Fechar" className="rounded-lg p-1.5 text-[#737B72] hover:bg-[#EDF2E8]"><X className="h-5 w-5" /></button>
             </div>
             <form onSubmit={handleSubmit} className="mt-5 space-y-4">
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                <label className="block text-sm font-medium text-[#3A4256]">
+                <label className="block text-sm font-medium text-[#292F29]">
                   Funcionário
                   <select
                     required
@@ -317,57 +317,57 @@ export default function PayrollPage() {
                         base_salary: !editingId && emp?.salary_base != null ? String(emp.salary_base) : f.base_salary,
                       }))
                     }}
-                    className="mt-1 w-full rounded-xl border border-[#E3E9F5] bg-white px-3 py-2 text-sm outline-none focus:border-primary"
+                    className="mt-1 w-full rounded-xl border border-[#E5E8E2] bg-white px-3 py-2 text-sm outline-none focus:border-primary"
                   >
                     <option value="">Selecione o funcionário…</option>
                     {employees.map((e) => <option key={e.id} value={e.id}>{e.employee_name}</option>)}
                   </select>
                 </label>
-                <label className="block text-sm font-medium text-[#3A4256]">
+                <label className="block text-sm font-medium text-[#292F29]">
                   Estado
-                  <select value={form.status} onChange={(e) => setForm((f) => ({ ...f, status: e.target.value as PayrollStatus }))} className="mt-1 w-full rounded-xl border border-[#E3E9F5] bg-white px-3 py-2 text-sm outline-none focus:border-primary">
+                  <select value={form.status} onChange={(e) => setForm((f) => ({ ...f, status: e.target.value as PayrollStatus }))} className="mt-1 w-full rounded-xl border border-[#E5E8E2] bg-white px-3 py-2 text-sm outline-none focus:border-primary">
                     {Object.entries(STATUS_META).map(([k, m]) => <option key={k} value={k}>{m.label}</option>)}
                   </select>
                 </label>
               </div>
 
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-                <label className="block text-sm font-medium text-[#3A4256]">
+                <label className="block text-sm font-medium text-[#292F29]">
                   Início do período
-                  <input type="date" required value={form.pay_period_start} onChange={(e) => setForm((f) => ({ ...f, pay_period_start: e.target.value }))} className="mt-1 w-full rounded-xl border border-[#E3E9F5] px-3 py-2 text-sm outline-none focus:border-primary" />
+                  <input type="date" required value={form.pay_period_start} onChange={(e) => setForm((f) => ({ ...f, pay_period_start: e.target.value }))} className="mt-1 w-full rounded-xl border border-[#E5E8E2] px-3 py-2 text-sm outline-none focus:border-primary" />
                 </label>
-                <label className="block text-sm font-medium text-[#3A4256]">
+                <label className="block text-sm font-medium text-[#292F29]">
                   Fim do período
-                  <input type="date" required value={form.pay_period_end} onChange={(e) => setForm((f) => ({ ...f, pay_period_end: e.target.value }))} className="mt-1 w-full rounded-xl border border-[#E3E9F5] px-3 py-2 text-sm outline-none focus:border-primary" />
+                  <input type="date" required value={form.pay_period_end} onChange={(e) => setForm((f) => ({ ...f, pay_period_end: e.target.value }))} className="mt-1 w-full rounded-xl border border-[#E5E8E2] px-3 py-2 text-sm outline-none focus:border-primary" />
                 </label>
-                <label className="block text-sm font-medium text-[#3A4256]">
+                <label className="block text-sm font-medium text-[#292F29]">
                   Data de pagamento
-                  <input type="date" value={form.payment_date} onChange={(e) => setForm((f) => ({ ...f, payment_date: e.target.value }))} className="mt-1 w-full rounded-xl border border-[#E3E9F5] px-3 py-2 text-sm outline-none focus:border-primary" />
+                  <input type="date" value={form.payment_date} onChange={(e) => setForm((f) => ({ ...f, payment_date: e.target.value }))} className="mt-1 w-full rounded-xl border border-[#E5E8E2] px-3 py-2 text-sm outline-none focus:border-primary" />
                 </label>
               </div>
 
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-4">
-                <label className="block text-sm font-medium text-[#3A4256]">
+                <label className="block text-sm font-medium text-[#292F29]">
                   Salário base
-                  <input type="number" min={0} step="0.01" required value={form.base_salary} onChange={(e) => setForm((f) => ({ ...f, base_salary: e.target.value }))} className="mt-1 w-full rounded-xl border border-[#E3E9F5] px-3 py-2 text-sm outline-none focus:border-primary" />
+                  <input type="number" min={0} step="0.01" required value={form.base_salary} onChange={(e) => setForm((f) => ({ ...f, base_salary: e.target.value }))} className="mt-1 w-full rounded-xl border border-[#E5E8E2] px-3 py-2 text-sm outline-none focus:border-primary" />
                 </label>
-                <label className="block text-sm font-medium text-[#3A4256]">
+                <label className="block text-sm font-medium text-[#292F29]">
                   Bónus
-                  <input type="number" min={0} step="0.01" value={form.bonuses} onChange={(e) => setForm((f) => ({ ...f, bonuses: e.target.value }))} className="mt-1 w-full rounded-xl border border-[#E3E9F5] px-3 py-2 text-sm outline-none focus:border-primary" />
+                  <input type="number" min={0} step="0.01" value={form.bonuses} onChange={(e) => setForm((f) => ({ ...f, bonuses: e.target.value }))} className="mt-1 w-full rounded-xl border border-[#E5E8E2] px-3 py-2 text-sm outline-none focus:border-primary" />
                 </label>
-                <label className="block text-sm font-medium text-[#3A4256]">
+                <label className="block text-sm font-medium text-[#292F29]">
                   Descontos
-                  <input type="number" min={0} step="0.01" value={form.deductions} onChange={(e) => setForm((f) => ({ ...f, deductions: e.target.value }))} className="mt-1 w-full rounded-xl border border-[#E3E9F5] px-3 py-2 text-sm outline-none focus:border-primary" />
+                  <input type="number" min={0} step="0.01" value={form.deductions} onChange={(e) => setForm((f) => ({ ...f, deductions: e.target.value }))} className="mt-1 w-full rounded-xl border border-[#E5E8E2] px-3 py-2 text-sm outline-none focus:border-primary" />
                 </label>
                 <div className="flex flex-col justify-end">
-                  <span className="text-xs font-medium text-[#6B7488]">Líquido</span>
-                  <div className="mt-1 rounded-xl border border-[#E3E9F5] bg-[#F8FAFF] px-3 py-2 text-sm font-bold text-[#3A4256]">{formatMoney(netPreview)}</div>
+                  <span className="text-xs font-medium text-[#737B72]">Líquido</span>
+                  <div className="mt-1 rounded-xl border border-[#E5E8E2] bg-[#F8F9F6] px-3 py-2 text-sm font-bold text-[#292F29]">{formatMoney(netPreview)}</div>
                 </div>
               </div>
 
               {!editingId && (
-                <label className="flex items-center gap-2 rounded-xl border border-[#E3E9F5] bg-[#F8FAFF] p-3 text-sm font-medium text-[#3A4256]">
-                  <input type="checkbox" checked={form.record_in_costs} onChange={(e) => setForm((f) => ({ ...f, record_in_costs: e.target.checked }))} className="h-4 w-4 rounded border-[#D5DDEE]" />
+                <label className="flex items-center gap-2 rounded-xl border border-[#E5E8E2] bg-[#F8F9F6] p-3 text-sm font-medium text-[#292F29]">
+                  <input type="checkbox" checked={form.record_in_costs} onChange={(e) => setForm((f) => ({ ...f, record_in_costs: e.target.checked }))} className="h-4 w-4 rounded border-[#E5E8E2]" />
                   Lançar automaticamente também em Custos (Mão de Obra)
                 </label>
               )}
@@ -375,7 +375,7 @@ export default function PayrollPage() {
               {formError && <p role="alert" className="rounded-xl bg-red-50 px-3 py-2.5 text-sm text-red-700">{formError}</p>}
 
               <div className="flex flex-col-reverse gap-2 pt-2 sm:flex-row sm:justify-end">
-                <button type="button" onClick={() => setModalOpen(false)} className="rounded-xl border border-[#E3E9F5] px-4 py-2.5 text-sm font-semibold text-[#6B7488] hover:bg-[#F4F7FE]">Cancelar</button>
+                <button type="button" onClick={() => setModalOpen(false)} className="rounded-xl border border-[#E5E8E2] px-4 py-2.5 text-sm font-semibold text-[#737B72] hover:bg-[#EDF2E8]">Cancelar</button>
                 <button type="submit" disabled={saving} className="rounded-xl bg-primary px-5 py-2.5 text-sm font-semibold text-white hover:bg-brand-hover disabled:opacity-60">
                   {saving ? 'A guardar…' : editingId ? 'Guardar alterações' : 'Registar pagamento'}
                 </button>

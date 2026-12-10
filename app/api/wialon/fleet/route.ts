@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import { getAuthenticatedFarmContext } from '@/lib/ai/farm-data'
 import { getAdmin } from '@/lib/batches/server'
 import { resolveFarmWialonAccount } from '@/lib/environment/wialon-farm'
-import { getWialonFleetData } from '@/lib/wialon'
+import { getFarmFleet } from '@/lib/wialon-farm-fleet'
 
 export const dynamic = 'force-dynamic'
 
@@ -21,7 +21,7 @@ export async function GET(request: NextRequest) {
     }
 
     const refresh = request.nextUrl.searchParams.get('refresh') === '1'
-    const data = await getWialonFleetData(refresh, { token: resolved.token, host: resolved.host })
+    const data = await getFarmFleet(getAdmin(), farmId, resolved, refresh)
     return NextResponse.json({ ok: true, accountLabel: resolved.accountLabel, ...data })
   } catch (error) {
     console.error('[Fleet] GET /api/wialon/fleet:', error)

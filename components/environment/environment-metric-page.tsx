@@ -19,6 +19,7 @@ import CRUDTable from '@/components/crud/crud-table'
 import ConfirmDialog from '@/components/crud/confirm-dialog'
 import PageHeader from '@/components/common/page-header'
 import { CLIENT_PAGE_SIZE, getClientJson, invalidateClientData, pagedEndpoint } from '@/lib/client-data'
+import { evaluateCriticalReading } from '@/lib/environment/thresholds'
 import type { WialonSensor, WialonUnit } from '@/lib/wialon-types'
 
 export type EnvironmentMetricKind = 'temperature' | 'humidity' | 'ventilation' | 'energy'
@@ -208,6 +209,14 @@ export default function EnvironmentMetricPage({ kind }: { kind: EnvironmentMetri
         const allMappings = Array.isArray(wialonRes.mappings) ? wialonRes.mappings : []
         setWialonMappings(allMappings.filter((m: FacilitySensorMapping) => m.sensor_type === kind))
         setWialonUnits(Array.isArray(wialonRes.units) ? wialonRes.units : [])
+        if ((wialonRes.autoRecorded ?? 0) > 0 || (wialonRes.alertsCreated ?? 0) > 0) {
+          invalidateClientData('/api/environmental-monitoring')
+          invalidateClientData('/api/alerts')
+          void fetchRecords()
+          if ((wialonRes.alertsCreated ?? 0) > 0) {
+            setSyncNotice(`Detetada leitura crítica: ${wialonRes.autoRecorded ?? 0} registo(s) gravado(s) e ${wialonRes.alertsCreated} alerta(s) crítico(s) gerado(s) automaticamente.`)
+          }
+        }
       }
     } catch {
       // Auxiliary lookups are non-blocking
@@ -427,10 +436,10 @@ export default function EnvironmentMetricPage({ kind }: { kind: EnvironmentMetri
         label: 'Data / Hora',
         render: (value: string, row: EnvironmentalRecord) => (
           <div>
-            <p className="font-medium text-[#3A4256]">
+            <p className="font-medium text-[#292F29]">
               {value ? new Date(`${value.slice(0, 10)}T00:00:00`).toLocaleDateString('pt-MZ') : '—'}
             </p>
-            {row.record_time && <p className="text-xs text-[#6B7488]">{row.record_time.slice(0, 5)}</p>}
+            {row.record_time && <p className="text-xs text-[#737B72]">{row.record_time.slice(0, 5)}</p>}
           </div>
         ),
       },
@@ -439,8 +448,8 @@ export default function EnvironmentMetricPage({ kind }: { kind: EnvironmentMetri
         label: 'Lote / Galpão',
         render: (value: string | null, row: EnvironmentalRecord) => (
           <div>
-            <p className="font-semibold text-[#3A4256]">{value || 'Geral da exploração'}</p>
-            {row.facility_location && <p className="text-xs text-[#6B7488]">{row.facility_location}</p>}
+            <p className="font-semibold text-[#292F29]">{value || 'Geral da exploração'}</p>
+            {row.facility_location && <p className="text-xs text-[#737B72]">{row.facility_location}</p>}
           </div>
         ),
       },
@@ -452,7 +461,7 @@ export default function EnvironmentMetricPage({ kind }: { kind: EnvironmentMetri
         {
           key: 'temperature',
           label: 'Temperatura',
-          render: (v: number | null) => (v != null ? <strong className="text-[#3A4256]">{v} °C</strong> : '—'),
+          render: (v: number | null) => (v != null ? <strong className="text-[#292F29]">{v} °C</strong> : '—'),
         },
         { key: 'humidity', label: 'Humidade', render: (v: number | null) => (v != null ? `${v} %` : '—') },
         { key: 'ventilation_status', label: 'Ventilação' },
@@ -478,7 +487,7 @@ export default function EnvironmentMetricPage({ kind }: { kind: EnvironmentMetri
         {
           key: 'humidity',
           label: 'Humidade',
-          render: (v: number | null) => (v != null ? <strong className="text-[#3A4256]">{v} %</strong> : '—'),
+          render: (v: number | null) => (v != null ? <strong className="text-[#292F29]">{v} %</strong> : '—'),
         },
         { key: 'temperature', label: 'Temperatura', render: (v: number | null) => (v != null ? `${v} °C` : '—') },
         { key: 'air_quality', label: 'Qualidade do ar' },
@@ -504,7 +513,7 @@ export default function EnvironmentMetricPage({ kind }: { kind: EnvironmentMetri
         {
           key: 'ventilation_status',
           label: 'Estado da ventilação',
-          render: (v: string | null) => (v ? <strong className="text-[#3A4256]">{v}</strong> : '—'),
+          render: (v: string | null) => (v ? <strong className="text-[#292F29]">{v}</strong> : '—'),
         },
         { key: 'temperature', label: 'Temperatura', render: (v: number | null) => (v != null ? `${v} °C` : '—') },
         { key: 'humidity', label: 'Humidade', render: (v: number | null) => (v != null ? `${v} %` : '—') },
@@ -516,7 +525,7 @@ export default function EnvironmentMetricPage({ kind }: { kind: EnvironmentMetri
       {
         key: 'energy_consumption',
         label: 'Consumo energético',
-        render: (v: number | null) => (v != null ? <strong className="text-[#3A4256]">{v} kWh</strong> : '—'),
+        render: (v: number | null) => (v != null ? <strong className="text-[#292F29]">{v} kWh</strong> : '—'),
       },
       { key: 'notes', label: 'Observações' },
     ]
@@ -552,7 +561,7 @@ export default function EnvironmentMetricPage({ kind }: { kind: EnvironmentMetri
             onClick={() => openCreateModal()}
             className={`inline-flex items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold transition-colors ${
               kind === 'temperature' || kind === 'humidity'
-                ? 'border border-[#E3E9F5] bg-white text-[#3A4256] hover:bg-[#F4F7FE]'
+                ? 'border border-[#E5E8E2] bg-white text-[#292F29] hover:bg-[#EDF2E8]'
                 : 'bg-primary text-white shadow-sm hover:bg-brand-hover'
             }`}
           >
@@ -580,33 +589,33 @@ export default function EnvironmentMetricPage({ kind }: { kind: EnvironmentMetri
       )}
 
       {/* Navegação rápida para todas as áreas de Ambiência */}
-      <div className="flex flex-wrap items-center gap-2 rounded-2xl border border-[#E3E9F5] bg-white px-4 py-3 text-xs">
-        <span className="font-semibold text-[#6B7488]">Áreas de Ambiência:</span>
-        <Link href="/modules/environment/wialon" className="inline-flex items-center gap-1.5 rounded-lg bg-[#F4F7FE] px-2.5 py-1.5 font-medium text-[#3A4256] hover:bg-[#E3E9F5]">
-          <Wifi className="h-3.5 w-3.5 text-[#2FB394]" />
+      <div className="flex flex-wrap items-center gap-2 rounded-2xl border border-[#E5E8E2] bg-white px-4 py-3 text-xs">
+        <span className="font-semibold text-[#737B72]">Áreas de Ambiência:</span>
+        <Link href="/modules/environment/wialon" className="inline-flex items-center gap-1.5 rounded-lg bg-[#F8F9F6] px-2.5 py-1.5 font-medium text-[#292F29] hover:bg-[#EDF2E8]">
+          <Wifi className="h-3.5 w-3.5 text-[#34472D]" />
           Sensores Wialon
         </Link>
         {kind !== 'temperature' && (
-          <Link href="/modules/environment/temperature" className="inline-flex items-center gap-1.5 rounded-lg bg-[#F4F7FE] px-2.5 py-1.5 font-medium text-[#3A4256] hover:bg-[#E3E9F5]">
-            <Thermometer className="h-3.5 w-3.5 text-[#2FB394]" />
+          <Link href="/modules/environment/temperature" className="inline-flex items-center gap-1.5 rounded-lg bg-[#F8F9F6] px-2.5 py-1.5 font-medium text-[#292F29] hover:bg-[#EDF2E8]">
+            <Thermometer className="h-3.5 w-3.5 text-[#34472D]" />
             Temperatura
           </Link>
         )}
         {kind !== 'humidity' && (
-          <Link href="/modules/environment/humidity" className="inline-flex items-center gap-1.5 rounded-lg bg-[#F4F7FE] px-2.5 py-1.5 font-medium text-[#3A4256] hover:bg-[#E3E9F5]">
-            <Droplets className="h-3.5 w-3.5 text-[#2FB394]" />
+          <Link href="/modules/environment/humidity" className="inline-flex items-center gap-1.5 rounded-lg bg-[#F8F9F6] px-2.5 py-1.5 font-medium text-[#292F29] hover:bg-[#EDF2E8]">
+            <Droplets className="h-3.5 w-3.5 text-[#34472D]" />
             Humidade
           </Link>
         )}
         {kind !== 'ventilation' && (
-          <Link href="/modules/environment/ventilation" className="inline-flex items-center gap-1.5 rounded-lg bg-[#F4F7FE] px-2.5 py-1.5 font-medium text-[#3A4256] hover:bg-[#E3E9F5]">
-            <Fan className="h-3.5 w-3.5 text-[#2FB394]" />
+          <Link href="/modules/environment/ventilation" className="inline-flex items-center gap-1.5 rounded-lg bg-[#F8F9F6] px-2.5 py-1.5 font-medium text-[#292F29] hover:bg-[#EDF2E8]">
+            <Fan className="h-3.5 w-3.5 text-[#34472D]" />
             Ventilação
           </Link>
         )}
         {kind !== 'energy' && (
-          <Link href="/modules/environment/energy" className="inline-flex items-center gap-1.5 rounded-lg bg-[#F4F7FE] px-2.5 py-1.5 font-medium text-[#3A4256] hover:bg-[#E3E9F5]">
-            <Zap className="h-3.5 w-3.5 text-[#2FB394]" />
+          <Link href="/modules/environment/energy" className="inline-flex items-center gap-1.5 rounded-lg bg-[#F8F9F6] px-2.5 py-1.5 font-medium text-[#292F29] hover:bg-[#EDF2E8]">
+            <Zap className="h-3.5 w-3.5 text-[#34472D]" />
             Energia
           </Link>
         )}
@@ -616,7 +625,7 @@ export default function EnvironmentMetricPage({ kind }: { kind: EnvironmentMetri
       {wialonMappings.length > 0 && (
         <section className="space-y-2.5">
           <div className="flex items-center justify-between">
-            <h2 className="text-sm font-bold text-[#3A4256]">Sensores Wialon ligados por galpão</h2>
+            <h2 className="text-sm font-bold text-[#292F29]">Sensores Wialon ligados por galpão</h2>
             <Link href="/modules/environment/wialon" className="text-xs font-semibold text-brand-ink hover:underline">
               Gerir sensores →
             </Link>
@@ -624,42 +633,44 @@ export default function EnvironmentMetricPage({ kind }: { kind: EnvironmentMetri
           <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
             {wialonMappings.map((m) => {
               const live = liveSensorByKey.get(`${m.wialon_unit_id}:${m.wialon_sensor_id}`)
-              const batchInFacility = batches.find((b) => b.facility_id === m.facility_id)
+              const numericVal = live?.sensor.value != null && Number.isFinite(Number(live.sensor.value)) ? Number(live.sensor.value) : null
+              const check = numericVal !== null ? evaluateCriticalReading(kind, numericVal, m.min_threshold, m.max_threshold) : null
+              const isCritical = Boolean(check?.critical)
               return (
-                <div key={m.id} className="flex items-center justify-between gap-3 rounded-2xl border border-[#E3E9F5] bg-white p-4 shadow-sm">
+                <div
+                  key={m.id}
+                  className={`flex items-center justify-between gap-3 rounded-xl border p-4 ${
+                    isCritical ? 'border-[#C65353]/40 bg-[#FBF2F1]/50' : 'border-[#E5E8E2] bg-white'
+                  }`}
+                >
                   <div className="min-w-0">
-                    <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#6B7488]">
-                      <Warehouse className="h-3 w-3 text-[#2FB394]" />
+                    <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#737B72]">
+                      <Warehouse className="h-3 w-3 text-[#637C45]" />
                       {m.facility_name || 'Galpão'}
                     </span>
-                    <p className="truncate text-sm font-bold text-[#3A4256]">{m.sensor_name}</p>
-                    <p className="text-[11px] text-[#6B7488]">
+                    <p className="truncate text-sm font-semibold text-[#292F29]">{m.sensor_name}</p>
+                    <p className="text-[11px] text-[#737B72]">
                       ID {m.wialon_unit_id}/{m.wialon_sensor_id}
+                      {check && check.min !== null && check.max !== null ? ` · Limite ${check.min}–${check.max}${m.unit_label || meta.unit}` : ''}
                     </p>
                   </div>
                   <div className="text-right">
-                    <p className="text-xl font-bold text-[#3A4256]">
+                    <p className={`text-xl font-semibold tabular-nums ${isCritical ? 'text-[#C65353]' : 'text-[#292F29]'}`}>
                       {live
                         ? live.sensor.formattedValue ?? (live.sensor.value == null ? '—' : String(live.sensor.value))
                         : '—'}
-                      <span className="ml-1 text-xs font-medium text-[#6B7488]">
+                      <span className="ml-1 text-xs font-medium text-[#737B72]">
                         {live?.sensor.unit || m.unit_label || meta.unit}
                       </span>
                     </p>
-                    {live?.sensor.value != null && (
-                      <button
-                        type="button"
-                        onClick={() =>
-                          openCreateModal({
-                            batchId: batchInFacility?.id,
-                            value: live.sensor.value,
-                            sensorLabel: `${m.facility_name || 'Galpão'} • ${m.sensor_name}`,
-                          })
-                        }
-                        className="mt-1 text-[11px] font-semibold text-[#2FB394] hover:underline"
+                    {numericVal !== null && (
+                      <span
+                        className={`mt-1 inline-flex items-center rounded-md px-2 py-0.5 text-[11px] font-semibold ${
+                          isCritical ? 'bg-[#FBF2F1] text-[#C65353]' : 'bg-[#EDF2E8] text-[#34472D]'
+                        }`}
                       >
-                        Registar leitura
-                      </button>
+                        {isCritical ? 'Crítico · alerta automático' : 'Monitorização automática'}
+                      </span>
                     )}
                   </div>
                 </div>
@@ -672,43 +683,43 @@ export default function EnvironmentMetricPage({ kind }: { kind: EnvironmentMetri
       {/* KPIs */}
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         <div className="rounded-[20px] bg-white p-4 shadow-card">
-          <div className="flex items-center justify-between text-xs font-semibold text-[#6B7488]">
+          <div className="flex items-center justify-between text-xs font-semibold text-[#737B72]">
             <span>Total de registos</span>
-            <Activity className="h-4 w-4 text-[#2FB394]" />
+            <Activity className="h-4 w-4 text-[#34472D]" />
           </div>
-          <p className="mt-2 text-2xl font-bold text-[#3A4256]">{records.length}</p>
+          <p className="mt-2 text-2xl font-bold text-[#292F29]">{records.length}</p>
         </div>
         <div className="rounded-[20px] bg-white p-4 shadow-card">
-          <p className="text-xs font-semibold text-[#6B7488]">{stats.primaryLabel}</p>
-          <p className="mt-2 truncate text-2xl font-bold text-[#3A4256]">{stats.primaryValue}</p>
+          <p className="text-xs font-semibold text-[#737B72]">{stats.primaryLabel}</p>
+          <p className="mt-2 truncate text-2xl font-bold text-[#292F29]">{stats.primaryValue}</p>
         </div>
         <div className="rounded-[20px] bg-white p-4 shadow-card">
-          <p className="text-xs font-semibold text-[#6B7488]">{stats.secondaryLabel}</p>
-          <p className="mt-2 truncate text-2xl font-bold text-[#2FB394]">{stats.secondaryValue}</p>
+          <p className="text-xs font-semibold text-[#737B72]">{stats.secondaryLabel}</p>
+          <p className="mt-2 truncate text-2xl font-bold text-[#34472D]">{stats.secondaryValue}</p>
         </div>
         <div className="rounded-[20px] bg-white p-4 shadow-card">
-          <p className="text-xs font-semibold text-[#6B7488]">Sensores Wialon</p>
-          <p className="mt-2 text-2xl font-bold text-[#3A4256]">{wialonMappings.length}</p>
+          <p className="text-xs font-semibold text-[#737B72]">Sensores Wialon</p>
+          <p className="mt-2 text-2xl font-bold text-[#292F29]">{wialonMappings.length}</p>
         </div>
       </div>
 
       {/* Filtros */}
       <div className="grid grid-cols-1 gap-3 rounded-[20px] bg-white p-4 shadow-card md:grid-cols-2">
         <div className="relative">
-          <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#6B7488]" />
+          <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#737B72]" />
           <input
             type="text"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Pesquisar por lote, galpão ou observações..."
-            className="w-full rounded-xl border border-[#E3E9F5] bg-white py-2 pl-9 pr-3 text-sm text-[#3A4256] outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
+            className="w-full rounded-xl border border-[#E5E8E2] bg-white py-2 pl-9 pr-3 text-sm text-[#292F29] outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
           />
         </div>
         <select
           value={batchFilter}
           onChange={(e) => setBatchFilter(e.target.value)}
           aria-label="Filtrar por lote"
-          className="w-full rounded-xl border border-[#E3E9F5] bg-white px-3 py-2 text-sm text-[#3A4256] outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
+          className="w-full rounded-xl border border-[#E5E8E2] bg-white px-3 py-2 text-sm text-[#292F29] outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
         >
           <option value="all">Todos os lotes</option>
           {batches.map((batch) => (
@@ -740,7 +751,7 @@ export default function EnvironmentMetricPage({ kind }: { kind: EnvironmentMetri
             type="button"
             onClick={() => void fetchRecords(records.length, true)}
             disabled={loadingMore}
-            className="rounded-xl border border-[#E3E9F5] bg-white px-5 py-2 text-sm font-semibold text-[#5F5E73] transition-colors hover:bg-[#F4F7FE] disabled:opacity-60"
+            className="rounded-xl border border-[#E5E8E2] bg-white px-5 py-2 text-sm font-semibold text-[#737B72] transition-colors hover:bg-[#EDF2E8] disabled:opacity-60"
           >
             {loadingMore ? 'A carregar…' : 'Carregar leituras anteriores'}
           </button>
@@ -751,12 +762,12 @@ export default function EnvironmentMetricPage({ kind }: { kind: EnvironmentMetri
       {modalOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4 backdrop-blur-[1px]">
           <div className="max-h-[92vh] w-full max-w-xl overflow-y-auto rounded-[20px] bg-white p-6 shadow-xl">
-            <div className="flex items-start justify-between gap-3 border-b border-[#EDF1FB] pb-4">
+            <div className="flex items-start justify-between gap-3 border-b border-[#E5E8E2] pb-4">
               <div>
-                <h2 className="text-lg font-bold text-[#3A4256]">
+                <h2 className="text-lg font-bold text-[#292F29]">
                   {editingId ? `Editar leitura de ${meta.title.toLowerCase()}` : `Registar leitura de ${meta.title.toLowerCase()}`}
                 </h2>
-                <p className="mt-0.5 text-xs text-[#6B7488]">
+                <p className="mt-0.5 text-xs text-[#737B72]">
                   Associe a leitura a um lote/galpão para acompanhar o histórico ambiental.
                 </p>
               </div>
@@ -764,7 +775,7 @@ export default function EnvironmentMetricPage({ kind }: { kind: EnvironmentMetri
                 type="button"
                 onClick={() => setModalOpen(false)}
                 aria-label="Fechar janela"
-                className="rounded-lg p-1.5 text-[#6B7488] hover:bg-[#F4F7FE]"
+                className="rounded-lg p-1.5 text-[#737B72] hover:bg-[#EDF2E8]"
               >
                 <X className="h-5 w-5" />
               </button>
@@ -772,33 +783,33 @@ export default function EnvironmentMetricPage({ kind }: { kind: EnvironmentMetri
 
             <form onSubmit={handleSubmit} className="mt-5 space-y-4">
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-                <label className="block text-sm font-medium text-[#3A4256]">
+                <label className="block text-sm font-medium text-[#292F29]">
                   Data
                   <input
                     type="date"
                     required
                     value={form.record_date}
                     onChange={(e) => setForm((f) => ({ ...f, record_date: e.target.value }))}
-                    className="mt-1 w-full rounded-xl border border-[#E3E9F5] bg-white px-3 py-2 text-sm outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
+                    className="mt-1 w-full rounded-xl border border-[#E5E8E2] bg-white px-3 py-2 text-sm outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
                   />
                 </label>
 
-                <label className="block text-sm font-medium text-[#3A4256]">
+                <label className="block text-sm font-medium text-[#292F29]">
                   Hora
                   <input
                     type="time"
                     value={form.record_time}
                     onChange={(e) => setForm((f) => ({ ...f, record_time: e.target.value }))}
-                    className="mt-1 w-full rounded-xl border border-[#E3E9F5] bg-white px-3 py-2 text-sm outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
+                    className="mt-1 w-full rounded-xl border border-[#E5E8E2] bg-white px-3 py-2 text-sm outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
                   />
                 </label>
 
-                <label className="block text-sm font-medium text-[#3A4256]">
+                <label className="block text-sm font-medium text-[#292F29]">
                   Lote / Galpão
                   <select
                     value={form.batch_id}
                     onChange={(e) => setForm((f) => ({ ...f, batch_id: e.target.value }))}
-                    className="mt-1 w-full rounded-xl border border-[#E3E9F5] bg-white px-3 py-2 text-sm outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
+                    className="mt-1 w-full rounded-xl border border-[#E5E8E2] bg-white px-3 py-2 text-sm outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
                   >
                     <option value="">Geral da exploração</option>
                     {batches.map((batch) => (
@@ -812,7 +823,7 @@ export default function EnvironmentMetricPage({ kind }: { kind: EnvironmentMetri
               </div>
 
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                <label className="block text-sm font-medium text-[#3A4256]">
+                <label className="block text-sm font-medium text-[#292F29]">
                   Temperatura (°C){kind === 'temperature' ? ' *' : ''}
                   <input
                     type="number"
@@ -821,11 +832,11 @@ export default function EnvironmentMetricPage({ kind }: { kind: EnvironmentMetri
                     value={form.temperature}
                     onChange={(e) => setForm((f) => ({ ...f, temperature: e.target.value }))}
                     placeholder="Ex: 26.5"
-                    className="mt-1 w-full rounded-xl border border-[#E3E9F5] bg-white px-3 py-2 text-sm outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
+                    className="mt-1 w-full rounded-xl border border-[#E5E8E2] bg-white px-3 py-2 text-sm outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
                   />
                 </label>
 
-                <label className="block text-sm font-medium text-[#3A4256]">
+                <label className="block text-sm font-medium text-[#292F29]">
                   Humidade (%){kind === 'humidity' ? ' *' : ''}
                   <input
                     type="number"
@@ -836,19 +847,19 @@ export default function EnvironmentMetricPage({ kind }: { kind: EnvironmentMetri
                     value={form.humidity}
                     onChange={(e) => setForm((f) => ({ ...f, humidity: e.target.value }))}
                     placeholder="Ex: 62"
-                    className="mt-1 w-full rounded-xl border border-[#E3E9F5] bg-white px-3 py-2 text-sm outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
+                    className="mt-1 w-full rounded-xl border border-[#E5E8E2] bg-white px-3 py-2 text-sm outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
                   />
                 </label>
               </div>
 
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                <label className="block text-sm font-medium text-[#3A4256]">
+                <label className="block text-sm font-medium text-[#292F29]">
                   Estado da ventilação{kind === 'ventilation' ? ' *' : ''}
                   <select
                     required={kind === 'ventilation'}
                     value={form.ventilation_status}
                     onChange={(e) => setForm((f) => ({ ...f, ventilation_status: e.target.value }))}
-                    className="mt-1 w-full rounded-xl border border-[#E3E9F5] bg-white px-3 py-2 text-sm outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
+                    className="mt-1 w-full rounded-xl border border-[#E5E8E2] bg-white px-3 py-2 text-sm outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
                   >
                     <option value="">Selecionar…</option>
                     {VENTILATION_OPTIONS.map((opt) => (
@@ -860,7 +871,7 @@ export default function EnvironmentMetricPage({ kind }: { kind: EnvironmentMetri
                 </label>
 
                 {kind === 'energy' ? (
-                  <label className="block text-sm font-medium text-[#3A4256]">
+                  <label className="block text-sm font-medium text-[#292F29]">
                     Consumo energético (kWh) *
                     <input
                       type="number"
@@ -870,16 +881,16 @@ export default function EnvironmentMetricPage({ kind }: { kind: EnvironmentMetri
                       value={form.energy_consumption}
                       onChange={(e) => setForm((f) => ({ ...f, energy_consumption: e.target.value }))}
                       placeholder="Ex: 145.5"
-                      className="mt-1 w-full rounded-xl border border-[#E3E9F5] bg-white px-3 py-2 text-sm outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
+                      className="mt-1 w-full rounded-xl border border-[#E5E8E2] bg-white px-3 py-2 text-sm outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
                     />
                   </label>
                 ) : (
-                  <label className="block text-sm font-medium text-[#3A4256]">
+                  <label className="block text-sm font-medium text-[#292F29]">
                     Qualidade do ar
                     <select
                       value={form.air_quality}
                       onChange={(e) => setForm((f) => ({ ...f, air_quality: e.target.value }))}
-                      className="mt-1 w-full rounded-xl border border-[#E3E9F5] bg-white px-3 py-2 text-sm outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
+                      className="mt-1 w-full rounded-xl border border-[#E5E8E2] bg-white px-3 py-2 text-sm outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
                     >
                       <option value="">Selecionar…</option>
                       {AIR_QUALITY_OPTIONS.map((opt) => (
@@ -892,14 +903,14 @@ export default function EnvironmentMetricPage({ kind }: { kind: EnvironmentMetri
                 )}
               </div>
 
-              <label className="block text-sm font-medium text-[#3A4256]">
+              <label className="block text-sm font-medium text-[#292F29]">
                 Observações
                 <textarea
                   rows={2}
                   value={form.notes}
                   onChange={(e) => setForm((f) => ({ ...f, notes: e.target.value }))}
                   placeholder="Ajustes nas cortinas, aquecedores, exaustores..."
-                  className="mt-1 w-full rounded-xl border border-[#E3E9F5] bg-white px-3 py-2 text-sm outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
+                  className="mt-1 w-full rounded-xl border border-[#E5E8E2] bg-white px-3 py-2 text-sm outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
                 />
               </label>
 
@@ -913,7 +924,7 @@ export default function EnvironmentMetricPage({ kind }: { kind: EnvironmentMetri
                 <button
                   type="button"
                   onClick={() => setModalOpen(false)}
-                  className="rounded-xl border border-[#E3E9F5] px-4 py-2.5 text-sm font-semibold text-[#6B7488] hover:bg-[#F4F7FE]"
+                  className="rounded-xl border border-[#E5E8E2] px-4 py-2.5 text-sm font-semibold text-[#737B72] hover:bg-[#EDF2E8]"
                 >
                   Cancelar
                 </button>

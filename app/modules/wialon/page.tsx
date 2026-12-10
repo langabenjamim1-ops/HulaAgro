@@ -7,6 +7,9 @@ import {
   Container,
   FileText,
   Fuel,
+  Gauge,
+  History,
+  LayoutDashboard,
   Layers3,
   MapPin,
   Route,
@@ -19,18 +22,24 @@ import {
 import FleetAccountBar from '@/components/wialon/fleet-account-bar'
 import WialonMapPanel from '@/components/wialon/wialon-map-panel'
 import WialonManagementPanel, { type FleetTab } from '@/components/wialon/wialon-management-panel'
+import FleetInsights from '@/components/wialon/fleet-insights'
+import ReportCenter from '@/components/wialon/report-center'
 
-type FleetArea = 'map' | FleetTab | 'system'
+type FleetArea = 'map' | 'overview' | 'fuel' | 'mileage' | 'history' | FleetTab | 'system'
 
 const FLEET_AREAS: Array<{ id: FleetArea; label: string; icon: typeof MapPin; href?: string }> = [
-  { id: 'map', label: 'Mapa', icon: MapPin },
-  { id: 'units', label: 'Unidades', icon: Truck },
-  { id: 'groups', label: 'Grupos', icon: Layers3 },
+  { id: 'overview', label: 'Visão Geral', icon: LayoutDashboard },
+  { id: 'map', label: 'Mapa GPS', icon: MapPin },
+  { id: 'units', label: 'Viaturas', icon: Truck },
+  { id: 'fuel', label: 'Combustível', icon: Fuel },
+  { id: 'mileage', label: 'Quilometragem', icon: Gauge },
   { id: 'drivers', label: 'Motoristas', icon: UserRound },
+  { id: 'reports', label: 'Centro de Relatórios', icon: FileText },
+  { id: 'history', label: 'Histórico', icon: History },
+  { id: 'groups', label: 'Grupos', icon: Layers3 },
   { id: 'trailers', label: 'Atrelados', icon: Container },
   { id: 'geofences', label: 'Geocercas', icon: MapPin },
   { id: 'routes', label: 'Percursos', icon: Route },
-  { id: 'reports', label: 'Relatórios', icon: FileText },
   { id: 'notifications', label: 'Notificações', icon: Bell },
   { id: 'users', label: 'Utilizadores', icon: Users },
   { id: 'system', label: 'Sistema', icon: Settings },
@@ -39,7 +48,7 @@ const FLEET_AREAS: Array<{ id: FleetArea; label: string; icon: typeof MapPin; hr
 ]
 
 export default function FleetPage() {
-  const [activeArea, setActiveArea] = useState<FleetArea>('map')
+  const [activeArea, setActiveArea] = useState<FleetArea>('overview')
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
 
   useEffect(() => {
@@ -55,7 +64,7 @@ export default function FleetPage() {
 
   function selectArea(area: FleetArea) {
     setActiveArea(area)
-    window.history.replaceState(null, '', area === 'map' ? '#fleet-map' : `#fleet-${area}`)
+    window.history.replaceState(null, '', `#fleet-${area}`)
   }
 
   return (
@@ -104,7 +113,19 @@ export default function FleetPage() {
 
       {activeArea === 'system' && <FleetAccountBar />}
       {activeArea === 'map' && <WialonMapPanel endpoint="/api/wialon/units?full=1" />}
-      {activeArea !== 'map' && activeArea !== 'system' && (
+      {(activeArea === 'overview' || activeArea === 'fuel' || activeArea === 'mileage') && (
+        <FleetInsights view={activeArea} onOpenReports={() => selectArea('reports')} />
+      )}
+      {activeArea === 'reports' && <ReportCenter key="run" initialTab="run" />}
+      {activeArea === 'history' && <ReportCenter key="history" initialTab="history" />}
+      {activeArea === 'drivers' && (
+        <div className="space-y-8">
+          <FleetInsights view="drivers" />
+          <WialonManagementPanel activeTab="drivers" />
+        </div>
+      )}
+      {activeArea !== 'map' && activeArea !== 'system' && activeArea !== 'overview' && activeArea !== 'fuel' && activeArea !== 'mileage' &&
+        activeArea !== 'reports' && activeArea !== 'history' && activeArea !== 'drivers' && (
         <WialonManagementPanel activeTab={activeArea} />
       )}
     </div>

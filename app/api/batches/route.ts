@@ -70,20 +70,25 @@ export async function POST(request: NextRequest) {
       facilityName = resolved.facility.name
     }
 
+    const originSupplier = cleanText(body.origin_supplier)
+    const documentNumber = cleanText(body.document_number)
+    const genetics = cleanText(body.genetics)
+    const recordCost = body.record_cost === true
+
     const record = {
       farm_id: farmId,
       batch_code: batchCode,
       bird_type: birdType,
       birds_count: birdsCount,
-      genetics: cleanText(body.genetics),
+      genetics,
       facility_location: facilityName ?? cleanText(body.facility_location),
       ...(facilityId ? { facility_id: facilityId } : {}),
       start_date: startDate,
       status: 'active',
       notes: cleanText(body.notes),
-      origin_supplier: cleanText(body.origin_supplier),
+      origin_supplier: originSupplier,
       hatch_date: hatchDate,
-      document_number: cleanText(body.document_number),
+      document_number: documentNumber,
       ordered_count: orderedCount,
       unit_cost: unitCost,
     }
@@ -94,7 +99,66 @@ export async function POST(request: NextRequest) {
       const status = error.code === '23505' ? 409 : 400
       return NextResponse.json({ error: dbErrorMessage(error), code: error.code }, { status })
     }
-    return NextResponse.json(withStats(data), { status: 201 })
+
+    let purchaseRecorded = false
+    let costRecorded = false
+    const totalPurchaseCost = Math.round(birdsCount * (unitCost ?? 0) * 100) / 100
+    const hasPurchaseInfo = Boolean(originSupplier || documentNumber || (unitCost !== null && unitCost > 0))
+
+    if (hasPurchaseInfo) {
+      const birdLabel = birdType === 'layers' ? 'Postura' : birdType === 'broilers' ? 'Corte' : 'Reprodução'
+      const noteParts = [
+        `Lote: ${batchCode}`,
+        genetics ? `Genética: ${genetics}` : null,
+        documentNumber ? `Guia/Fatura: ${documentNumber}` : null,
+        orderedCount ? `Encomendado: ${orderedCount} | Recebido: ${birdsCount}` : `Recebido: ${birdsCount}`,
+      ].filter(Boolean)
+
+      const { error: purchaseErr } = await admin.from('purchases').insert([{
+        farm_id: farmId,
+        purchase_date: startDate,
+        delivery_date: startDate,
+        supplier_name: originSupplier || 'Incubadora / Fornecedor de aves',
+        product_type: `Pintos / Aves (${birdLabel}${genetics ? ` · ${genetics}` : ''})`,
+        quantity: birdsCount,
+        unit: 'aves',
+        unit_cost: unitCost ?? 0,
+        total_cost: totalPurchaseCost,
+        currency: 'MZN',
+        status: 'received',
+        notes: noteParts.join(' · '),
+      }])
+      if (!purchaseErr) {
+        purchaseRecorded = true
+      } else {
+        console.error('[batches] auto-purchase insert:', purchaseErr)
+      }
+    }
+
+    if (recordCost && totalPurchaseCost > 0) {
+      const { error: costErr } = await admin.from('costs').insert([{
+        farm_id: farmId,
+        batch_id: data.id,
+        record_date: startDate,
+        cost_type: 'chicks',
+        description: `Aquisição de aves · Lote ${batchCode}${documentNumber ? ` (Guia ${documentNumber})` : ''}`,
+        supplier_name: originSupplier,
+        amount: totalPurchaseCost,
+        currency: 'MZN',
+        notes: 'Lançado automaticamente ao criar o lote',
+      }])
+      if (!costErr) {
+        costRecorded = true
+      } else {
+        console.error('[batches] auto-cost insert:', costErr)
+      }
+    }
+
+    return NextResponse.json({
+      ...withStats(data),
+      purchase_recorded: purchaseRecorded,
+      cost_recorded: costRecorded,
+    }, { status: 201 })
   } catch (error) {
     return failure(error, 'Falha ao criar lote')
   }

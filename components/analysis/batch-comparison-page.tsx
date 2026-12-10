@@ -22,8 +22,8 @@ type Comparison = {
 
 const today = () => new Intl.DateTimeFormat('en-CA', { timeZone: 'Africa/Maputo' }).format(new Date())
 const addDays = (date: string, days: number) => new Date(Date.parse(`${date}T00:00:00Z`) + days * 86400000).toISOString().slice(0, 10)
-const inputClass = 'h-10 rounded-lg border border-[#D5DDEE] bg-white px-3 text-sm text-[#272D3B] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40'
-const buttonClass = (active: boolean) => `rounded-full border px-3.5 py-1.5 text-sm font-medium ${active ? 'border-transparent bg-brand-tint-strong text-brand-ink' : 'border-[#E3E9F5] bg-white text-[#3A4256] hover:bg-[#F4F7FE]'}`
+const inputClass = 'h-10 rounded-lg border border-[#E5E8E2] bg-white px-3 text-sm text-[#292F29] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40'
+const buttonClass = (active: boolean) => `rounded-full border px-3.5 py-1.5 text-sm font-medium ${active ? 'border-transparent bg-brand-tint-strong text-brand-ink' : 'border-[#E5E8E2] bg-white text-[#292F29] hover:bg-[#EDF2E8]'}`
 const amount = (value: number) => value.toLocaleString('pt-MZ', { maximumFractionDigits: 1 })
 const validDate = (value: string) => /^\d{4}-\d{2}-\d{2}$/.test(value) && !Number.isNaN(Date.parse(`${value}T00:00:00Z`))
 
@@ -133,32 +133,32 @@ export default function BatchComparisonPage() {
     <header className="flex flex-wrap items-start justify-between gap-4 rounded-[20px] bg-white p-5 shadow-card sm:p-6">
       <div>
         <p className="flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.16em] text-brand-ink"><GitCompareArrows className="h-4 w-4" />Análise comparativa</p>
-        <h1 className="mt-1 text-2xl font-bold text-[#272D3B] sm:text-3xl">Comparar lotes</h1>
-        <p className="mt-2 max-w-3xl text-sm leading-6 text-[#6B7488]">Compare os registos do mesmo tipo de produção e período. Os indicadores são somados a partir dos registos reais de cada lote.</p>
+        <h1 className="mt-1 text-2xl font-bold text-[#292F29] sm:text-3xl">Comparar lotes</h1>
+        <p className="mt-2 max-w-3xl text-sm leading-6 text-[#737B72]">Compare os registos do mesmo tipo de produção e período. Os indicadores são somados a partir dos registos reais de cada lote.</p>
       </div>
-      <Link href="/modules/analysis" className="inline-flex items-center gap-2 rounded-lg border border-[#D5DDEE] bg-white px-4 py-2.5 text-sm font-semibold text-[#3A4256] hover:bg-[#F4F7FE]">Voltar às análises<ArrowRight className="h-4 w-4" /></Link>
+      <Link href="/modules/analysis" className="inline-flex items-center gap-2 rounded-lg border border-[#E5E8E2] bg-white px-4 py-2.5 text-sm font-semibold text-[#292F29] hover:bg-[#EDF2E8]">Voltar às análises<ArrowRight className="h-4 w-4" /></Link>
     </header>
 
-    <section aria-label="Filtros de comparação" className="space-y-4 rounded-xl border border-[#E3E9F5] bg-white p-4">
+    <section aria-label="Filtros de comparação" className="space-y-4 rounded-xl border border-[#E5E8E2] bg-white p-4">
       <div className="flex flex-wrap gap-2">
         <button type="button" aria-pressed={cohort === 'layers'} className={buttonClass(cohort === 'layers')} onClick={() => setCohort('layers')}>Postura e reprodução</button>
         <button type="button" aria-pressed={cohort === 'broilers'} className={buttonClass(cohort === 'broilers')} onClick={() => setCohort('broilers')}>Frangos de corte</button>
       </div>
       <div className="flex flex-wrap items-end gap-3">
         {[7, 30, 90, 365].map((days) => <button key={days} type="button" aria-pressed={period === days} className={buttonClass(period === days)} onClick={() => choosePeriod(days)}>{days === 365 ? '1 ano' : `${days} dias`}</button>)}
-        <label className="space-y-1 text-xs font-medium text-[#6B7488]">De<input type="date" value={from} max={to} onChange={(event) => updateFrom(event.target.value)} className={`block ${inputClass}`} /></label>
-        <label className="space-y-1 text-xs font-medium text-[#6B7488]">Até<input type="date" value={to} min={from} max={today()} onChange={(event) => updateTo(event.target.value)} className={`block ${inputClass}`} /></label>
+        <label className="space-y-1 text-xs font-medium text-[#737B72]">De<input type="date" value={from} max={to} onChange={(event) => updateFrom(event.target.value)} className={`block ${inputClass}`} /></label>
+        <label className="space-y-1 text-xs font-medium text-[#737B72]">Até<input type="date" value={to} min={from} max={today()} onChange={(event) => updateTo(event.target.value)} className={`block ${inputClass}`} /></label>
       </div>
       {rangeError && <p role="alert" className="text-sm text-amber-900">{rangeError}</p>}
     </section>
 
     {error && <p role="alert" className="rounded-lg bg-amber-50 p-4 text-sm text-amber-900">{error}</p>}
-    <section className="overflow-hidden rounded-xl border border-[#E3E9F5] bg-white shadow-sm">
-      <div className="border-b border-[#EDF1FB] px-5 py-4"><h2 className="font-bold text-[#3A4256]">{cohort === 'layers' ? 'Lotes de postura e reprodução' : 'Lotes de frangos de corte'}</h2><p className="mt-1 text-sm text-[#6B7488]">{from} — {to} · {loading ? 'a carregar' : `${comparisons.length} lotes com registos`}</p></div>
-      {loading ? <p className="p-8 text-center text-sm text-[#6B7488]">A carregar dados de produção…</p>
+    <section className="overflow-hidden rounded-xl border border-[#E5E8E2] bg-white shadow-sm">
+      <div className="border-b border-[#E5E8E2] px-5 py-4"><h2 className="font-bold text-[#292F29]">{cohort === 'layers' ? 'Lotes de postura e reprodução' : 'Lotes de frangos de corte'}</h2><p className="mt-1 text-sm text-[#737B72]">{from} — {to} · {loading ? 'a carregar' : `${comparisons.length} lotes com registos`}</p></div>
+      {loading ? <p className="p-8 text-center text-sm text-[#737B72]">A carregar dados de produção…</p>
         : rangeError || error ? null
-          : comparisons.length === 0 ? <p className="p-8 text-center text-sm text-[#6B7488]">Não há registos deste tipo de produção no período selecionado.</p>
-          : <div className="overflow-x-auto"><table className="w-full text-sm"><thead className="bg-[#F4F7FE] text-left text-xs uppercase tracking-wide text-[#6B7488]"><tr><th className="px-4 py-3">Lote</th><th className="px-4 py-3">Registos</th>{cohort === 'layers' && <><th className="px-4 py-3">Ovos recolhidos</th><th className="px-4 py-3">Ovos partidos</th></>}<th className="px-4 py-3">Último peso</th><th className="px-4 py-3">Ração (kg)</th><th className="px-4 py-3">Água (L)</th><th className="px-4 py-3">Mortalidade</th></tr></thead><tbody>{comparisons.map((row) => <tr key={row.id} className="border-t border-[#EDF1FB]"><td className="px-4 py-3 font-semibold text-[#3A4256]">{row.code}</td><td className="px-4 py-3">{amount(row.records)}</td>{cohort === 'layers' && <><td className="px-4 py-3">{amount(row.eggs)}</td><td className="px-4 py-3">{amount(row.broken)}</td></>}<td className="px-4 py-3">{row.latestWeight === null ? '—' : `${amount(row.latestWeight)} g${row.latestWeightDate ? ` · ${row.latestWeightDate}` : ''}`}</td><td className="px-4 py-3">{amount(row.feed)}</td><td className="px-4 py-3">{amount(row.water)}</td><td className="px-4 py-3">{amount(row.mortality)} aves</td></tr>)}</tbody></table></div>}
+          : comparisons.length === 0 ? <p className="p-8 text-center text-sm text-[#737B72]">Não há registos deste tipo de produção no período selecionado.</p>
+          : <div className="overflow-x-auto"><table className="w-full text-sm"><thead className="bg-[#F8F9F6] text-left text-xs uppercase tracking-wide text-[#737B72]"><tr><th className="px-4 py-3">Lote</th><th className="px-4 py-3">Registos</th>{cohort === 'layers' && <><th className="px-4 py-3">Ovos recolhidos</th><th className="px-4 py-3">Ovos partidos</th></>}<th className="px-4 py-3">Último peso</th><th className="px-4 py-3">Ração (kg)</th><th className="px-4 py-3">Água (L)</th><th className="px-4 py-3">Mortalidade</th></tr></thead><tbody>{comparisons.map((row) => <tr key={row.id} className="border-t border-[#E5E8E2]"><td className="px-4 py-3 font-semibold text-[#292F29]">{row.code}</td><td className="px-4 py-3">{amount(row.records)}</td>{cohort === 'layers' && <><td className="px-4 py-3">{amount(row.eggs)}</td><td className="px-4 py-3">{amount(row.broken)}</td></>}<td className="px-4 py-3">{row.latestWeight === null ? '—' : `${amount(row.latestWeight)} g${row.latestWeightDate ? ` · ${row.latestWeightDate}` : ''}`}</td><td className="px-4 py-3">{amount(row.feed)}</td><td className="px-4 py-3">{amount(row.water)}</td><td className="px-4 py-3">{amount(row.mortality)} aves</td></tr>)}</tbody></table></div>}
     </section>
     <div className="flex justify-end"><Link href={cohort === 'layers' ? '/modules/production/layers' : '/modules/production/broilers'} className="inline-flex items-center gap-2 text-sm font-semibold text-brand-ink hover:underline">Abrir registos de produção<ArrowRight className="h-4 w-4" /></Link></div>
   </div>

@@ -6,6 +6,7 @@ import { cleanText, failure, getAdmin } from '@/lib/batches/server'
 import { getWialonSession } from '@/lib/wialon'
 import {
   getSystemWialonFallback,
+  isSystemFallbackAllowed,
   isMissingWialonTable,
   maskToken,
   parseAccountPurpose,
@@ -37,7 +38,7 @@ export async function GET(request: NextRequest) {
 
     if (error) {
       if (isMissingWialonTable(error)) {
-        const fallback = getSystemWialonFallback(purpose)
+        const fallback = isSystemFallbackAllowed(farmId) ? getSystemWialonFallback(purpose) : null
         return NextResponse.json({
           purpose,
           has_client_account: false,
@@ -61,7 +62,7 @@ export async function GET(request: NextRequest) {
       ingest_secret: data?.ingest_secret ?? null,
       is_active: Boolean(data?.is_active),
       last_sync_at: data?.last_sync_at ?? null,
-      has_system_fallback: Boolean(getSystemWialonFallback(purpose)),
+      has_system_fallback: isSystemFallbackAllowed(farmId) && Boolean(getSystemWialonFallback(purpose)),
       migration_required: false,
     })
   } catch (error) {

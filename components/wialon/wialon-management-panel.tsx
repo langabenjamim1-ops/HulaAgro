@@ -58,7 +58,7 @@ export type FleetTab = (typeof tabs)[number]['id']
 
 function Empty({ label }: { label: string }) {
   return (
-    <div className="rounded-lg border border-dashed border-[#D8DECC] bg-[#F8F9F5] p-8 text-center text-sm text-[#6B7488]">
+    <div className="rounded-lg border border-dashed border-[#D8DECC] bg-[#F8F9F5] p-8 text-center text-sm text-[#737B72]">
       Ainda não há {label} visíveis nesta conta da frota. Se esperava encontrar dados, confirme as permissões do token de rastreamento.
     </div>
   )
@@ -66,7 +66,7 @@ function Empty({ label }: { label: string }) {
 
 function Table({ headers, rows }: { headers: string[]; rows: Array<Array<ReactNode>> }) {
   return (
-    <div className="overflow-x-auto rounded-xl border border-[#E3E9F5]">
+    <div className="overflow-x-auto rounded-xl border border-[#E5E8E2]">
       <table className="w-full text-left text-sm">
         <thead className="bg-[#F1F3EB] text-xs uppercase tracking-wide text-[#53602E]">
           <tr>
@@ -77,11 +77,11 @@ function Table({ headers, rows }: { headers: string[]; rows: Array<Array<ReactNo
             ))}
           </tr>
         </thead>
-        <tbody className="divide-y divide-[#E3E9F5]">
+        <tbody className="divide-y divide-[#E5E8E2]">
           {rows.map((row, index) => (
             <tr className="bg-white" key={index}>
               {row.map((cell, cellIndex) => (
-                <td className="px-4 py-3 text-[#3A4256]" key={cellIndex}>
+                <td className="px-4 py-3 text-[#292F29]" key={cellIndex}>
                   {cell}
                 </td>
               ))}
@@ -238,7 +238,7 @@ export default function WialonManagementPanel({ activeTab: initialActiveTab = 'u
             )}
             {fleet.driverGroups.length > 0 && (
               <div>
-                <h3 className="mb-2 text-sm font-semibold text-[#3A4256]">Grupos de motoristas</h3>
+                <h3 className="mb-2 text-sm font-semibold text-[#292F29]">Grupos de motoristas</h3>
                 <Table
                   headers={['Grupo', 'Motoristas']}
                   rows={fleet.driverGroups.map((group) => [
@@ -329,10 +329,10 @@ export default function WialonManagementPanel({ activeTab: initialActiveTab = 'u
               <Empty label="modelos de relatório" />
             ) : (
               <>
-                <div className="grid gap-3 rounded-lg border border-[#E3E9F5] bg-[#F8F9F5] p-4 md:grid-cols-[1fr_1fr_1fr_auto]">
+                <div className="grid gap-3 rounded-lg border border-[#E5E8E2] bg-[#F8F9F5] p-4 md:grid-cols-[1fr_1fr_1fr_auto]">
                   <label className="text-xs font-semibold text-[#53602E]">
                     Unidade
-                    <select className="mt-1 block w-full rounded-lg border border-[#E3E9F5] bg-white p-2 text-sm text-[#3A4256] outline-none focus:border-[#53602E]" value={selectedUnitId} onChange={(e) => setSelectedUnitId(e.target.value)}>
+                    <select className="mt-1 block w-full rounded-lg border border-[#E5E8E2] bg-white p-2 text-sm text-[#292F29] outline-none focus:border-[#53602E]" value={selectedUnitId} onChange={(e) => setSelectedUnitId(e.target.value)}>
                       {fleet.units.map((unit) => (
                         <option value={unit.id} key={unit.id}>
                           {unit.name}
@@ -342,20 +342,20 @@ export default function WialonManagementPanel({ activeTab: initialActiveTab = 'u
                   </label>
                   <label className="text-xs font-semibold text-[#53602E]">
                     De
-                    <input className="mt-1 block w-full rounded-lg border border-[#E3E9F5] bg-white p-2 text-sm text-[#3A4256] outline-none focus:border-[#53602E]" type="date" value={fromDate} onChange={(e) => setFromDate(e.target.value)} />
+                    <input className="mt-1 block w-full rounded-lg border border-[#E5E8E2] bg-white p-2 text-sm text-[#292F29] outline-none focus:border-[#53602E]" type="date" value={fromDate} onChange={(e) => setFromDate(e.target.value)} />
                   </label>
                   <label className="text-xs font-semibold text-[#53602E]">
                     Até
-                    <input className="mt-1 block w-full rounded-lg border border-[#E3E9F5] bg-white p-2 text-sm text-[#3A4256] outline-none focus:border-[#53602E]" type="date" value={toDate} onChange={(e) => setToDate(e.target.value)} />
+                    <input className="mt-1 block w-full rounded-lg border border-[#E5E8E2] bg-white p-2 text-sm text-[#292F29] outline-none focus:border-[#53602E]" type="date" value={toDate} onChange={(e) => setToDate(e.target.value)} />
                   </label>
-                  <div className="flex items-end text-xs text-[#6B7488]">Intervalo máximo: 90 dias</div>
+                  <div className="flex items-end text-xs text-[#737B72]">Intervalo máximo: 90 dias</div>
                 </div>
                 <div className="grid gap-2 sm:grid-cols-2">
                   {list.map((template) => (
-                    <div className="flex flex-col gap-3 rounded-xl border border-[#E3E9F5] bg-white p-4 sm:flex-row sm:items-center sm:justify-between" key={`${template.resourceId}-${template.id}`}>
+                    <div className="flex flex-col gap-3 rounded-xl border border-[#E5E8E2] bg-white p-4 sm:flex-row sm:items-center sm:justify-between" key={`${template.resourceId}-${template.id}`}>
                       <div>
-                        <p className="font-semibold text-[#3A4256]">{template.name}</p>
-                        <p className="mt-1 text-xs text-[#6B7488]">
+                        <p className="font-semibold text-[#292F29]">{template.name}</p>
+                        <p className="mt-1 text-xs text-[#737B72]">
                           {template.resourceName}
                           {template.type ? ` · ${template.type}` : ''}
                         </p>
@@ -376,12 +376,12 @@ export default function WialonManagementPanel({ activeTab: initialActiveTab = 'u
             {reportTables.map((table, index) => (
               <div key={`${table.name}-${index}`} className="space-y-2">
                 <div className="flex items-center justify-between gap-3">
-                  <h3 className="font-semibold text-[#3A4256]">{table.name}</h3>
+                  <h3 className="font-semibold text-[#292F29]">{table.name}</h3>
                   {table.rows.length > 0 && (
                     <button
                       type="button"
                       onClick={() => exportReport(table.name, table.headers, table.rows)}
-                      className="rounded-lg border border-[#E3E9F5] px-3 py-1.5 text-xs font-semibold text-[#53602E] hover:bg-[#F1F3EB]"
+                      className="rounded-lg border border-[#E5E8E2] px-3 py-1.5 text-xs font-semibold text-[#53602E] hover:bg-[#F1F3EB]"
                     >
                       Exportar CSV
                     </button>
@@ -393,10 +393,10 @@ export default function WialonManagementPanel({ activeTab: initialActiveTab = 'u
                     rows={table.rows.map((row) => row)}
                   />
                 ) : (
-                  <p className="text-sm text-[#6B7488]">Sem linhas neste período.</p>
+                  <p className="text-sm text-[#737B72]">Sem linhas neste período.</p>
                 )}
                 {table.total.length > 0 && <p className="text-xs text-[#53602E]">Totais: {table.total.join(' · ')}</p>}
-                {table.truncated && <p className="text-xs text-[#6B7488]">Foram apresentados os primeiros 250 registos.</p>}
+                {table.truncated && <p className="text-xs text-[#737B72]">Foram apresentados os primeiros 250 registos.</p>}
               </div>
             ))}
             {fleet.reportTemplates.length > 0 && fleet.units.length === 0 && (
@@ -424,12 +424,12 @@ export default function WialonManagementPanel({ activeTab: initialActiveTab = 'u
 
   return (
     <section id="fleet-management" className="space-y-4 py-2">
-      <div className="flex flex-col gap-3 border-b border-[#E3E9F5] pb-3 sm:flex-row sm:items-center sm:justify-between">
-        <h2 className="font-sans text-base font-bold text-[#3A4256]">
+      <div className="flex flex-col gap-3 border-b border-[#E5E8E2] pb-3 sm:flex-row sm:items-center sm:justify-between">
+        <h2 className="font-sans text-base font-bold text-[#292F29]">
           {tabs.find((tab) => tab.id === activeTab)?.label ?? 'Frota'}
         </h2>
         <button
-          className="inline-flex items-center justify-center gap-2 rounded-lg border border-[#E3E9F5] px-3 py-1.5 text-xs font-semibold text-[#53602E] hover:bg-[#F1F3EB] disabled:opacity-50"
+          className="inline-flex items-center justify-center gap-2 rounded-lg border border-[#E5E8E2] px-3 py-1.5 text-xs font-semibold text-[#53602E] hover:bg-[#F1F3EB] disabled:opacity-50"
           onClick={() => void loadFleet(true)}
           disabled={loading}
         >
@@ -450,8 +450,8 @@ export default function WialonManagementPanel({ activeTab: initialActiveTab = 'u
         <>
           <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
             {fleet && (
-              <div className="flex flex-wrap items-center gap-2 text-xs text-[#6B7488]">
-                <span className="inline-flex items-center gap-1.5 rounded-full bg-[#F1F3EB] px-3 py-1 font-medium text-[#3A4256]">
+              <div className="flex flex-wrap items-center gap-2 text-xs text-[#737B72]">
+                <span className="inline-flex items-center gap-1.5 rounded-full bg-[#F1F3EB] px-3 py-1 font-medium text-[#292F29]">
                   <Wifi className="h-3.5 w-3.5 text-[#53602E]" />
                   {fleet.accountLabel || fleet.account.name || 'Conta da frota'}
                 </span>
@@ -459,19 +459,19 @@ export default function WialonManagementPanel({ activeTab: initialActiveTab = 'u
               </div>
             )}
             <div className="relative w-full sm:w-64">
-              <Search className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[#6B7488]" />
+              <Search className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[#737B72]" />
               <input
                 type="text"
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
                 placeholder="Filtrar nesta aba..."
-                className="w-full rounded-lg border border-[#E3E9F5] bg-white py-1.5 pl-8 pr-3 text-xs text-[#3A4256] outline-none focus:border-[#53602E]"
+                className="w-full rounded-lg border border-[#E5E8E2] bg-white py-1.5 pl-8 pr-3 text-xs text-[#292F29] outline-none focus:border-[#53602E]"
               />
             </div>
           </div>
 
           <div>
-            {loading && !fleet ? <p className="p-8 text-center text-sm text-[#6B7488]">A carregar dados da frota…</p> : renderTab()}
+            {loading && !fleet ? <p className="p-8 text-center text-sm text-[#737B72]">A carregar dados da frota…</p> : renderTab()}
           </div>
         </>
       )}

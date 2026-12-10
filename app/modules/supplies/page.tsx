@@ -298,7 +298,7 @@ export default function SuppliesPage() {
     {
       key: 'product_type',
       label: 'Insumo / Abastecimento',
-      render: (v: string) => <span className="font-semibold text-[#3A4256]">{v || '—'}</span>,
+      render: (v: string) => <span className="font-semibold text-[#292F29]">{v || '—'}</span>,
     },
     { key: 'supplier_name', label: 'Fornecedor' },
     {
@@ -310,7 +310,7 @@ export default function SuppliesPage() {
       key: 'total_cost',
       label: 'Valor total',
       render: (v: number, row: SupplyRecord) => (
-        <strong className="text-[#3A4256]">{formatMoney(v, row.currency || 'MZN')}</strong>
+        <strong className="text-[#292F29]">{formatMoney(v, row.currency || 'MZN')}</strong>
       ),
     },
     {
@@ -334,7 +334,7 @@ export default function SuppliesPage() {
 
   return (
     <div className="space-y-5 font-sans">
-      <div role="tablist" className="flex gap-1 border-b border-[#D5DDEE]">
+      <div role="tablist" className="flex gap-1 border-b border-[#E5E8E2]">
         {tabs.map(({ id, label, icon: Icon }) => (
           <button
             key={id}
@@ -344,8 +344,8 @@ export default function SuppliesPage() {
             onClick={() => setTab(id)}
             className={`-mb-px flex items-center gap-2 border-b-2 px-4 py-2.5 text-sm font-semibold transition-colors ${
               tab === id
-                ? 'border-[#2FB394] text-[#3A4256]'
-                : 'border-transparent text-[#6B7488] hover:text-[#3A4256]'
+                ? 'border-[#34472D] text-[#292F29]'
+                : 'border-transparent text-[#737B72] hover:text-[#292F29]'
             }`}
           >
             <Icon className="h-4 w-4" />
@@ -376,28 +376,28 @@ export default function SuppliesPage() {
           {/* KPIs */}
           <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
             <div className="rounded-[20px] bg-white p-4 shadow-card">
-              <div className="flex items-center justify-between text-xs font-semibold text-[#6B7488]">
+              <div className="flex items-center justify-between text-xs font-semibold text-[#737B72]">
                 <span>Total de abastecimentos</span>
-                <Boxes className="h-4 w-4 text-[#2FB394]" />
+                <Boxes className="h-4 w-4 text-[#34472D]" />
               </div>
-              <p className="mt-2 text-2xl font-bold text-[#3A4256]">{stats.count}</p>
+              <p className="mt-2 text-2xl font-bold text-[#292F29]">{stats.count}</p>
             </div>
             <div className="rounded-[20px] bg-white p-4 shadow-card">
-              <div className="flex items-center justify-between text-xs font-semibold text-[#6B7488]">
+              <div className="flex items-center justify-between text-xs font-semibold text-[#737B72]">
                 <span>Valor acumulado</span>
-                <Wallet className="h-4 w-4 text-[#2FB394]" />
+                <Wallet className="h-4 w-4 text-[#34472D]" />
               </div>
-              <p className="mt-2 truncate text-xl font-bold text-[#3A4256]">{formatMoney(stats.totalCost)}</p>
+              <p className="mt-2 truncate text-xl font-bold text-[#292F29]">{formatMoney(stats.totalCost)}</p>
             </div>
             <div className="rounded-[20px] bg-white p-4 shadow-card">
-              <div className="flex items-center justify-between text-xs font-semibold text-[#6B7488]">
+              <div className="flex items-center justify-between text-xs font-semibold text-[#737B72]">
                 <span>Recebidos</span>
                 <CheckCircle2 className="h-4 w-4 text-emerald-600" />
               </div>
               <p className="mt-2 text-2xl font-bold text-emerald-700">{stats.received}</p>
             </div>
             <div className="rounded-[20px] bg-white p-4 shadow-card">
-              <div className="flex items-center justify-between text-xs font-semibold text-[#6B7488]">
+              <div className="flex items-center justify-between text-xs font-semibold text-[#737B72]">
                 <span>Pendentes / trânsito</span>
                 <Clock3 className="h-4 w-4 text-amber-600" />
               </div>
@@ -408,20 +408,20 @@ export default function SuppliesPage() {
           {/* Filtros */}
           <div className="grid grid-cols-1 gap-3 rounded-[20px] bg-white p-4 shadow-card md:grid-cols-2 lg:grid-cols-5">
             <div className="relative lg:col-span-2">
-              <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#6B7488]" />
+              <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#737B72]" />
               <input
                 type="text"
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
                 placeholder="Pesquisar insumo, fornecedor ou notas..."
-                className="w-full rounded-xl border border-[#E3E9F5] bg-white py-2 pl-9 pr-3 text-sm text-[#3A4256] outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
+                className="w-full rounded-xl border border-[#E5E8E2] bg-white py-2 pl-9 pr-3 text-sm text-[#292F29] outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
               />
             </div>
             <select
               value={statusFilter}
               onChange={(e) => setStatusFilter(e.target.value as 'all' | SupplyStatus)}
               aria-label="Filtrar por estado"
-              className="w-full rounded-xl border border-[#E3E9F5] bg-white px-3 py-2 text-sm text-[#3A4256] outline-none focus:border-primary"
+              className="w-full rounded-xl border border-[#E5E8E2] bg-white px-3 py-2 text-sm text-[#292F29] outline-none focus:border-primary"
             >
               <option value="all">Todos os estados</option>
               {Object.entries(STATUS_META).map(([k, m]) => (
@@ -434,7 +434,7 @@ export default function SuppliesPage() {
               value={supplierFilter}
               onChange={(e) => setSupplierFilter(e.target.value)}
               aria-label="Filtrar por fornecedor"
-              className="w-full rounded-xl border border-[#E3E9F5] bg-white px-3 py-2 text-sm text-[#3A4256] outline-none focus:border-primary"
+              className="w-full rounded-xl border border-[#E5E8E2] bg-white px-3 py-2 text-sm text-[#292F29] outline-none focus:border-primary"
             >
               <option value="all">Todos os fornecedores</option>
               {suppliers.map((s) => (
@@ -449,14 +449,14 @@ export default function SuppliesPage() {
                 value={dateStart}
                 onChange={(e) => setDateStart(e.target.value)}
                 aria-label="Data inicial"
-                className="w-full rounded-xl border border-[#E3E9F5] bg-white px-2.5 py-2 text-xs text-[#3A4256] outline-none focus:border-primary"
+                className="w-full rounded-xl border border-[#E5E8E2] bg-white px-2.5 py-2 text-xs text-[#292F29] outline-none focus:border-primary"
               />
               <input
                 type="date"
                 value={dateEnd}
                 onChange={(e) => setDateEnd(e.target.value)}
                 aria-label="Data final"
-                className="w-full rounded-xl border border-[#E3E9F5] bg-white px-2.5 py-2 text-xs text-[#3A4256] outline-none focus:border-primary"
+                className="w-full rounded-xl border border-[#E5E8E2] bg-white px-2.5 py-2 text-xs text-[#292F29] outline-none focus:border-primary"
               />
             </div>
           </div>
@@ -481,7 +481,7 @@ export default function SuppliesPage() {
                 type="button"
                 onClick={() => void fetchSupplies(records.length, true)}
                 disabled={loadingMore}
-                className="rounded-xl border border-[#E3E9F5] bg-white px-5 py-2 text-sm font-semibold text-[#5F5E73] hover:bg-[#F4F7FE] disabled:opacity-60"
+                className="rounded-xl border border-[#E5E8E2] bg-white px-5 py-2 text-sm font-semibold text-[#737B72] hover:bg-[#EDF2E8] disabled:opacity-60"
               >
                 {loadingMore ? 'A carregar…' : 'Carregar mais registos'}
               </button>
@@ -492,12 +492,12 @@ export default function SuppliesPage() {
           {modalOpen && (
             <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4 backdrop-blur-[1px]">
               <div className="max-h-[92vh] w-full max-w-xl overflow-y-auto rounded-[20px] bg-white p-6 shadow-xl">
-                <div className="flex items-start justify-between gap-3 border-b border-[#EDF1FB] pb-4">
+                <div className="flex items-start justify-between gap-3 border-b border-[#E5E8E2] pb-4">
                   <div>
-                    <h2 className="text-lg font-bold text-[#3A4256]">
+                    <h2 className="text-lg font-bold text-[#292F29]">
                       {editingId ? 'Editar abastecimento' : 'Novo abastecimento'}
                     </h2>
-                    <p className="mt-0.5 text-xs text-[#6B7488]">
+                    <p className="mt-0.5 text-xs text-[#737B72]">
                       Registe entradas de combustível (gasóleo, gasolina, gás GLP e lubrificantes).
                     </p>
                   </div>
@@ -505,7 +505,7 @@ export default function SuppliesPage() {
                     type="button"
                     onClick={() => setModalOpen(false)}
                     aria-label="Fechar janela"
-                    className="rounded-lg p-1.5 text-[#6B7488] hover:bg-[#F4F7FE]"
+                    className="rounded-lg p-1.5 text-[#737B72] hover:bg-[#EDF2E8]"
                   >
                     <X className="h-5 w-5" />
                   </button>
@@ -513,23 +513,23 @@ export default function SuppliesPage() {
 
                 <form onSubmit={handleSubmit} className="mt-5 space-y-4">
                   <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                    <label className="block text-sm font-medium text-[#3A4256]">
+                    <label className="block text-sm font-medium text-[#292F29]">
                       Data
                       <input
                         type="date"
                         required
                         value={form.purchase_date}
                         onChange={(e) => setForm((f) => ({ ...f, purchase_date: e.target.value }))}
-                        className="mt-1 w-full rounded-xl border border-[#E3E9F5] bg-white px-3 py-2 text-sm outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
+                        className="mt-1 w-full rounded-xl border border-[#E5E8E2] bg-white px-3 py-2 text-sm outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
                       />
                     </label>
 
-                    <label className="block text-sm font-medium text-[#3A4256]">
+                    <label className="block text-sm font-medium text-[#292F29]">
                       Estado
                       <select
                         value={form.status}
                         onChange={(e) => setForm((f) => ({ ...f, status: e.target.value as SupplyStatus }))}
-                        className="mt-1 w-full rounded-xl border border-[#E3E9F5] bg-white px-3 py-2 text-sm outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
+                        className="mt-1 w-full rounded-xl border border-[#E5E8E2] bg-white px-3 py-2 text-sm outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
                       >
                         {Object.entries(STATUS_META).map(([k, m]) => (
                           <option key={k} value={k}>
@@ -541,7 +541,7 @@ export default function SuppliesPage() {
                   </div>
 
                   <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                    <label className="block text-sm font-medium text-[#3A4256]">
+                    <label className="block text-sm font-medium text-[#292F29]">
                       Fornecedor / Posto
                       <input
                         type="text"
@@ -550,7 +550,7 @@ export default function SuppliesPage() {
                         value={form.supplier_name}
                         onChange={(e) => setForm((f) => ({ ...f, supplier_name: e.target.value }))}
                         placeholder="Ex: Petromoc, Galp, Higest..."
-                        className="mt-1 w-full rounded-xl border border-[#E3E9F5] bg-white px-3 py-2 text-sm outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
+                        className="mt-1 w-full rounded-xl border border-[#E5E8E2] bg-white px-3 py-2 text-sm outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
                       />
                       <datalist id="supply-suppliers-list">
                         {suppliers.map((s) => (
@@ -559,7 +559,7 @@ export default function SuppliesPage() {
                       </datalist>
                     </label>
 
-                    <label className="block text-sm font-medium text-[#3A4256]">
+                    <label className="block text-sm font-medium text-[#292F29]">
                       Produto de combustível
                       <select
                         required
@@ -571,7 +571,7 @@ export default function SuppliesPage() {
                             product_type: val === '__custom__' ? '' : val,
                           }))
                         }}
-                        className="mt-1 w-full rounded-xl border border-[#E3E9F5] bg-white px-3 py-2 text-sm outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
+                        className="mt-1 w-full rounded-xl border border-[#E5E8E2] bg-white px-3 py-2 text-sm outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
                       >
                         {FUEL_PRODUCTS.map((item) => (
                           <option key={item} value={item}>
@@ -583,7 +583,7 @@ export default function SuppliesPage() {
                   </div>
 
                   <div className="grid grid-cols-1 gap-4 sm:grid-cols-4">
-                    <label className="block text-sm font-medium text-[#3A4256]">
+                    <label className="block text-sm font-medium text-[#292F29]">
                       Quantidade
                       <input
                         type="number"
@@ -592,16 +592,16 @@ export default function SuppliesPage() {
                         required
                         value={form.quantity}
                         onChange={(e) => setForm((f) => ({ ...f, quantity: e.target.value }))}
-                        className="mt-1 w-full rounded-xl border border-[#E3E9F5] bg-white px-3 py-2 text-sm outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
+                        className="mt-1 w-full rounded-xl border border-[#E5E8E2] bg-white px-3 py-2 text-sm outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
                       />
                     </label>
 
-                    <label className="block text-sm font-medium text-[#3A4256]">
+                    <label className="block text-sm font-medium text-[#292F29]">
                       Unidade
                       <select
                         value={form.unit}
                         onChange={(e) => setForm((f) => ({ ...f, unit: e.target.value }))}
-                        className="mt-1 w-full rounded-xl border border-[#E3E9F5] bg-white px-3 py-2 text-sm outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
+                        className="mt-1 w-full rounded-xl border border-[#E5E8E2] bg-white px-3 py-2 text-sm outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
                       >
                         {UNITS.map((u) => (
                           <option key={u} value={u}>
@@ -611,7 +611,7 @@ export default function SuppliesPage() {
                       </select>
                     </label>
 
-                    <label className="block text-sm font-medium text-[#3A4256]">
+                    <label className="block text-sm font-medium text-[#292F29]">
                       Preço unit. (MZN)
                       <input
                         type="number"
@@ -621,26 +621,26 @@ export default function SuppliesPage() {
                         value={form.unit_cost}
                         onChange={(e) => setForm((f) => ({ ...f, unit_cost: e.target.value }))}
                         placeholder="0.00"
-                        className="mt-1 w-full rounded-xl border border-[#E3E9F5] bg-white px-3 py-2 text-sm outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
+                        className="mt-1 w-full rounded-xl border border-[#E5E8E2] bg-white px-3 py-2 text-sm outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
                       />
                     </label>
 
                     <div className="flex flex-col justify-end">
-                      <span className="text-xs font-medium text-[#6B7488]">Total</span>
-                      <div className="mt-1 rounded-xl border border-[#E3E9F5] bg-[#F8FAFF] px-3 py-2 text-sm font-bold text-[#3A4256]">
+                      <span className="text-xs font-medium text-[#737B72]">Total</span>
+                      <div className="mt-1 rounded-xl border border-[#E5E8E2] bg-[#F8F9F6] px-3 py-2 text-sm font-bold text-[#292F29]">
                         {formatMoney(computedTotal)}
                       </div>
                     </div>
                   </div>
 
                   {!editingId && (
-                    <div className="rounded-xl border border-[#E3E9F5] bg-[#F8FAFF] p-3">
-                      <label className="flex items-center gap-2 text-sm font-medium text-[#3A4256]">
+                    <div className="rounded-xl border border-[#E5E8E2] bg-[#F8F9F6] p-3">
+                      <label className="flex items-center gap-2 text-sm font-medium text-[#292F29]">
                         <input
                           type="checkbox"
                           checked={form.record_in_costs}
                           onChange={(e) => setForm((f) => ({ ...f, record_in_costs: e.target.checked }))}
-                          className="h-4 w-4 rounded border-[#D5DDEE]"
+                          className="h-4 w-4 rounded border-[#E5E8E2]"
                         />
                         Lançar automaticamente também em Custos
                       </label>
@@ -649,7 +649,7 @@ export default function SuppliesPage() {
                           value={form.cost_type}
                           onChange={(e) => setForm((f) => ({ ...f, cost_type: e.target.value }))}
                           aria-label="Categoria de custo"
-                          className="mt-2 w-full rounded-xl border border-[#E3E9F5] bg-white px-3 py-2 text-xs text-[#3A4256] outline-none focus:border-primary"
+                          className="mt-2 w-full rounded-xl border border-[#E5E8E2] bg-white px-3 py-2 text-xs text-[#292F29] outline-none focus:border-primary"
                         >
                           <option value="fuel_supplies">Abastecimentos e Combustível</option>
                           <option value="deliveries">Entregas aos Clientes</option>
@@ -659,14 +659,14 @@ export default function SuppliesPage() {
                     </div>
                   )}
 
-                  <label className="block text-sm font-medium text-[#3A4256]">
+                  <label className="block text-sm font-medium text-[#292F29]">
                     Observações
                     <textarea
                       rows={2}
                       value={form.notes}
                       onChange={(e) => setForm((f) => ({ ...f, notes: e.target.value }))}
                       placeholder="Matrícula da viatura, gerador, galpão de destino..."
-                      className="mt-1 w-full rounded-xl border border-[#E3E9F5] bg-white px-3 py-2 text-sm outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
+                      className="mt-1 w-full rounded-xl border border-[#E5E8E2] bg-white px-3 py-2 text-sm outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
                     />
                   </label>
 
@@ -680,7 +680,7 @@ export default function SuppliesPage() {
                     <button
                       type="button"
                       onClick={() => setModalOpen(false)}
-                      className="rounded-xl border border-[#E3E9F5] px-4 py-2.5 text-sm font-semibold text-[#6B7488] hover:bg-[#F4F7FE]"
+                      className="rounded-xl border border-[#E5E8E2] px-4 py-2.5 text-sm font-semibold text-[#737B72] hover:bg-[#EDF2E8]"
                     >
                       Cancelar
                     </button>

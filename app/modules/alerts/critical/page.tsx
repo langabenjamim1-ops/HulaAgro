@@ -214,8 +214,8 @@ export default function CriticalAlertsPage() {
       label: 'Alerta',
       render: (value: string, row: AlertRecord) => (
         <div>
-          <p className="font-semibold text-[#3A4256]">{value}</p>
-          {row.alert_message && <p className="line-clamp-2 text-xs text-[#6B7488]">{row.alert_message}</p>}
+          <p className="font-semibold text-[#292F29]">{value}</p>
+          {row.alert_message && <p className="line-clamp-2 text-xs text-[#737B72]">{row.alert_message}</p>}
         </div>
       ),
     },
@@ -272,18 +272,18 @@ export default function CriticalAlertsPage() {
       </div>
 
       {/* Navegação rápida */}
-      <div className="flex flex-wrap items-center gap-2 rounded-2xl border border-[#E3E9F5] bg-white px-4 py-3 text-xs">
-        <span className="font-semibold text-[#6B7488]">Outras áreas de Alertas:</span>
-        <Link href="/modules/alerts/deviations" className="inline-flex items-center gap-1.5 rounded-lg bg-[#F4F7FE] px-2.5 py-1.5 font-medium text-[#3A4256] hover:bg-[#E3E9F5]">
-          <AlertTriangle className="h-3.5 w-3.5 text-[#2FB394]" />
+      <div className="flex flex-wrap items-center gap-2 rounded-2xl border border-[#E5E8E2] bg-white px-4 py-3 text-xs">
+        <span className="font-semibold text-[#737B72]">Outras áreas de Alertas:</span>
+        <Link href="/modules/alerts/deviations" className="inline-flex items-center gap-1.5 rounded-lg bg-[#F8F9F6] px-2.5 py-1.5 font-medium text-[#292F29] hover:bg-[#EDF2E8]">
+          <AlertTriangle className="h-3.5 w-3.5 text-[#34472D]" />
           Desvios técnicos
         </Link>
-        <Link href="/modules/alerts/suggestions" className="inline-flex items-center gap-1.5 rounded-lg bg-[#F4F7FE] px-2.5 py-1.5 font-medium text-[#3A4256] hover:bg-[#E3E9F5]">
-          <Lightbulb className="h-3.5 w-3.5 text-[#2FB394]" />
+        <Link href="/modules/alerts/suggestions" className="inline-flex items-center gap-1.5 rounded-lg bg-[#F8F9F6] px-2.5 py-1.5 font-medium text-[#292F29] hover:bg-[#EDF2E8]">
+          <Lightbulb className="h-3.5 w-3.5 text-[#34472D]" />
           Sugestões de ajuste
         </Link>
-        <Link href="/modules/alerts/decisions" className="inline-flex items-center gap-1.5 rounded-lg bg-[#F4F7FE] px-2.5 py-1.5 font-medium text-[#3A4256] hover:bg-[#E3E9F5]">
-          <History className="h-3.5 w-3.5 text-[#2FB394]" />
+        <Link href="/modules/alerts/decisions" className="inline-flex items-center gap-1.5 rounded-lg bg-[#F8F9F6] px-2.5 py-1.5 font-medium text-[#292F29] hover:bg-[#EDF2E8]">
+          <History className="h-3.5 w-3.5 text-[#34472D]" />
           Histórico de decisões
         </Link>
       </div>
@@ -291,28 +291,28 @@ export default function CriticalAlertsPage() {
       {/* KPIs */}
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         <div className="rounded-[20px] bg-white p-4 shadow-card">
-          <div className="flex items-center justify-between text-xs font-semibold text-[#6B7488]">
+          <div className="flex items-center justify-between text-xs font-semibold text-[#737B72]">
             <span>Total de alertas</span>
-            <BellRing className="h-4 w-4 text-[#2FB394]" />
+            <BellRing className="h-4 w-4 text-[#34472D]" />
           </div>
-          <p className="mt-2 text-2xl font-bold text-[#3A4256]">{stats.total}</p>
+          <p className="mt-2 text-2xl font-bold text-[#292F29]">{stats.total}</p>
         </div>
         <div className="rounded-[20px] bg-white p-4 shadow-card">
-          <div className="flex items-center justify-between text-xs font-semibold text-[#6B7488]">
+          <div className="flex items-center justify-between text-xs font-semibold text-[#737B72]">
             <span>Críticos ativos</span>
             <ShieldAlert className="h-4 w-4 text-red-600" />
           </div>
           <p className="mt-2 text-2xl font-bold text-red-600">{stats.activeCritical}</p>
         </div>
         <div className="rounded-[20px] bg-white p-4 shadow-card">
-          <div className="flex items-center justify-between text-xs font-semibold text-[#6B7488]">
+          <div className="flex items-center justify-between text-xs font-semibold text-[#737B72]">
             <span>Pendentes</span>
             <AlertTriangle className="h-4 w-4 text-amber-600" />
           </div>
           <p className="mt-2 text-2xl font-bold text-amber-700">{stats.activeTotal}</p>
         </div>
         <div className="rounded-[20px] bg-white p-4 shadow-card">
-          <div className="flex items-center justify-between text-xs font-semibold text-[#6B7488]">
+          <div className="flex items-center justify-between text-xs font-semibold text-[#737B72]">
             <span>Resolvidos</span>
             <CheckCircle2 className="h-4 w-4 text-emerald-600" />
           </div>
@@ -323,20 +323,20 @@ export default function CriticalAlertsPage() {
       {/* Filtros */}
       <div className="grid grid-cols-1 gap-3 rounded-[20px] bg-white p-4 shadow-card md:grid-cols-3">
         <div className="relative">
-          <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#6B7488]" />
+          <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#737B72]" />
           <input
             type="text"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Pesquisar título ou descrição..."
-            className="w-full rounded-xl border border-[#E3E9F5] bg-white py-2 pl-9 pr-3 text-sm text-[#3A4256] outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
+            className="w-full rounded-xl border border-[#E5E8E2] bg-white py-2 pl-9 pr-3 text-sm text-[#292F29] outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
           />
         </div>
         <select
           value={typeFilter}
           onChange={(e) => setTypeFilter(e.target.value as 'all' | AlertType)}
           aria-label="Filtrar por prioridade"
-          className="w-full rounded-xl border border-[#E3E9F5] bg-white px-3 py-2 text-sm text-[#3A4256] outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
+          className="w-full rounded-xl border border-[#E5E8E2] bg-white px-3 py-2 text-sm text-[#292F29] outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
         >
           <option value="all">Todas as prioridades</option>
           {Object.entries(TYPE_META).map(([k, m]) => (
@@ -349,7 +349,7 @@ export default function CriticalAlertsPage() {
           value={statusFilter}
           onChange={(e) => setStatusFilter(e.target.value as 'all' | AlertStatus)}
           aria-label="Filtrar por estado"
-          className="w-full rounded-xl border border-[#E3E9F5] bg-white px-3 py-2 text-sm text-[#3A4256] outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
+          className="w-full rounded-xl border border-[#E5E8E2] bg-white px-3 py-2 text-sm text-[#292F29] outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
         >
           <option value="all">Todos os estados</option>
           {Object.entries(STATUS_META).map(([k, m]) => (
@@ -380,7 +380,7 @@ export default function CriticalAlertsPage() {
             type="button"
             onClick={() => void fetchRecords(records.length, true)}
             disabled={loadingMore}
-            className="rounded-xl border border-[#E3E9F5] bg-white px-5 py-2 text-sm font-semibold text-[#5F5E73] hover:bg-[#F4F7FE] disabled:opacity-60"
+            className="rounded-xl border border-[#E5E8E2] bg-white px-5 py-2 text-sm font-semibold text-[#737B72] hover:bg-[#EDF2E8] disabled:opacity-60"
           >
             {loadingMore ? 'A carregar…' : 'Carregar mais alertas'}
           </button>
@@ -391,12 +391,12 @@ export default function CriticalAlertsPage() {
       {modalOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4 backdrop-blur-[1px]">
           <div className="max-h-[92vh] w-full max-w-lg overflow-y-auto rounded-[20px] bg-white p-6 shadow-xl">
-            <div className="flex items-start justify-between gap-3 border-b border-[#EDF1FB] pb-4">
+            <div className="flex items-start justify-between gap-3 border-b border-[#E5E8E2] pb-4">
               <div>
-                <h2 className="text-lg font-bold text-[#3A4256]">
+                <h2 className="text-lg font-bold text-[#292F29]">
                   {editingId ? 'Atualizar alerta' : 'Novo alerta operacional'}
                 </h2>
-                <p className="mt-0.5 text-xs text-[#6B7488]">
+                <p className="mt-0.5 text-xs text-[#737B72]">
                   Registe ocorrências que exijam acompanhamento ou resposta imediata da equipa.
                 </p>
               </div>
@@ -404,7 +404,7 @@ export default function CriticalAlertsPage() {
                 type="button"
                 onClick={() => setModalOpen(false)}
                 aria-label="Fechar janela"
-                className="rounded-lg p-1.5 text-[#6B7488] hover:bg-[#F4F7FE]"
+                className="rounded-lg p-1.5 text-[#737B72] hover:bg-[#EDF2E8]"
               >
                 <X className="h-5 w-5" />
               </button>
@@ -412,12 +412,12 @@ export default function CriticalAlertsPage() {
 
             <form onSubmit={handleSubmit} className="mt-5 space-y-4">
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                <label className="block text-sm font-medium text-[#3A4256]">
+                <label className="block text-sm font-medium text-[#292F29]">
                   Prioridade
                   <select
                     value={form.alert_type}
                     onChange={(e) => setForm((f) => ({ ...f, alert_type: e.target.value as AlertType }))}
-                    className="mt-1 w-full rounded-xl border border-[#E3E9F5] bg-white px-3 py-2 text-sm outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
+                    className="mt-1 w-full rounded-xl border border-[#E5E8E2] bg-white px-3 py-2 text-sm outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
                   >
                     {Object.entries(TYPE_META).map(([k, m]) => (
                       <option key={k} value={k}>
@@ -427,12 +427,12 @@ export default function CriticalAlertsPage() {
                   </select>
                 </label>
 
-                <label className="block text-sm font-medium text-[#3A4256]">
+                <label className="block text-sm font-medium text-[#292F29]">
                   Estado
                   <select
                     value={form.status}
                     onChange={(e) => setForm((f) => ({ ...f, status: e.target.value as AlertStatus }))}
-                    className="mt-1 w-full rounded-xl border border-[#E3E9F5] bg-white px-3 py-2 text-sm outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
+                    className="mt-1 w-full rounded-xl border border-[#E5E8E2] bg-white px-3 py-2 text-sm outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
                   >
                     {Object.entries(STATUS_META).map(([k, m]) => (
                       <option key={k} value={k}>
@@ -443,7 +443,7 @@ export default function CriticalAlertsPage() {
                 </label>
               </div>
 
-              <label className="block text-sm font-medium text-[#3A4256]">
+              <label className="block text-sm font-medium text-[#292F29]">
                 Título do alerta
                 <input
                   type="text"
@@ -451,18 +451,18 @@ export default function CriticalAlertsPage() {
                   value={form.alert_title}
                   onChange={(e) => setForm((f) => ({ ...f, alert_title: e.target.value }))}
                   placeholder="Ex: Temperatura acima de 34 °C no Galpão 2"
-                  className="mt-1 w-full rounded-xl border border-[#E3E9F5] bg-white px-3 py-2 text-sm outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
+                  className="mt-1 w-full rounded-xl border border-[#E5E8E2] bg-white px-3 py-2 text-sm outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
                 />
               </label>
 
-              <label className="block text-sm font-medium text-[#3A4256]">
+              <label className="block text-sm font-medium text-[#292F29]">
                 Descrição e detalhes
                 <textarea
                   rows={3}
                   value={form.alert_message}
                   onChange={(e) => setForm((f) => ({ ...f, alert_message: e.target.value }))}
                   placeholder="Descreva o impacto observado, lote afetado e medidas tomadas..."
-                  className="mt-1 w-full rounded-xl border border-[#E3E9F5] bg-white px-3 py-2 text-sm outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
+                  className="mt-1 w-full rounded-xl border border-[#E5E8E2] bg-white px-3 py-2 text-sm outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
                 />
               </label>
 
@@ -476,7 +476,7 @@ export default function CriticalAlertsPage() {
                 <button
                   type="button"
                   onClick={() => setModalOpen(false)}
-                  className="rounded-xl border border-[#E3E9F5] px-4 py-2.5 text-sm font-semibold text-[#6B7488] hover:bg-[#F4F7FE]"
+                  className="rounded-xl border border-[#E5E8E2] px-4 py-2.5 text-sm font-semibold text-[#737B72] hover:bg-[#EDF2E8]"
                 >
                   Cancelar
                 </button>

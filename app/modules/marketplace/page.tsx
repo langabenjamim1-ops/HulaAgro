@@ -303,11 +303,11 @@ export default function MarketplacePage() {
   },[listings,query,selCategories,selConditions,selLocations,selAvailability,activeCurrency,priceFiltered,effectiveRange,onlyFavourites,favourites,sort])
 
   const tabs = useMemo(()=>[['browse','Comprar'],['mine','Os meus anúncios'],['orders','Pedidos']] as const,[])
-  const field='w-full rounded-md border border-[#E3E9F5] bg-white px-3 py-2.5 text-sm text-[#111] outline-none focus:border-black'
+  const field='w-full rounded-md border border-[#E5E8E2] bg-white px-3 py-2.5 text-sm text-[#111] outline-none focus:border-black'
 
   const filterPanel = <aside className="text-sm">
     <div className="flex items-center justify-between pb-4">
-      <span className="text-xs text-[#6B7488]">Filtros</span>
+      <span className="text-xs text-[#737B72]">Filtros</span>
       {activeFilters>0&&<button onClick={clearFilters} className="inline-flex items-center gap-1 text-xs font-semibold underline underline-offset-2"><X className="h-3 w-3"/>Limpar ({activeFilters})</button>}
     </div>
     <FilterGroup title="Categoria"><div className="flex flex-wrap gap-1.5">{categories.map(([key,label])=><Chip key={key} active={selCategories.includes(key)} onClick={()=>setSelCategories(s=>toggle(s,key))}>{label}</Chip>)}</div></FilterGroup>
@@ -316,9 +316,9 @@ export default function MarketplacePage() {
       {bounds&&effectiveRange?<>
         <p className="mb-3 text-[11px] font-medium">{money(effectiveRange[0],activeCurrency)} - {money(effectiveRange[1],activeCurrency)}</p>
         <Slider min={bounds[0]} max={bounds[1]} step={Math.max(1,Math.round((bounds[1]-bounds[0])/100))} value={effectiveRange} onValueChange={v=>setRange([v[0],v[1]])} aria-label="Intervalo de preço"
-          className="[&_[data-slot=slider-track]]:bg-[#9AA4BA] [&_[data-slot=slider-range]]:bg-black [&_[data-slot=slider-thumb]]:size-3.5 [&_[data-slot=slider-thumb]]:border-black [&_[data-slot=slider-thumb]]:bg-black"/>
-        {quickPicks.length>0&&<div className="mt-4"><p className="mb-1.5 text-xs text-[#6B7488]">Escolhas rápidas</p><div className="flex flex-wrap gap-1.5">{quickPicks.map(p=><Chip key={p.label} active={!!range&&range[0]===p.value[0]&&range[1]===p.value[1]} onClick={()=>setRange(p.value)}>{p.label}</Chip>)}</div></div>}
-      </>:<p className="text-xs text-[#6B7488]">{currencies.length>1?'Escolha uma moeda para filtrar por preço.':'Sem preços para filtrar.'}</p>}
+          className="[&_[data-slot=slider-track]]:bg-[#929A90] [&_[data-slot=slider-range]]:bg-black [&_[data-slot=slider-thumb]]:size-3.5 [&_[data-slot=slider-thumb]]:border-black [&_[data-slot=slider-thumb]]:bg-black"/>
+        {quickPicks.length>0&&<div className="mt-4"><p className="mb-1.5 text-xs text-[#737B72]">Escolhas rápidas</p><div className="flex flex-wrap gap-1.5">{quickPicks.map(p=><Chip key={p.label} active={!!range&&range[0]===p.value[0]&&range[1]===p.value[1]} onClick={()=>setRange(p.value)}>{p.label}</Chip>)}</div></div>}
+      </>:<p className="text-xs text-[#737B72]">{currencies.length>1?'Escolha uma moeda para filtrar por preço.':'Sem preços para filtrar.'}</p>}
     </FilterGroup>
     <FilterGroup title="Estado"><div className="flex flex-wrap gap-1.5">{conditions.map(([key,label])=><Chip key={key} active={selConditions.includes(key)} onClick={()=>setSelConditions(s=>toggle(s,key))}>{label}</Chip>)}</div></FilterGroup>
     <FilterGroup title="Disponibilidade"><div className="flex flex-wrap gap-1.5">{availability.map(([key,label])=><Chip key={key} active={selAvailability.includes(key)} onClick={()=>setSelAvailability(s=>toggle(s,key))}>{label}</Chip>)}</div></FilterGroup>
@@ -333,7 +333,7 @@ export default function MarketplacePage() {
     </nav>
 
     <h1 className="mt-10 text-center text-6xl font-extrabold leading-none tracking-tighter md:text-8xl">Marketplace</h1>
-    <p className="mx-auto mt-4 max-w-xl text-center text-xs text-[#6B7488]">Encontre artigos avícolas, converse com vendedores e pague pedidos aceites por M-Pesa, e-Mola ou cartão.</p>
+    <p className="mx-auto mt-4 max-w-xl text-center text-xs text-[#737B72]">Encontre artigos avícolas, converse com vendedores e pague pedidos aceites por M-Pesa, e-Mola ou cartão.</p>
 
     {error&&<div role="alert" className="mt-4 rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-800">{error} {error.toLowerCase().includes('entre na sua conta')&&<Link href="/entrar" className="font-semibold underline">Entrar</Link>}</div>}
     {notice&&<div role="status" className="mt-4 rounded-lg border border-green-200 bg-green-50 p-3 text-sm text-green-800">{notice}</div>}
@@ -341,12 +341,12 @@ export default function MarketplacePage() {
     {tab==='orders'?<section className="mt-5">
       <div className="flex items-center justify-between text-sm text-[#777]"><span>{orders.length} pedidos</span><RefreshButton loading={loading} onClick={()=>void refresh()}/></div>
       {loading?<p className="mt-3 rounded-xl bg-white p-8 text-center text-sm text-[#777]">A carregar…</p>:<div className="mt-3 space-y-3">
-        {orders.map(order=>{const isSeller=order.seller_user_id===userId; const isBuyer=order.buyer_user_id===userId; const ownCompletion=isSeller?order.seller_completed_at:order.buyer_completed_at; return <article key={order.id} className="rounded-md bg-[#E3E9F5] p-4 sm:p-5">
+        {orders.map(order=>{const isSeller=order.seller_user_id===userId; const isBuyer=order.buyer_user_id===userId; const ownCompletion=isSeller?order.seller_completed_at:order.buyer_completed_at; return <article key={order.id} className="rounded-md bg-[#EDF2E8] p-4 sm:p-5">
           <div className="flex flex-wrap items-start justify-between gap-3"><div><h2 className="font-semibold">{order.listing_title}</h2><p className="mt-1 text-sm text-[#777]">{isSeller?'Pedido recebido':'Pedido enviado'} · {order.quantity} {order.unit} · {money(order.total,order.currency)}</p><p className="mt-1 text-xs text-[#555]">Pagamento: {paymentStatus[order.payment_status]||order.payment_status}</p>{isSeller&&order.payment_status==='paid'&&order.payout_amount!==null&&<p className="mt-1 text-xs text-[#555]">Valor líquido previsto para receber: {money(Number(order.payout_amount),order.currency)}</p>}{order.status==='completed'&&isSeller&&<p className="mt-1 text-xs text-[#555]">Levantamento: {payoutStatus[order.payout_status]||order.payout_status}</p>}{order.buyer_note&&<p className="mt-2 text-sm">Nota: {order.buyer_note}</p>}<p className="mt-2 text-xs text-[#777]">{new Date(order.created_at).toLocaleString('pt-PT')}</p></div><span className="rounded-md bg-[#777] px-2.5 py-1 text-[11px] font-semibold text-white">{orderStatus[order.status]||order.status}</span></div>
           <div className="mt-4 flex flex-wrap gap-2">
-            <button onClick={()=>{setConversation(order);setMessageError('')}} className="inline-flex items-center gap-2 rounded-md border border-[#D5DDEE] px-3 py-2 text-xs font-semibold"><MessageCircle className="h-4 w-4"/>Conversar</button>
-            {order.status==='pending'&&isSeller&&<><button onClick={()=>void updateOrder(order,'accepted')} className="rounded-md bg-[#111] px-3 py-2 text-xs font-semibold text-white">Aceitar pedido</button><button onClick={()=>void updateOrder(order,'rejected')} className="rounded-md border border-[#D5DDEE] px-3 py-2 text-xs font-semibold">Recusar</button></>}
-            {order.status==='pending'&&!isSeller&&<button onClick={()=>void updateOrder(order,'cancelled')} className="rounded-md border border-[#D5DDEE] px-3 py-2 text-xs font-semibold">Cancelar pedido</button>}
+            <button onClick={()=>{setConversation(order);setMessageError('')}} className="inline-flex items-center gap-2 rounded-md border border-[#E5E8E2] px-3 py-2 text-xs font-semibold"><MessageCircle className="h-4 w-4"/>Conversar</button>
+            {order.status==='pending'&&isSeller&&<><button onClick={()=>void updateOrder(order,'accepted')} className="rounded-md bg-[#111] px-3 py-2 text-xs font-semibold text-white">Aceitar pedido</button><button onClick={()=>void updateOrder(order,'rejected')} className="rounded-md border border-[#E5E8E2] px-3 py-2 text-xs font-semibold">Recusar</button></>}
+            {order.status==='pending'&&!isSeller&&<button onClick={()=>void updateOrder(order,'cancelled')} className="rounded-md border border-[#E5E8E2] px-3 py-2 text-xs font-semibold">Cancelar pedido</button>}
             {order.status==='accepted'&&isBuyer&&order.payment_status==='unpaid'&&<button disabled={order.currency!=='MZN'} onClick={()=>setPayOrder(order)} className="rounded-md bg-[#111] px-3 py-2 text-xs font-semibold text-white disabled:opacity-50">{order.currency==='MZN'?'Pagar agora':'Pagamento online apenas em MZN'}</button>}
             {order.status==='accepted'&&isBuyer&&order.payment_status==='failed'&&<button onClick={()=>setPayOrder(order)} className="rounded-md bg-[#111] px-3 py-2 text-xs font-semibold text-white">Tentar pagar novamente</button>}
             {order.status==='accepted'&&isBuyer&&order.payment_status==='pending'&&<button onClick={()=>void continuePayment(order)} className="rounded-md bg-[#111] px-3 py-2 text-xs font-semibold text-white">Continuar pagamento</button>}
@@ -365,7 +365,7 @@ export default function MarketplacePage() {
       <div className={tab==='browse'?'':'lg:col-span-2'}>
         <div className="flex flex-wrap items-center gap-3">
           <h2 className="mr-auto text-xl font-extrabold tracking-tight">{tab==='mine'?'Os meus anúncios':'Todos os artigos'}</h2>
-          {tab==='mine'&&<button onClick={()=>void openPayoutSettings()} className="rounded-md border border-[#D5DDEE] px-3 py-2 text-xs font-semibold">Dados privados para receber</button>}
+          {tab==='mine'&&<button onClick={()=>void openPayoutSettings()} className="rounded-md border border-[#E5E8E2] px-3 py-2 text-xs font-semibold">Dados privados para receber</button>}
           <span className="text-[11px] text-[#555]">{tab==='browse'?`A mostrar ${visible.length} de ${listings.length} resultados`:`${listings.length} anúncios`}</span>
           {tab==='browse'&&<label className="flex items-center gap-2 text-[11px] text-[#555]">Ordenar por:
             <select value={sort} onChange={e=>setSort(e.target.value as Sort)} className="rounded-md bg-[#777] px-2.5 py-1.5 text-[11px] font-medium text-white outline-none">{sortOptions.map(([key,label])=><option key={key} value={key}>{label}</option>)}</select>
@@ -374,11 +374,11 @@ export default function MarketplacePage() {
         </div>
 
         {tab==='browse'&&<div className="mt-4 flex flex-wrap gap-2">
-          <div className="relative min-w-[220px] flex-1"><Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#6B7488]"/><input value={query} onChange={e=>setQuery(e.target.value)} placeholder="Pesquisar artigos, vendedores ou localização" className={`${field} pl-9`}/></div>
-          <button onClick={()=>setOnlyFavourites(v=>!v)} aria-pressed={onlyFavourites} className={`inline-flex items-center gap-2 rounded-md px-3.5 py-2 text-xs font-medium ${onlyFavourites?'bg-[#111] text-white':'bg-[#E3E9F5]'}`}><Heart className={`h-4 w-4 ${onlyFavourites?'fill-current':''}`}/>Favoritos{favourites.length>0&&` (${favourites.length})`}</button>
-          <button onClick={()=>setShowFilters(v=>!v)} className="inline-flex items-center gap-2 rounded-md bg-[#E3E9F5] px-3.5 py-2 text-xs font-medium lg:hidden"><SlidersHorizontal className="h-4 w-4"/>Filtros{activeFilters>0&&` (${activeFilters})`}</button>
+          <div className="relative min-w-[220px] flex-1"><Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#737B72]"/><input value={query} onChange={e=>setQuery(e.target.value)} placeholder="Pesquisar artigos, vendedores ou localização" className={`${field} pl-9`}/></div>
+          <button onClick={()=>setOnlyFavourites(v=>!v)} aria-pressed={onlyFavourites} className={`inline-flex items-center gap-2 rounded-md px-3.5 py-2 text-xs font-medium ${onlyFavourites?'bg-[#111] text-white':'bg-[#EDF2E8]'}`}><Heart className={`h-4 w-4 ${onlyFavourites?'fill-current':''}`}/>Favoritos{favourites.length>0&&` (${favourites.length})`}</button>
+          <button onClick={()=>setShowFilters(v=>!v)} className="inline-flex items-center gap-2 rounded-md bg-[#EDF2E8] px-3.5 py-2 text-xs font-medium lg:hidden"><SlidersHorizontal className="h-4 w-4"/>Filtros{activeFilters>0&&` (${activeFilters})`}</button>
         </div>}
-        {tab==='browse'&&showFilters&&<div className="mt-4 rounded-md border border-[#E3E9F5] p-4 lg:hidden">{filterPanel}</div>}
+        {tab==='browse'&&showFilters&&<div className="mt-4 rounded-md border border-[#E5E8E2] p-4 lg:hidden">{filterPanel}</div>}
 
         {tab==='browse'&&activeFilters>0&&<div className="mt-3 flex flex-wrap items-center gap-1.5">
           {selCategories.map(k=><Removable key={k} onRemove={()=>setSelCategories(s=>s.filter(v=>v!==k))}>{categoryName(k)}</Removable>)}
@@ -388,7 +388,7 @@ export default function MarketplacePage() {
           {priceFiltered&&effectiveRange&&<Removable onRemove={()=>setRange(null)}>{money(effectiveRange[0],activeCurrency)} – {money(effectiveRange[1],activeCurrency)}</Removable>}
         </div>}
 
-        {loading?<div className="mt-5 grid gap-4 [grid-template-columns:repeat(auto-fill,minmax(200px,240px))] justify-center lg:justify-start">{Array.from({length:6}).map((_,i)=><div key={i} className="aspect-[5/6] animate-pulse rounded-sm bg-[#E3E9F5]"/>)}</div>
+        {loading?<div className="mt-5 grid gap-4 [grid-template-columns:repeat(auto-fill,minmax(200px,240px))] justify-center lg:justify-start">{Array.from({length:6}).map((_,i)=><div key={i} className="aspect-[5/6] animate-pulse rounded-sm bg-[#EDF2E8]"/>)}</div>
         :<div className="mt-5 grid gap-4 [grid-template-columns:repeat(auto-fill,minmax(200px,240px))] justify-center lg:justify-start">
           {visible.map(listing=><ProductCard key={listing.id} listing={listing} mine={tab==='mine'} favourite={favourites.includes(listing.id)}
             onFavourite={()=>toggleFavourite(listing.id)} onBuy={()=>{setBuyListing(listing);setError('')}}
@@ -409,7 +409,7 @@ export default function MarketplacePage() {
       <label className="text-sm font-medium">Moeda<select name="currency" className={`${field} mt-1`}><option>MZN</option><option>ZAR</option><option>USD</option></select></label>
       <label className="text-sm font-medium">Condição<select name="item_condition" className={`${field} mt-1`}><option value="new">Novo</option><option value="used">Usado</option><option value="not_applicable">Não aplicável</option></select></label>
       <label className="text-sm font-medium">Localização<input name="location" maxLength={160} className={`${field} mt-1`}/></label>
-      <label className="text-sm font-medium">Contacto público (opcional)<input name="contact_phone" type="tel" maxLength={40} placeholder="+258 84 123 4567" className={`${field} mt-1`}/><span className="mt-1 block text-xs font-normal text-[#6B7488]">Este número será visível no anúncio activo.</span></label>
+      <label className="text-sm font-medium">Contacto público (opcional)<input name="contact_phone" type="tel" maxLength={40} placeholder="+258 84 123 4567" className={`${field} mt-1`}/><span className="mt-1 block text-xs font-normal text-[#737B72]">Este número será visível no anúncio activo.</span></label>
       <label className="text-sm font-medium sm:col-span-2">Imagem (URL opcional)<input name="image_url" type="url" placeholder="https://…" className={`${field} mt-1`}/></label>
       <button disabled={submitting} className="rounded-md bg-[#111] px-4 py-3 text-sm font-semibold text-white disabled:opacity-50 sm:col-span-2">{submitting?'A publicar…':'Publicar anúncio'}</button>
     </form></Modal>}
@@ -432,13 +432,13 @@ export default function MarketplacePage() {
             <option value="credit_card">Cartão Visa/Mastercard</option>
           </select>
         </label>
-        <p className="text-xs text-[#6B7488]">A HULA Agro recebe o pagamento e solicita o levantamento para os dados privados do vendedor quando a entrega for confirmada por ambos.</p>
+        <p className="text-xs text-[#737B72]">A HULA Agro recebe o pagamento e solicita o levantamento para os dados privados do vendedor quando a entrega for confirmada por ambos.</p>
         <button disabled={submitting} className="w-full rounded-md bg-[#111] px-4 py-3 text-sm font-semibold text-white disabled:opacity-50">{submitting?'A preparar checkout…':'Continuar para pagamento seguro'}</button>
       </form>
     </Modal>}
     {showPayoutSettings&&<Modal title="Dados privados para receber" close={()=>setShowPayoutSettings(false)}>
       <p className="mb-4 text-sm text-[#555]">Estes dados não aparecem nos anúncios. A HULA Agro usa-os apenas para solicitar o levantamento após comprador e vendedor confirmarem a conclusão.</p>
-      {payoutProfileLoading?<p className="text-sm text-[#6B7488]">A carregar…</p>
+      {payoutProfileLoading?<p className="text-sm text-[#737B72]">A carregar…</p>
         :<form onSubmit={savePayoutProfile} className="space-y-3">
           {payoutProfile&&<p className="text-xs text-green-700">Já existem dados de recebimento guardados para esta exploração.</p>}
           <label className="block text-sm font-medium">Carteira para receber
@@ -457,17 +457,17 @@ export default function MarketplacePage() {
         </form>}
     </Modal>}
     {conversation&&<Modal title={`Conversa — ${conversation.listing_title}`} close={()=>setConversation(null)}>
-      <div className="mb-4 flex items-center justify-between gap-3 text-xs text-[#6B7488]">
+      <div className="mb-4 flex items-center justify-between gap-3 text-xs text-[#737B72]">
         <span>{conversation.status==='pending'||conversation.status==='accepted'?'Conversa privada entre comprador e vendedor.':'Pedido fechado — conversa apenas para consulta.'}</span>
         <RefreshButton loading={messagesLoading} onClick={()=>void loadMessages(conversation.id)}/>
       </div>
-      <div className="max-h-[45vh] min-h-32 space-y-3 overflow-y-auto rounded-md border border-[#E3E9F5] p-3">
-        {messagesLoading&&!messages.length?<p className="text-sm text-[#6B7488]">A carregar mensagens…</p>
-          :messages.map(message=><div key={message.id} className={`max-w-[85%] rounded-md p-3 text-sm ${message.sender_user_id===userId?'ml-auto bg-[#111] text-white':'bg-[#E3E9F5] text-[#111]'}`}>
+      <div className="max-h-[45vh] min-h-32 space-y-3 overflow-y-auto rounded-md border border-[#E5E8E2] p-3">
+        {messagesLoading&&!messages.length?<p className="text-sm text-[#737B72]">A carregar mensagens…</p>
+          :messages.map(message=><div key={message.id} className={`max-w-[85%] rounded-md p-3 text-sm ${message.sender_user_id===userId?'ml-auto bg-[#111] text-white':'bg-[#EDF2E8] text-[#111]'}`}>
             <p className="mb-1 text-[10px] opacity-70">{message.sender_user_id===userId?'Eu':conversation.seller_user_id===userId?'Comprador':'Vendedor'} · {new Date(message.created_at).toLocaleString('pt-MZ')}</p>
             <p className="whitespace-pre-wrap break-words">{message.content}</p>
           </div>)}
-        {!messagesLoading&&!messages.length&&!messageError&&<p className="text-sm text-[#6B7488]">Ainda não há mensagens. Inicie a conversa.</p>}
+        {!messagesLoading&&!messages.length&&!messageError&&<p className="text-sm text-[#737B72]">Ainda não há mensagens. Inicie a conversa.</p>}
       </div>
       {messageError&&<p role="alert" className="mt-3 text-sm text-red-700">{messageError}</p>}
       {(conversation.status==='pending'||conversation.status==='accepted')
@@ -475,7 +475,7 @@ export default function MarketplacePage() {
           <input name="content" maxLength={2000} required placeholder="Escreva uma mensagem…" className={field}/>
           <button disabled={messageSending} className="shrink-0 rounded-md bg-[#111] px-4 py-2 text-sm font-semibold text-white disabled:opacity-50">{messageSending?'A enviar…':'Enviar'}</button>
         </form>
-        :<p className="mt-4 text-xs text-[#6B7488]">Só é possível enviar mensagens enquanto o pedido está pendente ou aceite.</p>}
+        :<p className="mt-4 text-xs text-[#737B72]">Só é possível enviar mensagens enquanto o pedido está pendente ou aceite.</p>}
     </Modal>}
   </main>
 }
@@ -486,13 +486,13 @@ function ProductCard({listing,mine,favourite,onFavourite,onBuy,onToggleStatus,on
   const low = !soldOut && listing.quantity<=LOW_STOCK
   const statusLabel = listing.status==='active'?'Activo':listing.status==='paused'?'Pausado':listing.status==='sold'?'Sem stock':'Removido'
   const badge = mine ? {text:statusLabel,cls:'text-white'}
-    : soldOut ? {text:'Esgotado',cls:'text-[#E3E9F5]'}
+    : soldOut ? {text:'Esgotado',cls:'text-[#737B72]'}
     : low ? {text:'Últimas unidades',cls:'text-[#F5E653]'}
     : isRecent(listing.created_at) ? {text:'Novo',cls:'text-[#A8E05A]'}
     : listing.item_condition==='used' ? {text:'Usado',cls:'text-white'}
     : null
   return <article className="group flex flex-col">
-    <div className="relative flex aspect-[5/6] flex-col rounded-sm bg-[#E3E9F5] p-3">
+    <div className="relative flex aspect-[5/6] flex-col rounded-sm bg-[#EDF2E8] p-3">
       <div className="flex items-start justify-between">
         {badge?<span className={`rounded-md bg-[#777] px-2 py-1 text-[10px] font-semibold ${badge.cls}`}>{badge.text}</span>:<span/>}
         {!mine&&<div className="flex gap-1.5">
@@ -503,7 +503,7 @@ function ProductCard({listing,mine,favourite,onFavourite,onBuy,onToggleStatus,on
       <div className="flex flex-1 items-center justify-center overflow-hidden">
         {listing.image_url
           ? <img src={listing.image_url} alt={listing.title} loading="lazy" className="max-h-full max-w-[80%] object-contain mix-blend-multiply drop-shadow-xl transition-transform duration-300 group-hover:scale-[1.04]"/>
-          : <div className="flex flex-col items-center gap-2 text-[#9AA4BA]"><Icon className="h-14 w-14" strokeWidth={1.25}/><span className="text-[11px]">{categoryName(listing.category)}</span></div>}
+          : <div className="flex flex-col items-center gap-2 text-[#737B72]"><Icon className="h-14 w-14" strokeWidth={1.25}/><span className="text-[11px]">{categoryName(listing.category)}</span></div>}
       </div>
       <div className="flex items-baseline justify-between gap-3">
         <h3 className="line-clamp-1 text-xs font-medium">{listing.title}</h3>
@@ -517,7 +517,7 @@ function ProductCard({listing,mine,favourite,onFavourite,onBuy,onToggleStatus,on
       <span className="ml-auto">{soldOut?'Sem stock':`${listing.quantity} disponíveis`}</span>
     </div>
     {mine&&<div className="mt-2 flex gap-2">
-      <button onClick={onToggleStatus} disabled={listing.status==='sold'||listing.status==='removed'} className="flex-1 rounded-md bg-[#E3E9F5] px-3 py-2 text-xs font-semibold disabled:opacity-40">{listing.status==='active'?'Pausar':'Activar'}</button>
+      <button onClick={onToggleStatus} disabled={listing.status==='sold'||listing.status==='removed'} className="flex-1 rounded-md bg-[#EDF2E8] px-3 py-2 text-xs font-semibold disabled:opacity-40">{listing.status==='active'?'Pausar':'Activar'}</button>
       {listing.status!=='removed'&&<button onClick={onRemove} className="rounded-md border border-red-200 px-3 py-2 text-xs font-semibold text-red-700">Remover</button>}
     </div>}
   </article>
@@ -525,13 +525,13 @@ function ProductCard({listing,mine,favourite,onFavourite,onBuy,onToggleStatus,on
 
 function FilterGroup({title,children}:{title:string;children:ReactNode}) {
   const [open,setOpen] = useState(true)
-  return <div className="border-t border-[#D5DDEE] py-4">
+  return <div className="border-t border-[#E5E8E2] py-4">
     <button type="button" onClick={()=>setOpen(o=>!o)} aria-expanded={open} className="flex w-full items-center justify-between text-xs text-[#555]">{title}<ChevronDown className={`h-3 w-3 transition-transform ${open?'':'-rotate-90'}`}/></button>
     {open&&<div className="mt-3">{children}</div>}
   </div>
 }
-function Chip({active,onClick,children}:{active:boolean;onClick:()=>void;children:ReactNode}) { return <button type="button" onClick={onClick} aria-pressed={active} className={`rounded-md px-2.5 py-1.5 text-[11px] font-medium transition-colors ${active?'bg-[#111] text-white':'bg-[#E3E9F5] text-[#111] hover:bg-[#E3E9F5]'}`}>{children}</button> }
-function Removable({onRemove,children}:{onRemove:()=>void;children:ReactNode}) { return <button onClick={onRemove} className="inline-flex items-center gap-1 rounded-md bg-[#E3E9F5] px-2.5 py-1 text-[11px] font-medium hover:bg-[#E3E9F5]">{children}<X className="h-3 w-3"/></button> }
-function RefreshButton({loading,onClick}:{loading:boolean;onClick:()=>void}) { return <button onClick={onClick} disabled={loading} aria-label="Actualizar" className="rounded-md p-2 text-[#777] hover:bg-[#E3E9F5] disabled:opacity-50"><RefreshCw className={`h-4 w-4 ${loading?'animate-spin':''}`}/></button> }
-function Empty({text,action}:{text:string;action?:ReactNode}) { return <div className="rounded-sm bg-[#E3E9F5] p-10 text-center"><PackageCheck className="mx-auto h-8 w-8 text-[#777]"/><p className="mt-3 text-sm text-[#777]">{text}</p>{action}</div> }
-function Modal({title,close,children}:{title:string;close:()=>void;children:ReactNode}) { return <div className="fixed inset-0 z-[70] flex items-center justify-center bg-black/40 p-3" onMouseDown={e=>{if(e.target===e.currentTarget)close()}}><section className="max-h-[92vh] w-full max-w-xl overflow-y-auto rounded-md bg-white p-5 shadow-xl sm:p-7"><div className="mb-5 flex items-center justify-between"><h2 className="text-xl font-bold">{title}</h2><button onClick={close} className="rounded-md px-3 py-1 text-sm text-[#777] hover:bg-[#F4F7FE]">Fechar</button></div>{children}</section></div> }
+function Chip({active,onClick,children}:{active:boolean;onClick:()=>void;children:ReactNode}) { return <button type="button" onClick={onClick} aria-pressed={active} className={`rounded-md px-2.5 py-1.5 text-[11px] font-medium transition-colors ${active?'bg-[#111] text-white':'bg-[#EDF2E8] text-[#111] hover:bg-[#EDF2E8]'}`}>{children}</button> }
+function Removable({onRemove,children}:{onRemove:()=>void;children:ReactNode}) { return <button onClick={onRemove} className="inline-flex items-center gap-1 rounded-md bg-[#EDF2E8] px-2.5 py-1 text-[11px] font-medium hover:bg-[#EDF2E8]">{children}<X className="h-3 w-3"/></button> }
+function RefreshButton({loading,onClick}:{loading:boolean;onClick:()=>void}) { return <button onClick={onClick} disabled={loading} aria-label="Actualizar" className="rounded-md p-2 text-[#777] hover:bg-[#EDF2E8] disabled:opacity-50"><RefreshCw className={`h-4 w-4 ${loading?'animate-spin':''}`}/></button> }
+function Empty({text,action}:{text:string;action?:ReactNode}) { return <div className="rounded-sm bg-[#EDF2E8] p-10 text-center"><PackageCheck className="mx-auto h-8 w-8 text-[#777]"/><p className="mt-3 text-sm text-[#777]">{text}</p>{action}</div> }
+function Modal({title,close,children}:{title:string;close:()=>void;children:ReactNode}) { return <div className="fixed inset-0 z-[70] flex items-center justify-center bg-black/40 p-3" onMouseDown={e=>{if(e.target===e.currentTarget)close()}}><section className="max-h-[92vh] w-full max-w-xl overflow-y-auto rounded-md bg-white p-5 shadow-xl sm:p-7"><div className="mb-5 flex items-center justify-between"><h2 className="text-xl font-bold">{title}</h2><button onClick={close} className="rounded-md px-3 py-1 text-sm text-[#777] hover:bg-[#EDF2E8]">Fechar</button></div>{children}</section></div> }

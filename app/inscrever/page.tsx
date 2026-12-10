@@ -51,12 +51,12 @@ export default function RegisterPage() {
     }
   }
 
-  const field = 'w-full rounded-lg border border-[#E3E9F5] bg-white px-3 py-2.5 text-sm text-[#3A4256] outline-none focus:border-primary focus:ring-2 focus:ring-primary/20'
+  const field = 'w-full rounded-lg border border-[#E5E8E2] bg-white px-3 py-2.5 text-sm text-[#292F29] outline-none focus:border-primary focus:ring-2 focus:ring-primary/20'
   return <main className="h-screen overflow-y-auto bg-background px-4 py-8 text-foreground">
     <div className="mx-auto max-w-2xl rounded-[20px] bg-white p-6 shadow-card sm:p-9">
       <Link href="/" className="text-sm font-semibold text-brand-ink">← HULA Agro</Link>
       <h1 className="mt-5 text-2xl font-bold">Inscreva o seu aviário</h1>
-      <p className="mt-2 text-sm text-[#6B7488]">Crie a conta da sua exploração e comece o período de avaliação. A base de dados será criada automaticamente após confirmar a inscrição.</p>
+      <p className="mt-2 text-sm text-[#737B72]">Crie a conta da sua exploração e comece o período de avaliação. A base de dados será criada automaticamente após confirmar a inscrição.</p>
       <form onSubmit={submit} className="mt-6 grid gap-4 sm:grid-cols-2">
         <label className="text-sm font-medium">Seu nome<input className={`${field} mt-1`} name="full_name" required autoComplete="name" /></label>
         <label className="text-sm font-medium">Telefone<input className={`${field} mt-1`} name="phone" autoComplete="tel" /></label>
@@ -64,12 +64,12 @@ export default function RegisterPage() {
         <label className="text-sm font-medium">Nome do aviário<input className={`${field} mt-1`} name="farm_name" required /></label>
         <label className="text-sm font-medium">Localização<input className={`${field} mt-1`} name="farm_location" /></label>
         <label className="text-sm font-medium sm:col-span-2">Email<input className={`${field} mt-1`} name="email" type="email" required autoComplete="email" /></label>
-        <label className="text-sm font-medium sm:col-span-2">Palavra-passe<input className={`${field} mt-1`} name="password" type="password" minLength={10} required autoComplete="new-password" /><span className="mt-1 block text-xs font-normal text-[#6B7488]">Mínimo de 10 caracteres.</span></label>
+        <label className="text-sm font-medium sm:col-span-2">Palavra-passe<input className={`${field} mt-1`} name="password" type="password" minLength={10} required autoComplete="new-password" /><span className="mt-1 block text-xs font-normal text-[#737B72]">Mínimo de 10 caracteres.</span></label>
         {error && <p role="alert" className="sm:col-span-2 rounded-lg bg-red-50 p-3 text-sm text-red-700">{error}</p>}
         {message && <p role="status" className="sm:col-span-2 rounded-lg bg-green-50 p-3 text-sm text-green-800">{message}</p>}
         <button disabled={busy} className="rounded-lg bg-primary px-4 py-3 text-sm font-semibold text-white hover:bg-brand-hover disabled:opacity-50 sm:col-span-2">{busy ? 'A criar conta…' : 'Criar conta e iniciar avaliação'}</button>
       </form>
-      <p className="mt-5 text-center text-sm text-[#6B7488]">Já tem conta? <Link className="font-semibold text-brand-ink underline" href="/entrar">Entrar</Link></p>
+      <p className="mt-5 text-center text-sm text-[#737B72]">Já tem conta? <Link className="font-semibold text-brand-ink underline" href="/entrar">Entrar</Link></p>
     </div>
   </main>
 }

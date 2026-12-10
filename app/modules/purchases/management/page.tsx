@@ -150,7 +150,7 @@ export default function PurchaseManagementPage() {
             statusFilter === 'pending' ? 'border-amber-400 bg-amber-50/40' : 'border-transparent bg-white'
           }`}
         >
-          <div className="flex items-center justify-between text-xs font-semibold text-[#6B7488]">
+          <div className="flex items-center justify-between text-xs font-semibold text-[#737B72]">
             <span>Pendentes</span>
             <Clock3 className="h-4 w-4 text-amber-600" />
           </div>
@@ -164,7 +164,7 @@ export default function PurchaseManagementPage() {
             statusFilter === 'ordered' ? 'border-sky-400 bg-sky-50/40' : 'border-transparent bg-white'
           }`}
         >
-          <div className="flex items-center justify-between text-xs font-semibold text-[#6B7488]">
+          <div className="flex items-center justify-between text-xs font-semibold text-[#737B72]">
             <span>Encomendadas</span>
             <Truck className="h-4 w-4 text-sky-600" />
           </div>
@@ -178,7 +178,7 @@ export default function PurchaseManagementPage() {
             statusFilter === 'received' ? 'border-emerald-400 bg-emerald-50/40' : 'border-transparent bg-white'
           }`}
         >
-          <div className="flex items-center justify-between text-xs font-semibold text-[#6B7488]">
+          <div className="flex items-center justify-between text-xs font-semibold text-[#737B72]">
             <span>Recebidas</span>
             <CheckCircle2 className="h-4 w-4 text-emerald-600" />
           </div>
@@ -192,7 +192,7 @@ export default function PurchaseManagementPage() {
             statusFilter === 'cancelled' ? 'border-slate-400 bg-slate-50' : 'border-transparent bg-white'
           }`}
         >
-          <div className="flex items-center justify-between text-xs font-semibold text-[#6B7488]">
+          <div className="flex items-center justify-between text-xs font-semibold text-[#737B72]">
             <span>Canceladas</span>
             <XCircle className="h-4 w-4 text-slate-500" />
           </div>
@@ -203,20 +203,20 @@ export default function PurchaseManagementPage() {
       {/* Pesquisa */}
       <div className="grid grid-cols-1 gap-3 rounded-[20px] bg-white p-4 shadow-card md:grid-cols-2">
         <div className="relative">
-          <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#6B7488]" />
+          <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#737B72]" />
           <input
             type="text"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Pesquisar fornecedor ou produto..."
-            className="w-full rounded-xl border border-[#E3E9F5] bg-white py-2 pl-9 pr-3 text-sm text-[#3A4256] outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
+            className="w-full rounded-xl border border-[#E5E8E2] bg-white py-2 pl-9 pr-3 text-sm text-[#292F29] outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
           />
         </div>
         <select
           value={statusFilter}
           onChange={(e) => setStatusFilter(e.target.value as 'all' | PurchaseStatus)}
           aria-label="Filtrar por estado"
-          className="w-full rounded-xl border border-[#E3E9F5] bg-white px-3 py-2 text-sm text-[#3A4256] outline-none focus:border-primary"
+          className="w-full rounded-xl border border-[#E5E8E2] bg-white px-3 py-2 text-sm text-[#292F29] outline-none focus:border-primary"
         >
           <option value="all">Todos os estados</option>
           {Object.entries(STATUS_META).map(([k, m]) => (
@@ -234,14 +234,14 @@ export default function PurchaseManagementPage() {
       )}
 
       {loading ? (
-        <div className="rounded-[20px] bg-white p-10 text-center shadow-card text-sm text-[#6B7488]">
+        <div className="rounded-[20px] bg-white p-10 text-center shadow-card text-sm text-[#737B72]">
           A carregar encomendas…
         </div>
       ) : filtered.length === 0 ? (
-        <div className="rounded-[20px] border border-dashed border-[#E3E9F5] bg-white px-6 py-12 text-center shadow-sm">
-          <PackageCheck className="mx-auto h-8 w-8 text-[#9AA4BA]" />
-          <p className="mt-2 font-semibold text-[#2FB394]">Sem compras para gerir</p>
-          <p className="mt-1 text-sm text-[#6B7488]">
+        <div className="rounded-[20px] border border-dashed border-[#E5E8E2] bg-white px-6 py-12 text-center shadow-sm">
+          <PackageCheck className="mx-auto h-8 w-8 text-[#737B72]" />
+          <p className="mt-2 font-semibold text-[#34472D]">Sem compras para gerir</p>
+          <p className="mt-1 text-sm text-[#737B72]">
             Registe uma compra em Compras para acompanhar aqui o estado de encomenda e receção.
           </p>
         </div>
@@ -249,14 +249,14 @@ export default function PurchaseManagementPage() {
         <div className="w-full overflow-hidden rounded-[20px] bg-white shadow-card">
           <div className="w-full overflow-x-auto">
             <table className="w-full min-w-[720px] font-sans text-sm">
-              <thead className="border-b border-[#E3E9F5] bg-[#EDF1FB]">
+              <thead className="border-b border-[#E5E8E2] bg-[#EDF2E8]">
                 <tr>
-                  <th className="px-5 py-3.5 text-left text-xs font-bold uppercase tracking-wide text-[#6B7488]">Data</th>
-                  <th className="px-5 py-3.5 text-left text-xs font-bold uppercase tracking-wide text-[#6B7488]">Fornecedor</th>
-                  <th className="px-5 py-3.5 text-left text-xs font-bold uppercase tracking-wide text-[#6B7488]">Produto</th>
-                  <th className="px-5 py-3.5 text-left text-xs font-bold uppercase tracking-wide text-[#6B7488]">Total</th>
-                  <th className="px-5 py-3.5 text-left text-xs font-bold uppercase tracking-wide text-[#6B7488]">Estado</th>
-                  <th className="px-5 py-3.5 text-right text-xs font-bold uppercase tracking-wide text-[#6B7488]">Ações rápidas</th>
+                  <th className="px-5 py-3.5 text-left text-xs font-bold uppercase tracking-wide text-[#737B72]">Data</th>
+                  <th className="px-5 py-3.5 text-left text-xs font-bold uppercase tracking-wide text-[#737B72]">Fornecedor</th>
+                  <th className="px-5 py-3.5 text-left text-xs font-bold uppercase tracking-wide text-[#737B72]">Produto</th>
+                  <th className="px-5 py-3.5 text-left text-xs font-bold uppercase tracking-wide text-[#737B72]">Total</th>
+                  <th className="px-5 py-3.5 text-left text-xs font-bold uppercase tracking-wide text-[#737B72]">Estado</th>
+                  <th className="px-5 py-3.5 text-right text-xs font-bold uppercase tracking-wide text-[#737B72]">Ações rápidas</th>
                 </tr>
               </thead>
               <tbody>
@@ -264,15 +264,15 @@ export default function PurchaseManagementPage() {
                   const meta = STATUS_META[p.status] || STATUS_META.pending
                   const busy = updatingId === p.id
                   return (
-                    <tr key={p.id} className="border-b border-[#EDF1FB] last:border-0 hover:bg-[#F4F7FE]">
-                      <td className="px-5 py-3.5 text-[#3A4256]">
+                    <tr key={p.id} className="border-b border-[#E5E8E2] last:border-0 hover:bg-[#EDF2E8]">
+                      <td className="px-5 py-3.5 text-[#292F29]">
                         {p.purchase_date ? new Date(`${p.purchase_date.slice(0, 10)}T00:00:00`).toLocaleDateString('pt-MZ') : '—'}
                       </td>
-                      <td className="px-5 py-3.5 font-semibold text-[#3A4256]">{p.supplier_name}</td>
-                      <td className="px-5 py-3.5 text-[#3A4256]">
+                      <td className="px-5 py-3.5 font-semibold text-[#292F29]">{p.supplier_name}</td>
+                      <td className="px-5 py-3.5 text-[#292F29]">
                         {p.product_type} ({p.quantity} {p.unit || 'un'})
                       </td>
-                      <td className="px-5 py-3.5 font-semibold text-[#3A4256]">
+                      <td className="px-5 py-3.5 font-semibold text-[#292F29]">
                         {p.currency || 'MZN'} {Number(p.total_cost || 0).toLocaleString('pt-MZ', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                       </td>
                       <td className="px-5 py-3.5">

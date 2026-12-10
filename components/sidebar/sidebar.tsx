@@ -1,6 +1,7 @@
 'use client'
 
 import { useEffect, useState } from 'react'
+import type React from 'react'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import {
@@ -9,44 +10,48 @@ import {
   ChevronsLeft,
   ChevronsRight,
   ClipboardList,
+  Dna,
   Egg,
   Fuel,
   Layers,
   LayoutDashboard,
+  LineChart,
   Settings,
   ShoppingCart,
+  Sparkles,
   Stethoscope,
   Store,
   Thermometer,
-  TrendingUp,
   Truck,
   Users,
   Wallet,
   Wheat,
   type LucideIcon,
 } from 'lucide-react'
+import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 
-type NavItem = { label: string; href: string; icon: LucideIcon; badge?: string; match?: string }
+type NavItem = { label: string; href: string; icon: LucideIcon; match?: string }
 type NavGroup = { title: string; items: NavItem[] }
 
-// Rotas baseadas nas pastas de app/modules/*
+// Cada rota aparece uma única vez. Os hrefs seguem as pastas de app/modules/*.
 const NAV: NavGroup[] = [
   {
-    title: 'Geral',
+    title: 'Visão geral',
     items: [{ label: 'Painel', href: '/dashboard', icon: LayoutDashboard }],
   },
   {
     title: 'Produção',
     items: [
-      { label: 'Lotes', href: '/modules/batches', icon: Layers },
+      { label: 'Gestão de lotes', href: '/modules/batches', icon: Layers, match: '/modules/batches' },
       { label: 'Produção', href: '/modules/production', icon: Egg },
-      { label: 'Análise da produção', href: '/modules/production-analysis', match: '/modules/production-analysis', icon: TrendingUp },
-      { label: 'Manejo diário', href: '/modules/daily-management', match: '/modules/daily-management', icon: ClipboardList },
+      { label: 'Análise da produção', href: '/modules/production-analysis', icon: LineChart },
+      { label: 'Manejo diário', href: '/modules/daily-management', icon: ClipboardList },
       { label: 'Nutrição', href: '/modules/nutrition', icon: Wheat },
+      { label: 'Genética', href: '/modules/batches/genetics', icon: Dna },
     ],
   },
   {
-    title: 'Sanidade e ambiente',
+    title: 'Saúde animal',
     items: [
       { label: 'Sanidade', href: '/modules/health', icon: Stethoscope },
       { label: 'Ambiência', href: '/modules/environment', icon: Thermometer },
@@ -67,34 +72,31 @@ const NAV: NavGroup[] = [
     title: 'Inteligência',
     items: [
       { label: 'Análises', href: '/modules/analysis', icon: Activity },
-      { label: 'Previsões com IA', href: '/modules/ai-predictions', icon: TrendingUp, badge: 'IA' },
+      { label: 'Previsões com IA', href: '/modules/ai-predictions', icon: Sparkles },
     ],
   },
   {
-    title: 'Marketplace',
-    items: [{ label: 'Comprar e vender', href: '/modules/marketplace', icon: Store }],
+    title: 'Negócio',
+    items: [{ label: 'Marketplace', href: '/modules/marketplace', icon: Store }],
   },
 ]
 
 const SETTINGS: NavItem = { label: 'Configurações', href: '/modules/configuration', icon: Settings }
 const STORAGE_KEY = 'hulaagro:sidebar-collapsed'
 
-/*
- * Paleta (a mesma do ModuleShell):
- *  fundo        #3D4A2C   texto/ícones  #E9EEDC   texto suave #A2A78D
- *  item ativo   #53602E   realce        #F1F3EB   bordas      white/10
- */
+// Todas as rotas do menu: o item activo é o de correspondência mais específica (evita dois activos ao mesmo tempo).
+const ALL_HREFS = [...NAV.flatMap((group) => group.items), SETTINGS].map((item) => item.match ?? item.href)
 
-// Scrollbar transparente: invisível em repouso, fina e discreta ao passar o rato.
+// Menu lateral em verde-floresta, com contraste elevado e acento dourado.
+const WHITE_SIDEBAR = {
+  '--sidebar': '#34472F', '--sidebar-foreground': '#F4F7F2', '--sidebar-primary': '#D5B76A', '--sidebar-primary-foreground': '#34472F',
+  '--sidebar-accent': '#4A6244', '--sidebar-accent-foreground': '#FFFFFF', '--sidebar-border': '#475E40', '--sidebar-ring': '#D5B76A',
+} as React.CSSProperties
+
 const SCROLLBAR = [
   '[scrollbar-width:thin]',
   '[scrollbar-color:transparent_transparent]',
-  'hover:[scrollbar-color:rgba(233,238,220,0.3)_transparent]',
-  '[&::-webkit-scrollbar]:w-1.5',
-  '[&::-webkit-scrollbar-track]:bg-transparent',
-  '[&::-webkit-scrollbar-thumb]:rounded-full',
-  '[&::-webkit-scrollbar-thumb]:bg-transparent',
-  'hover:[&::-webkit-scrollbar-thumb]:bg-[#E9EEDC]/30',
+  'hover:[scrollbar-color:var(--sidebar-border)_transparent]',
 ].join(' ')
 
 type SidebarProps = {
@@ -124,88 +126,92 @@ export default function Sidebar({ collapsible = true, onNavigate }: SidebarProps
       return next
     })
 
-  const isActive = (href: string) =>
-    href === '/' ? pathname === '/' : pathname === href || pathname.startsWith(href + '/')
+  const matches = (href: string) => pathname === href || pathname.startsWith(href + '/')
+  // Só o prefixo mais longo ganha: "/modules/batches/genetics" não deixa "Gestão de lotes" activo.
+  const activeHref = ALL_HREFS.filter(matches).sort((a, b) => b.length - a.length)[0]
 
   const renderItem = (item: NavItem) => {
-    const active = isActive(item.match ?? item.href)
+    const key = item.match ?? item.href
+    const active = key === activeHref
     const Icon = item.icon
+    const link = (
+      <Link
+        href={item.href}
+        onClick={onNavigate}
+        aria-current={active ? 'page' : undefined}
+        aria-label={collapsed ? item.label : undefined}
+        className={[
+          'flex h-9 items-center gap-3 rounded-md border-l-[3px] border-transparent px-3 text-[13px] font-medium transition-colors',
+          'focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-sidebar-ring',
+          collapsed ? 'justify-center px-0' : '',
+          active
+            ? 'border-sidebar-primary bg-sidebar-accent font-semibold text-sidebar-accent-foreground'
+            : 'text-sidebar-foreground/75 hover:bg-sidebar-accent hover:text-white',
+        ].join(' ')}
+      >
+        <Icon className="h-[18px] w-[18px] shrink-0" strokeWidth={active ? 2.1 : 1.8} />
+        {!collapsed && <span className="truncate">{item.label}</span>}
+      </Link>
+    )
     return (
       <li key={item.href}>
-        <Link
-          href={item.href}
-          onClick={onNavigate}
-          title={collapsed ? item.label : undefined}
-          aria-current={active ? 'page' : undefined}
-          className={[
-            'relative flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors',
-            collapsed ? 'justify-center' : '',
-            active ? 'bg-[#53602E] text-white shadow-sm' : 'text-[#E9EEDC]/80 hover:bg-white/10 hover:text-white',
-          ].join(' ')}
-        >
-          {active && <span className="absolute left-0 top-1/2 h-5 w-1 -translate-y-1/2 rounded-r-full bg-[#F1F3EB]" />}
-          <Icon className="h-5 w-5 shrink-0" />
-          {!collapsed && <span className="truncate">{item.label}</span>}
-          {!collapsed && item.badge && (
-            <span className="ml-auto rounded-md bg-[#E9EEDC]/20 px-1.5 py-0.5 text-[10px] font-semibold text-[#F1F3EB]">
-              {item.badge}
-            </span>
-          )}
-        </Link>
+        {collapsed ? (
+          <Tooltip>
+            <TooltipTrigger asChild>{link}</TooltipTrigger>
+            <TooltipContent side="right" sideOffset={10}>{item.label}</TooltipContent>
+          </Tooltip>
+        ) : (
+          link
+        )}
       </li>
     )
   }
 
   return (
     <aside
+      style={WHITE_SIDEBAR}
       className={[
-        'flex h-full shrink-0 flex-col bg-[#3D4A2C] text-[#E9EEDC] transition-[width] duration-200',
-        collapsed ? 'w-[72px]' : collapsible ? 'w-64' : 'w-72 max-w-[85vw]',
+        'flex h-full shrink-0 flex-col border-r border-sidebar-border bg-sidebar text-sidebar-foreground transition-[width] duration-200',
+        collapsed ? 'w-[68px]' : collapsible ? 'w-60' : 'w-72 max-w-[85vw]',
       ].join(' ')}
     >
-      {/* Marca */}
-      <div className="flex h-16 shrink-0 items-center gap-3 border-b border-white/10 px-4">
-        <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#E9EEDC] text-[#3D4A2C]">
-          <Egg className="h-5 w-5" />
-        </div>
+      <div className={['flex h-14 shrink-0 items-center gap-2.5 border-b border-sidebar-border', collapsed ? 'justify-center px-0' : 'px-4'].join(' ')}>
+        <span className="h-9 w-9 shrink-0 rounded-lg bg-white bg-[url('/logo-hula-agro.png')] bg-[length:170%] bg-center bg-no-repeat" role="img" aria-label="Hula Agro" />
         {!collapsed && (
           <div className="min-w-0 leading-tight">
-            <p className="truncate text-sm font-bold tracking-tight text-white">HULA AGRO</p>
-            <p className="truncate text-[11px] text-[#A2A78D]">Gestão avícola</p>
+            <p className="truncate text-base font-bold text-sidebar-foreground">Hula Agro</p>
+            <p className="truncate text-[11px] text-sidebar-foreground/65">Produzir Mais, Melhor</p>
           </div>
         )}
       </div>
 
-      {/* Navegação (scrollbar transparente) */}
-      <nav
-        className={['flex-1 space-y-5 overflow-y-auto px-3 py-4', SCROLLBAR].join(' ')}
-        aria-label="Navegação principal"
-      >
+      <nav className={['flex-1 space-y-4 overflow-y-auto px-2.5 py-3', SCROLLBAR].join(' ')} aria-label="Navegação principal">
         {NAV.map((group) => (
           <div key={group.title}>
             {!collapsed ? (
-              <p className="mb-1.5 px-3 text-[11px] font-semibold uppercase tracking-wider text-[#A2A78D]">
-                {group.title}
-              </p>
+              <p className="mb-1 px-3 text-[11px] font-semibold uppercase tracking-wider text-sidebar-foreground/55">{group.title}</p>
             ) : (
-              <div className="mx-3 mb-2 h-px bg-white/10" />
+              <div className="mx-3 mb-2 h-px bg-sidebar-border" role="separator" />
             )}
             <ul className="space-y-0.5">{group.items.map(renderItem)}</ul>
           </div>
         ))}
       </nav>
 
-      {/* Rodapé */}
-      <div className="shrink-0 space-y-1 border-t border-white/10 p-3">
+      <div className="shrink-0 space-y-0.5 border-t border-sidebar-border p-2.5">
         <ul>{renderItem(SETTINGS)}</ul>
         {collapsible && (
           <button
             type="button"
             onClick={toggle}
             aria-label={collapsed ? 'Expandir menu' : 'Recolher menu'}
-            className="flex w-full items-center justify-center gap-2 rounded-lg px-3 py-2 text-xs font-medium text-[#A2A78D] transition-colors hover:bg-white/10 hover:text-white"
+            aria-expanded={!collapsed}
+            className={[
+              'flex h-9 w-full items-center gap-3 rounded-md px-3 text-[13px] font-medium text-sidebar-foreground/60 transition-colors hover:bg-sidebar-accent/60 hover:text-sidebar-foreground',
+              collapsed ? 'justify-center px-0' : '',
+            ].join(' ')}
           >
-            {collapsed ? <ChevronsRight className="h-4 w-4" /> : <ChevronsLeft className="h-4 w-4" />}
+            {collapsed ? <ChevronsRight className="h-[18px] w-[18px]" /> : <ChevronsLeft className="h-[18px] w-[18px]" />}
             {!collapsed && 'Recolher menu'}
           </button>
         )}

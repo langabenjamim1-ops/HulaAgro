@@ -1,4 +1,5 @@
 import { getAdmin } from '@/lib/batches/server'
+import { evaluateCriticalReading } from '@/lib/environment/thresholds'
 
 export interface MappedFacilitySensor {
   id: string
@@ -20,20 +21,24 @@ export async function recordWialonSensorReading(
   mapping: MappedFacilitySensor,
   numericValue: number,
   recordedAt: Date,
-  source: 'wialon_webhook' | 'wialon_sync'
-): Promise<{ recorded: boolean; alertCreated: boolean }> {
+  source: 'wialon_webhook' | 'wialon_sync',
+  options?: { minIntervalMinutes?: number }
+): Promise<{ recorded: boolean; alertCreated: boolean; critical: boolean }> {
   const recordDate = recordedAt.toISOString().slice(0, 10)
   const recordTime = recordedAt.toISOString().slice(11, 19)
+  const check = evaluateCriticalReading(mapping.sensor_type, numericValue, mapping.min_threshold, mapping.max_threshold)
 
-  // Evita duplicados se a mesma leitura já foi gravada nos últimos 5 minutos
-  const fiveMinAgo = new Date(recordedAt.getTime() - 5 * 60 * 1000).toISOString()
+  // Leituras críticas têm prioridade: só evita duplicado exato nos últimos 5 min;
+  // leituras normais respeitam o intervalo configurado (5 min por defeito, 15 min em auto-poll).
+  const intervalMin = check.critical ? 5 : (options?.minIntervalMinutes ?? 5)
+  const windowAgo = new Date(recordedAt.getTime() - intervalMin * 60 * 1000).toISOString()
   const { data: recent } = await admin
     .from('environmental_monitoring')
     .select('id, temperature, humidity, energy_consumption, created_at')
     .eq('farm_id', mapping.farm_id)
     .eq('wialon_unit_id', mapping.wialon_unit_id)
     .eq('wialon_sensor_id', mapping.wialon_sensor_id)
-    .gte('created_at', fiveMinAgo)
+    .gte('created_at', windowAgo)
     .order('created_at', { ascending: false })
     .limit(1)
     .maybeSingle()
@@ -47,8 +52,11 @@ export async function recordWialonSensorReading(
           : mapping.sensor_type === 'energy'
             ? recent.energy_consumption
             : null
-    if (source === 'wialon_sync' || (prevVal !== null && Number(prevVal) === numericValue)) {
-      return { recorded: false, alertCreated: false }
+    const sameValue = prevVal !== null && Number(prevVal) === numericValue
+    if (check.critical) {
+      if (sameValue) return { recorded: false, alertCreated: false, critical: true }
+    } else if (source === 'wialon_sync' || sameValue) {
+      return { recorded: false, alertCreated: false, critical: false }
     }
   }
 
@@ -72,7 +80,9 @@ export async function recordWialonSensorReading(
     source,
     wialon_unit_id: mapping.wialon_unit_id,
     wialon_sensor_id: mapping.wialon_sensor_id,
-    notes: `Receção automática Wialon (${mapping.facility_name || 'Galpão'} • ${mapping.sensor_name})`,
+    notes: check.critical
+      ? `Leitura crítica automática (${mapping.facility_name || 'Galpão'} • ${mapping.sensor_name})`
+      : `Receção automática Wialon (${mapping.facility_name || 'Galpão'} • ${mapping.sensor_name})`,
   }
 
   if (mapping.sensor_type === 'temperature') payload.temperature = numericValue
@@ -87,14 +97,9 @@ export async function recordWialonSensorReading(
   }
 
   let alertCreated = false
-  const minT = mapping.min_threshold != null ? Number(mapping.min_threshold) : null
-  const maxT = mapping.max_threshold != null ? Number(mapping.max_threshold) : null
-  const isBelow = minT !== null && numericValue < minT
-  const isAbove = maxT !== null && numericValue > maxT
-
-  if (isBelow || isAbove) {
+  if (check.critical) {
     const unit = mapping.unit_label || (mapping.sensor_type === 'temperature' ? '°C' : mapping.sensor_type === 'humidity' ? '%' : '')
-    const alertTitle = `${mapping.sensor_name} fora do limite (${mapping.facility_name || 'Galpão'})`
+    const alertTitle = `${mapping.sensor_name} em nível crítico (${mapping.facility_name || 'Galpão'})`
     const oneHourAgo = new Date(Date.now() - 60 * 60 * 1000).toISOString()
 
     const { data: existingAlert } = await admin
@@ -108,17 +113,17 @@ export async function recordWialonSensorReading(
       .maybeSingle()
 
     if (!existingAlert) {
-      const boundText = isBelow ? `abaixo do mínimo (${minT}${unit})` : `acima do máximo (${maxT}${unit})`
+      const boundText = check.isBelow ? `abaixo do mínimo (${check.min}${unit})` : `acima do máximo (${check.max}${unit})`
       await admin.from('alerts').insert([{
         farm_id: mapping.farm_id,
         alert_type: 'critical',
         alert_title: alertTitle,
-        alert_message: `Leitura automática Wialon: ${numericValue}${unit} — ${boundText}. Unidade ${mapping.wialon_unit_id}, Sensor ${mapping.wialon_sensor_id}.`,
+        alert_message: `Leitura automática detetou ${numericValue}${unit} — ${boundText}. Registo gravado automaticamente (Unidade ${mapping.wialon_unit_id}, Sensor ${mapping.wialon_sensor_id}).`,
         status: 'active',
       }])
       alertCreated = true
     }
   }
 
-  return { recorded: true, alertCreated }
+  return { recorded: true, alertCreated, critical: check.critical }
 }

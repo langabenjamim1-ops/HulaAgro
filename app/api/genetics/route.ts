@@ -2,6 +2,7 @@ export const dynamic = 'force-dynamic'
 
 import { NextRequest, NextResponse } from 'next/server'
 import { getAuthenticatedFarmContext } from '@/lib/ai/farm-data'
+import { normalizeEggType } from '@/lib/batches/genetics'
 import { cleanText, failure, getAdmin } from '@/lib/batches/server'
 import { GENETIC_BIRD_TYPES, geneticsError, slugCode } from '@/lib/genetics/server'
 
@@ -29,7 +30,13 @@ export async function GET(request: NextRequest) {
       if (key) counts.set(key, (counts.get(key) || 0) + 1)
     }
 
-    return NextResponse.json((data || []).map((item) => ({ ...item, batches_count: counts.get(String(item.genetic_name).toLowerCase()) || 0 })))
+    return NextResponse.json((data || []).map((item) => ({
+      ...item,
+      egg_type: normalizeEggType(item.egg_type, item.genetic_name, item.category, item.bird_type),
+      bird_image_url: typeof item.bird_image_url === 'string' ? item.bird_image_url : null,
+      egg_image_url: typeof item.egg_image_url === 'string' ? item.egg_image_url : null,
+      batches_count: counts.get(String(item.genetic_name).toLowerCase()) || 0,
+    })))
   } catch (error) {
     return failure(error, 'Falha ao carregar genéticas')
   }
@@ -47,7 +54,7 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: 'Tipo de ave inválido.' }, { status: 400 })
     }
 
-    const record = {
+    const baseRecord = {
       farm_id: farmId,
       genetic_name: name,
       genetic_code: cleanText(body.genetic_code) || slugCode(name),
@@ -57,13 +64,51 @@ export async function POST(request: NextRequest) {
       characteristics: cleanText(body.characteristics),
       is_active: true,
     }
+    const detailFields = {
+      classification: cleanText(body.classification),
+      purpose: cleanText(body.purpose),
+      plumage: cleanText(body.plumage),
+      comb: cleanText(body.comb),
+      legs: cleanText(body.legs),
+      beak: cleanText(body.beak),
+      body: cleanText(body.body),
+      stature: cleanText(body.stature),
+      adaptation: cleanText(body.adaptation),
+    }
+    const mediaRecord = {
+      ...baseRecord,
+      ...detailFields,
+      bird_image_url: cleanText(body.bird_image_url),
+      egg_image_url: cleanText(body.egg_image_url),
+      egg_type: normalizeEggType(body.egg_type, name, baseRecord.category, birdType),
+    }
 
-    const { data, error } = await getAdmin().from('genetics').insert([record]).select().single()
+    const admin = getAdmin()
+    let mediaMissing = false
+    let detailsMissing = false
+    let { data, error } = await admin.from('genetics').insert([mediaRecord]).select().single()
+    if (error && (error.code === '42703' || error.code === 'PGRST204' || String(error.message || '').includes('column'))) {
+      const msg = String(error.message || '')
+      if (['classification', 'purpose', 'plumage', 'comb', 'legs', 'beak', 'body', 'stature', 'adaptation'].some((k) => msg.includes(k))) {
+        detailsMissing = true
+      }
+      const withoutDetails = {
+        ...baseRecord,
+        bird_image_url: mediaRecord.bird_image_url,
+        egg_image_url: mediaRecord.egg_image_url,
+        egg_type: mediaRecord.egg_type,
+      }
+      ;({ data, error } = await admin.from('genetics').insert([withoutDetails]).select().single())
+      if (error && (error.code === '42703' || error.code === 'PGRST204' || String(error.message || '').includes('column'))) {
+        mediaMissing = true
+        ;({ data, error } = await admin.from('genetics').insert([baseRecord]).select().single())
+      }
+    }
     if (error) {
       console.error('[genetics] POST:', error)
       return NextResponse.json({ error: geneticsError(error) }, { status: error.code === '23505' ? 409 : 400 })
     }
-    return NextResponse.json(data, { status: 201 })
+    return NextResponse.json({ ...data, media_columns_missing: mediaMissing, details_columns_missing: detailsMissing }, { status: 201 })
   } catch (error) {
     return failure(error, 'Falha ao criar genética')
   }

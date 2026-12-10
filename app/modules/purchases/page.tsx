@@ -305,7 +305,7 @@ export default function PurchasesPage() {
     {
       key: 'supplier_name',
       label: 'Fornecedor',
-      render: (v: string) => <span className="font-semibold text-[#3A4256]">{v || '—'}</span>,
+      render: (v: string) => <span className="font-semibold text-[#292F29]">{v || '—'}</span>,
     },
     { key: 'product_type', label: 'Produto / Insumo' },
     {
@@ -318,9 +318,9 @@ export default function PurchasesPage() {
       label: 'Total',
       render: (v: number, row: Purchase) => (
         <div>
-          <strong className="text-[#3A4256]">{formatMoney(v, row.currency || 'MZN')}</strong>
+          <strong className="text-[#292F29]">{formatMoney(v, row.currency || 'MZN')}</strong>
           {row.unit_cost != null && (
-            <p className="text-xs text-[#6B7488]">{formatMoney(row.unit_cost, row.currency || 'MZN')} / {row.unit || 'un'}</p>
+            <p className="text-xs text-[#737B72]">{formatMoney(row.unit_cost, row.currency || 'MZN')} / {row.unit || 'un'}</p>
           )}
         </div>
       ),
@@ -344,7 +344,7 @@ export default function PurchasesPage() {
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <PageHeader
           title="Compras"
-          description="Registe encomendas e compras de ração, pintos, medicamentos, embalagens e materiais."
+          description="Aquisições, fornecedores, guias/faturas e receção de pintos, ração, medicamentos e materiais (incluindo entradas geradas ao criar lotes)."
         />
         <button
           type="button"
@@ -359,28 +359,28 @@ export default function PurchasesPage() {
       {/* KPIs */}
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         <div className="rounded-[20px] bg-white p-4 shadow-card">
-          <div className="flex items-center justify-between text-xs font-semibold text-[#6B7488]">
+          <div className="flex items-center justify-between text-xs font-semibold text-[#737B72]">
             <span>Compras registadas</span>
-            <ShoppingCart className="h-4 w-4 text-[#2FB394]" />
+            <ShoppingCart className="h-4 w-4 text-[#34472D]" />
           </div>
-          <p className="mt-2 text-2xl font-bold text-[#3A4256]">{stats.count}</p>
+          <p className="mt-2 text-2xl font-bold text-[#292F29]">{stats.count}</p>
         </div>
         <div className="rounded-[20px] bg-white p-4 shadow-card">
-          <div className="flex items-center justify-between text-xs font-semibold text-[#6B7488]">
+          <div className="flex items-center justify-between text-xs font-semibold text-[#737B72]">
             <span>Total investido</span>
-            <Wallet className="h-4 w-4 text-[#2FB394]" />
+            <Wallet className="h-4 w-4 text-[#34472D]" />
           </div>
-          <p className="mt-2 truncate text-xl font-bold text-[#3A4256]">{formatMoney(stats.totalSpent)}</p>
+          <p className="mt-2 truncate text-xl font-bold text-[#292F29]">{formatMoney(stats.totalSpent)}</p>
         </div>
         <div className="rounded-[20px] bg-white p-4 shadow-card">
-          <div className="flex items-center justify-between text-xs font-semibold text-[#6B7488]">
+          <div className="flex items-center justify-between text-xs font-semibold text-[#737B72]">
             <span>Em curso / pendentes</span>
             <Clock3 className="h-4 w-4 text-amber-600" />
           </div>
           <p className="mt-2 text-2xl font-bold text-amber-700">{stats.pendingCount}</p>
         </div>
         <div className="rounded-[20px] bg-white p-4 shadow-card">
-          <div className="flex items-center justify-between text-xs font-semibold text-[#6B7488]">
+          <div className="flex items-center justify-between text-xs font-semibold text-[#737B72]">
             <span>Recebidas</span>
             <CheckCircle2 className="h-4 w-4 text-emerald-600" />
           </div>
@@ -391,20 +391,20 @@ export default function PurchasesPage() {
       {/* Filtros */}
       <div className="grid grid-cols-1 gap-3 rounded-[20px] bg-white p-4 shadow-card md:grid-cols-2 lg:grid-cols-5">
         <div className="relative lg:col-span-2">
-          <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#6B7488]" />
+          <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#737B72]" />
           <input
             type="text"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Pesquisar fornecedor, produto ou notas..."
-            className="w-full rounded-xl border border-[#E3E9F5] bg-white py-2 pl-9 pr-3 text-sm text-[#3A4256] outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
+            className="w-full rounded-xl border border-[#E5E8E2] bg-white py-2 pl-9 pr-3 text-sm text-[#292F29] outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
           />
         </div>
         <select
           value={statusFilter}
           onChange={(e) => setStatusFilter(e.target.value as 'all' | PurchaseStatus)}
           aria-label="Filtrar por estado"
-          className="w-full rounded-xl border border-[#E3E9F5] bg-white px-3 py-2 text-sm text-[#3A4256] outline-none focus:border-primary"
+          className="w-full rounded-xl border border-[#E5E8E2] bg-white px-3 py-2 text-sm text-[#292F29] outline-none focus:border-primary"
         >
           <option value="all">Todos os estados</option>
           {Object.entries(STATUS_META).map(([k, m]) => (
@@ -417,7 +417,7 @@ export default function PurchasesPage() {
           value={supplierFilter}
           onChange={(e) => setSupplierFilter(e.target.value)}
           aria-label="Filtrar por fornecedor"
-          className="w-full rounded-xl border border-[#E3E9F5] bg-white px-3 py-2 text-sm text-[#3A4256] outline-none focus:border-primary"
+          className="w-full rounded-xl border border-[#E5E8E2] bg-white px-3 py-2 text-sm text-[#292F29] outline-none focus:border-primary"
         >
           <option value="all">Todos os fornecedores</option>
           {suppliers.map((s) => (
@@ -432,14 +432,14 @@ export default function PurchasesPage() {
             value={dateStart}
             onChange={(e) => setDateStart(e.target.value)}
             aria-label="Data inicial"
-            className="w-full rounded-xl border border-[#E3E9F5] bg-white px-2.5 py-2 text-xs text-[#3A4256] outline-none focus:border-primary"
+            className="w-full rounded-xl border border-[#E5E8E2] bg-white px-2.5 py-2 text-xs text-[#292F29] outline-none focus:border-primary"
           />
           <input
             type="date"
             value={dateEnd}
             onChange={(e) => setDateEnd(e.target.value)}
             aria-label="Data final"
-            className="w-full rounded-xl border border-[#E3E9F5] bg-white px-2.5 py-2 text-xs text-[#3A4256] outline-none focus:border-primary"
+            className="w-full rounded-xl border border-[#E5E8E2] bg-white px-2.5 py-2 text-xs text-[#292F29] outline-none focus:border-primary"
           />
         </div>
       </div>
@@ -464,7 +464,7 @@ export default function PurchasesPage() {
             type="button"
             onClick={() => void fetchPurchases(purchases.length, true)}
             disabled={loadingMore}
-            className="rounded-xl border border-[#E3E9F5] bg-white px-5 py-2 text-sm font-semibold text-[#5F5E73] hover:bg-[#F4F7FE] disabled:opacity-60"
+            className="rounded-xl border border-[#E5E8E2] bg-white px-5 py-2 text-sm font-semibold text-[#737B72] hover:bg-[#EDF2E8] disabled:opacity-60"
           >
             {loadingMore ? 'A carregar…' : 'Carregar compras anteriores'}
           </button>
@@ -475,12 +475,12 @@ export default function PurchasesPage() {
       {modalOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4 backdrop-blur-[1px]">
           <div className="max-h-[92vh] w-full max-w-xl overflow-y-auto rounded-[20px] bg-white p-6 shadow-xl">
-            <div className="flex items-start justify-between gap-3 border-b border-[#EDF1FB] pb-4">
+            <div className="flex items-start justify-between gap-3 border-b border-[#E5E8E2] pb-4">
               <div>
-                <h2 className="text-lg font-bold text-[#3A4256]">
+                <h2 className="text-lg font-bold text-[#292F29]">
                   {editingId ? 'Editar compra' : 'Nova compra'}
                 </h2>
-                <p className="mt-0.5 text-xs text-[#6B7488]">
+                <p className="mt-0.5 text-xs text-[#737B72]">
                   O total é calculado automaticamente a partir da quantidade e do custo unitário.
                 </p>
               </div>
@@ -488,7 +488,7 @@ export default function PurchasesPage() {
                 type="button"
                 onClick={() => setModalOpen(false)}
                 aria-label="Fechar janela"
-                className="rounded-lg p-1.5 text-[#6B7488] hover:bg-[#F4F7FE]"
+                className="rounded-lg p-1.5 text-[#737B72] hover:bg-[#EDF2E8]"
               >
                 <X className="h-5 w-5" />
               </button>
@@ -496,33 +496,33 @@ export default function PurchasesPage() {
 
             <form onSubmit={handleSubmit} className="mt-5 space-y-4">
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-                <label className="block text-sm font-medium text-[#3A4256]">
+                <label className="block text-sm font-medium text-[#292F29]">
                   Data da compra
                   <input
                     type="date"
                     required
                     value={form.purchase_date}
                     onChange={(e) => setForm((f) => ({ ...f, purchase_date: e.target.value }))}
-                    className="mt-1 w-full rounded-xl border border-[#E3E9F5] bg-white px-3 py-2 text-sm outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
+                    className="mt-1 w-full rounded-xl border border-[#E5E8E2] bg-white px-3 py-2 text-sm outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
                   />
                 </label>
 
-                <label className="block text-sm font-medium text-[#3A4256]">
+                <label className="block text-sm font-medium text-[#292F29]">
                   Data de entrega
                   <input
                     type="date"
                     value={form.delivery_date}
                     onChange={(e) => setForm((f) => ({ ...f, delivery_date: e.target.value }))}
-                    className="mt-1 w-full rounded-xl border border-[#E3E9F5] bg-white px-3 py-2 text-sm outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
+                    className="mt-1 w-full rounded-xl border border-[#E5E8E2] bg-white px-3 py-2 text-sm outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
                   />
                 </label>
 
-                <label className="block text-sm font-medium text-[#3A4256]">
+                <label className="block text-sm font-medium text-[#292F29]">
                   Estado
                   <select
                     value={form.status}
                     onChange={(e) => setForm((f) => ({ ...f, status: e.target.value as PurchaseStatus }))}
-                    className="mt-1 w-full rounded-xl border border-[#E3E9F5] bg-white px-3 py-2 text-sm outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
+                    className="mt-1 w-full rounded-xl border border-[#E5E8E2] bg-white px-3 py-2 text-sm outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
                   >
                     {Object.entries(STATUS_META).map(([k, m]) => (
                       <option key={k} value={k}>
@@ -534,7 +534,7 @@ export default function PurchasesPage() {
               </div>
 
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                <label className="block text-sm font-medium text-[#3A4256]">
+                <label className="block text-sm font-medium text-[#292F29]">
                   Fornecedor
                   <input
                     type="text"
@@ -543,7 +543,7 @@ export default function PurchasesPage() {
                     value={form.supplier_name}
                     onChange={(e) => setForm((f) => ({ ...f, supplier_name: e.target.value }))}
                     placeholder="Nome do fornecedor"
-                    className="mt-1 w-full rounded-xl border border-[#E3E9F5] bg-white px-3 py-2 text-sm outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
+                    className="mt-1 w-full rounded-xl border border-[#E5E8E2] bg-white px-3 py-2 text-sm outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
                   />
                   <datalist id="purchase-suppliers-list">
                     {suppliers.map((s) => (
@@ -552,7 +552,7 @@ export default function PurchasesPage() {
                   </datalist>
                 </label>
 
-                <label className="block text-sm font-medium text-[#3A4256]">
+                <label className="block text-sm font-medium text-[#292F29]">
                   Produto / Insumo
                   <input
                     type="text"
@@ -561,7 +561,7 @@ export default function PurchasesPage() {
                     value={form.product_type}
                     onChange={(e) => setForm((f) => ({ ...f, product_type: e.target.value }))}
                     placeholder="Ex: Ração inicial, Vacinas..."
-                    className="mt-1 w-full rounded-xl border border-[#E3E9F5] bg-white px-3 py-2 text-sm outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
+                    className="mt-1 w-full rounded-xl border border-[#E5E8E2] bg-white px-3 py-2 text-sm outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
                   />
                   <datalist id="purchase-products-list">
                     {PRODUCT_SUGGESTIONS.map((p) => (
@@ -572,7 +572,7 @@ export default function PurchasesPage() {
               </div>
 
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-4">
-                <label className="block text-sm font-medium text-[#3A4256]">
+                <label className="block text-sm font-medium text-[#292F29]">
                   Quantidade
                   <input
                     type="number"
@@ -581,16 +581,16 @@ export default function PurchasesPage() {
                     required
                     value={form.quantity}
                     onChange={(e) => setForm((f) => ({ ...f, quantity: e.target.value }))}
-                    className="mt-1 w-full rounded-xl border border-[#E3E9F5] bg-white px-3 py-2 text-sm outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
+                    className="mt-1 w-full rounded-xl border border-[#E5E8E2] bg-white px-3 py-2 text-sm outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
                   />
                 </label>
 
-                <label className="block text-sm font-medium text-[#3A4256]">
+                <label className="block text-sm font-medium text-[#292F29]">
                   Unidade
                   <select
                     value={form.unit}
                     onChange={(e) => setForm((f) => ({ ...f, unit: e.target.value }))}
-                    className="mt-1 w-full rounded-xl border border-[#E3E9F5] bg-white px-3 py-2 text-sm outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
+                    className="mt-1 w-full rounded-xl border border-[#E5E8E2] bg-white px-3 py-2 text-sm outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
                   >
                     {UNITS.map((u) => (
                       <option key={u} value={u}>
@@ -600,7 +600,7 @@ export default function PurchasesPage() {
                   </select>
                 </label>
 
-                <label className="block text-sm font-medium text-[#3A4256]">
+                <label className="block text-sm font-medium text-[#292F29]">
                   Preço unit. (MZN)
                   <input
                     type="number"
@@ -610,26 +610,26 @@ export default function PurchasesPage() {
                     value={form.unit_cost}
                     onChange={(e) => setForm((f) => ({ ...f, unit_cost: e.target.value }))}
                     placeholder="0.00"
-                    className="mt-1 w-full rounded-xl border border-[#E3E9F5] bg-white px-3 py-2 text-sm outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
+                    className="mt-1 w-full rounded-xl border border-[#E5E8E2] bg-white px-3 py-2 text-sm outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
                   />
                 </label>
 
                 <div className="flex flex-col justify-end">
-                  <span className="text-xs font-medium text-[#6B7488]">Total calculado</span>
-                  <div className="mt-1 rounded-xl border border-[#E3E9F5] bg-[#F8FAFF] px-3 py-2 text-sm font-bold text-[#3A4256]">
+                  <span className="text-xs font-medium text-[#737B72]">Total calculado</span>
+                  <div className="mt-1 rounded-xl border border-[#E5E8E2] bg-[#F8F9F6] px-3 py-2 text-sm font-bold text-[#292F29]">
                     {formatMoney(computedTotal)}
                   </div>
                 </div>
               </div>
 
               {!editingId && (
-                <div className="rounded-xl border border-[#E3E9F5] bg-[#F8FAFF] p-3">
-                  <label className="flex items-center gap-2 text-sm font-medium text-[#3A4256]">
+                <div className="rounded-xl border border-[#E5E8E2] bg-[#F8F9F6] p-3">
+                  <label className="flex items-center gap-2 text-sm font-medium text-[#292F29]">
                     <input
                       type="checkbox"
                       checked={form.record_in_costs}
                       onChange={(e) => setForm((f) => ({ ...f, record_in_costs: e.target.checked }))}
-                      className="h-4 w-4 rounded border-[#D5DDEE]"
+                      className="h-4 w-4 rounded border-[#E5E8E2]"
                     />
                     Lançar automaticamente também no módulo de Custos
                   </label>
@@ -638,7 +638,7 @@ export default function PurchasesPage() {
                       value={form.cost_type}
                       onChange={(e) => setForm((f) => ({ ...f, cost_type: e.target.value }))}
                       aria-label="Categoria de custo associada"
-                      className="mt-2 w-full rounded-xl border border-[#E3E9F5] bg-white px-3 py-2 text-xs text-[#3A4256] outline-none focus:border-primary"
+                      className="mt-2 w-full rounded-xl border border-[#E5E8E2] bg-white px-3 py-2 text-xs text-[#292F29] outline-none focus:border-primary"
                     >
                       <option value="feed">Ração e Nutrição</option>
                       <option value="chicks">Aquisição de Pintos / Aves</option>
@@ -654,14 +654,14 @@ export default function PurchasesPage() {
                 </div>
               )}
 
-              <label className="block text-sm font-medium text-[#3A4256]">
+              <label className="block text-sm font-medium text-[#292F29]">
                 Observações
                 <textarea
                   rows={2}
                   value={form.notes}
                   onChange={(e) => setForm((f) => ({ ...f, notes: e.target.value }))}
                   placeholder="Referência da fatura, lote de ração, condições de entrega..."
-                  className="mt-1 w-full rounded-xl border border-[#E3E9F5] bg-white px-3 py-2 text-sm outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
+                  className="mt-1 w-full rounded-xl border border-[#E5E8E2] bg-white px-3 py-2 text-sm outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
                 />
               </label>
 
@@ -675,7 +675,7 @@ export default function PurchasesPage() {
                 <button
                   type="button"
                   onClick={() => setModalOpen(false)}
-                  className="rounded-xl border border-[#E3E9F5] px-4 py-2.5 text-sm font-semibold text-[#6B7488] hover:bg-[#F4F7FE]"
+                  className="rounded-xl border border-[#E5E8E2] px-4 py-2.5 text-sm font-semibold text-[#737B72] hover:bg-[#EDF2E8]"
                 >
                   Cancelar
                 </button>

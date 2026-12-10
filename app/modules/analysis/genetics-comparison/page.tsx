@@ -175,7 +175,7 @@ export default function GeneticsComparisonPage() {
           value={birdTypeFilter}
           onChange={(e) => setBirdTypeFilter(e.target.value as 'all' | 'layers' | 'broilers' | 'breeders')}
           aria-label="Filtrar por tipo de produção"
-          className="h-10 rounded-xl border border-[#E3E9F5] bg-white px-3 text-sm text-[#3A4256] outline-none focus:border-primary"
+          className="h-10 rounded-xl border border-[#E5E8E2] bg-white px-3 text-sm text-[#292F29] outline-none focus:border-primary"
         >
           <option value="all">Todos os tipos de ave</option>
           <option value="layers">Poedeiras</option>
@@ -185,18 +185,18 @@ export default function GeneticsComparisonPage() {
       </div>
 
       {/* Navegação rápida */}
-      <div className="flex flex-wrap items-center gap-2 rounded-2xl border border-[#E3E9F5] bg-white px-4 py-3 text-xs">
-        <span className="font-semibold text-[#6B7488]">Outras análises:</span>
-        <Link href="/modules/analysis/batch-comparison" className="inline-flex items-center gap-1.5 rounded-lg bg-[#F4F7FE] px-2.5 py-1.5 font-medium text-[#3A4256] hover:bg-[#E3E9F5]">
-          <GitCompareArrows className="h-3.5 w-3.5 text-[#2FB394]" />
+      <div className="flex flex-wrap items-center gap-2 rounded-2xl border border-[#E5E8E2] bg-white px-4 py-3 text-xs">
+        <span className="font-semibold text-[#737B72]">Outras análises:</span>
+        <Link href="/modules/analysis/batch-comparison" className="inline-flex items-center gap-1.5 rounded-lg bg-[#F8F9F6] px-2.5 py-1.5 font-medium text-[#292F29] hover:bg-[#EDF2E8]">
+          <GitCompareArrows className="h-3.5 w-3.5 text-[#34472D]" />
           Comparar lotes
         </Link>
-        <Link href="/modules/analysis/feed-comparison" className="inline-flex items-center gap-1.5 rounded-lg bg-[#F4F7FE] px-2.5 py-1.5 font-medium text-[#3A4256] hover:bg-[#E3E9F5]">
-          <Wheat className="h-3.5 w-3.5 text-[#2FB394]" />
+        <Link href="/modules/analysis/feed-comparison" className="inline-flex items-center gap-1.5 rounded-lg bg-[#F8F9F6] px-2.5 py-1.5 font-medium text-[#292F29] hover:bg-[#EDF2E8]">
+          <Wheat className="h-3.5 w-3.5 text-[#34472D]" />
           Comparar rações
         </Link>
-        <Link href="/modules/analysis/kpis" className="inline-flex items-center gap-1.5 rounded-lg bg-[#F4F7FE] px-2.5 py-1.5 font-medium text-[#3A4256] hover:bg-[#E3E9F5]">
-          <BarChart3 className="h-3.5 w-3.5 text-[#2FB394]" />
+        <Link href="/modules/analysis/kpis" className="inline-flex items-center gap-1.5 rounded-lg bg-[#F8F9F6] px-2.5 py-1.5 font-medium text-[#292F29] hover:bg-[#EDF2E8]">
+          <BarChart3 className="h-3.5 w-3.5 text-[#34472D]" />
           KPIs zootécnicos
         </Link>
       </div>
@@ -204,48 +204,48 @@ export default function GeneticsComparisonPage() {
       {error && <div role="alert" className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">{error}</div>}
 
       {loading ? (
-        <div className="rounded-[20px] bg-white p-10 text-center shadow-card text-sm text-[#6B7488]">
+        <div className="rounded-[20px] bg-white p-10 text-center shadow-card text-sm text-[#737B72]">
           A calcular comparação por genética…
         </div>
       ) : groups.length === 0 ? (
-        <div className="rounded-[20px] border border-dashed border-[#E3E9F5] bg-white px-6 py-12 text-center shadow-sm">
-          <Dna className="mx-auto h-8 w-8 text-[#9AA4BA]" />
-          <p className="mt-2 font-semibold text-[#2FB394]">Sem lotes para comparar por genética</p>
-          <p className="mt-1 text-sm text-[#6B7488]">Registe lotes com a linhagem genética preenchida para ver os resultados aqui.</p>
+        <div className="rounded-[20px] border border-dashed border-[#E5E8E2] bg-white px-6 py-12 text-center shadow-sm">
+          <Dna className="mx-auto h-8 w-8 text-[#737B72]" />
+          <p className="mt-2 font-semibold text-[#34472D]">Sem lotes para comparar por genética</p>
+          <p className="mt-1 text-sm text-[#737B72]">Registe lotes com a linhagem genética preenchida para ver os resultados aqui.</p>
         </div>
       ) : (
         <div className="w-full overflow-hidden rounded-[20px] bg-white shadow-card">
           <div className="w-full overflow-x-auto">
             <table className="w-full min-w-[740px] font-sans text-sm">
-              <thead className="border-b border-[#E3E9F5] bg-[#EDF1FB]">
+              <thead className="border-b border-[#E5E8E2] bg-[#EDF2E8]">
                 <tr>
-                  <th className="px-5 py-3.5 text-left text-xs font-bold uppercase tracking-wide text-[#6B7488]">Genética</th>
-                  <th className="px-5 py-3.5 text-left text-xs font-bold uppercase tracking-wide text-[#6B7488]">Tipo</th>
-                  <th className="px-5 py-3.5 text-right text-xs font-bold uppercase tracking-wide text-[#6B7488]">Lotes</th>
-                  <th className="px-5 py-3.5 text-right text-xs font-bold uppercase tracking-wide text-[#6B7488]">Aves alojadas</th>
-                  <th className="px-5 py-3.5 text-right text-xs font-bold uppercase tracking-wide text-[#6B7488]">Mortalidade</th>
-                  <th className="px-5 py-3.5 text-right text-xs font-bold uppercase tracking-wide text-[#6B7488]">Peso médio</th>
-                  <th className="px-5 py-3.5 text-right text-xs font-bold uppercase tracking-wide text-[#6B7488]">Ovos prod.</th>
-                  <th className="px-5 py-3.5 text-right text-xs font-bold uppercase tracking-wide text-[#6B7488]">Ração (kg)</th>
+                  <th className="px-5 py-3.5 text-left text-xs font-bold uppercase tracking-wide text-[#737B72]">Genética</th>
+                  <th className="px-5 py-3.5 text-left text-xs font-bold uppercase tracking-wide text-[#737B72]">Tipo</th>
+                  <th className="px-5 py-3.5 text-right text-xs font-bold uppercase tracking-wide text-[#737B72]">Lotes</th>
+                  <th className="px-5 py-3.5 text-right text-xs font-bold uppercase tracking-wide text-[#737B72]">Aves alojadas</th>
+                  <th className="px-5 py-3.5 text-right text-xs font-bold uppercase tracking-wide text-[#737B72]">Mortalidade</th>
+                  <th className="px-5 py-3.5 text-right text-xs font-bold uppercase tracking-wide text-[#737B72]">Peso médio</th>
+                  <th className="px-5 py-3.5 text-right text-xs font-bold uppercase tracking-wide text-[#737B72]">Ovos prod.</th>
+                  <th className="px-5 py-3.5 text-right text-xs font-bold uppercase tracking-wide text-[#737B72]">Ração (kg)</th>
                 </tr>
               </thead>
               <tbody>
                 {groups.map((g) => (
-                  <tr key={g.genetics} className="border-b border-[#EDF1FB] last:border-0 hover:bg-[#F4F7FE]">
-                    <td className="px-5 py-3.5 font-bold text-[#3A4256]">{g.genetics}</td>
-                    <td className="px-5 py-3.5 text-[#6B7488]">{g.birdTypes.join(', ')}</td>
-                    <td className="px-5 py-3.5 text-right font-medium text-[#3A4256]">{g.batchesCount}</td>
-                    <td className="px-5 py-3.5 text-right text-[#3A4256]">{g.totalBirds.toLocaleString('pt-MZ')}</td>
+                  <tr key={g.genetics} className="border-b border-[#E5E8E2] last:border-0 hover:bg-[#EDF2E8]">
+                    <td className="px-5 py-3.5 font-bold text-[#292F29]">{g.genetics}</td>
+                    <td className="px-5 py-3.5 text-[#737B72]">{g.birdTypes.join(', ')}</td>
+                    <td className="px-5 py-3.5 text-right font-medium text-[#292F29]">{g.batchesCount}</td>
+                    <td className="px-5 py-3.5 text-right text-[#292F29]">{g.totalBirds.toLocaleString('pt-MZ')}</td>
                     <td className="px-5 py-3.5 text-right">
                       <span className={`font-semibold ${g.mortalityRate > 5 ? 'text-red-600' : 'text-emerald-700'}`}>
                         {g.mortalityRate}% ({g.mortalityTotal})
                       </span>
                     </td>
-                    <td className="px-5 py-3.5 text-right text-[#3A4256]">
+                    <td className="px-5 py-3.5 text-right text-[#292F29]">
                       {g.avgWeightG != null ? `${g.avgWeightG.toLocaleString('pt-MZ')} g` : '—'}
                     </td>
-                    <td className="px-5 py-3.5 text-right text-[#3A4256]">{g.totalEggs.toLocaleString('pt-MZ')}</td>
-                    <td className="px-5 py-3.5 text-right text-[#3A4256]">{g.totalFeedKg.toLocaleString('pt-MZ')}</td>
+                    <td className="px-5 py-3.5 text-right text-[#292F29]">{g.totalEggs.toLocaleString('pt-MZ')}</td>
+                    <td className="px-5 py-3.5 text-right text-[#292F29]">{g.totalFeedKg.toLocaleString('pt-MZ')}</td>
                   </tr>
                 ))}
               </tbody>

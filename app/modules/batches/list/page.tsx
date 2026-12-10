@@ -6,6 +6,7 @@ import { Plus, Filter } from 'lucide-react'
 import CRUDTable from '@/components/crud/crud-table'
 import ConfirmDialog from '@/components/crud/confirm-dialog'
 import PageHeader from '@/components/common/page-header'
+import { GeneticPreview } from '@/components/batches/genetic-badge'
 import { CLIENT_PAGE_SIZE, getClientJson, invalidateClientData, pagedEndpoint } from '@/lib/client-data'
 import { birdTypeLabel, formatAge, formatDate, formatNumber, statusClass, statusLabel } from '@/lib/batches/labels'
 
@@ -22,8 +23,18 @@ interface Batch {
   genetics?: string
 }
 
+interface GeneticCatalogItem {
+  genetic_name: string
+  bird_type?: string | null
+  category?: string | null
+  bird_image_url?: string | null
+  egg_image_url?: string | null
+  egg_type?: string | null
+}
+
 export default function BatchesListPage() {
   const [batches, setBatches] = useState<Batch[]>([])
+  const [geneticsMap, setGeneticsMap] = useState<Map<string, GeneticCatalogItem>>(new Map())
   const [filteredBatches, setFilteredBatches] = useState<Batch[]>([])
   const [loading, setLoading] = useState(true)
   const [hasMore, setHasMore] = useState(false)
@@ -40,6 +51,16 @@ export default function BatchesListPage() {
 
   useEffect(() => {
     fetchBatches()
+    getClientJson<unknown>('/api/genetics?all=1')
+      .then((data) => {
+        if (!Array.isArray(data)) return
+        const map = new Map<string, GeneticCatalogItem>()
+        for (const item of data as GeneticCatalogItem[]) {
+          if (item?.genetic_name) map.set(item.genetic_name.trim().toLowerCase(), item)
+        }
+        setGeneticsMap(map)
+      })
+      .catch(() => {})
   }, [])
 
   useEffect(() => {
@@ -121,26 +142,40 @@ export default function BatchesListPage() {
 
   const columns = [
     { key: 'batch_code', label: 'Código do Lote', render: (v: string, row: Batch) => (
-      <Link href={`/modules/batches/${row.id}`} className="font-semibold text-[#3A4256] underline-offset-2 hover:text-[#2FB394] hover:underline">{v}</Link>
+      <Link href={`/modules/batches/${row.id}`} className="font-semibold text-[#292F29] underline-offset-2 hover:text-[#34472D] hover:underline">{v}</Link>
     ) },
     { key: 'bird_type', label: 'Tipo de Ave', render: (v: string) => birdTypeLabel(v) },
     { key: 'alive_count', label: 'Aves vivas', render: (_v: number, row: Batch) => (
       <span>
         <strong>{formatNumber(row.alive_count ?? row.birds_count)}</strong>
-        <span className="text-[#6B7488]"> / {formatNumber(row.birds_count)}</span>
+        <span className="text-[#737B72]"> / {formatNumber(row.birds_count)}</span>
       </span>
     ) },
     { key: 'age_days', label: 'Idade', render: (v: number | null) => formatAge(v) },
     { key: 'mortality_rate', label: 'Mortalidade', render: (v: number | undefined) => (
       <span className={(v ?? 0) >= 5 ? 'font-semibold text-red-700' : ''}>{(v ?? 0).toLocaleString('pt-MZ')}%</span>
     ) },
-    { key: 'genetics', label: 'Genética' },
+    { key: 'genetics', label: 'Genética', render: (v: string | undefined, row: Batch) => {
+      if (!v) return <span className="text-[#737B72]">—</span>
+      const info = geneticsMap.get(v.trim().toLowerCase())
+      return (
+        <GeneticPreview
+          name={v}
+          birdType={info?.bird_type ?? row.bird_type}
+          category={info?.category}
+          birdImageUrl={info?.bird_image_url}
+          eggImageUrl={info?.egg_image_url}
+          eggType={info?.egg_type}
+          compact
+        />
+      )
+    } },
     { key: 'status', label: 'Status', render: (v: string) => (
       <span className={`px-2 py-1 rounded text-xs font-semibold ${statusClass(v)}`}>{statusLabel(v)}</span>
     ) },
     { key: 'start_date', label: 'Data Início', render: (v: string) => formatDate(v) },
     { key: 'id', label: 'Registos', render: (_v: string, row: Batch) => (
-      <Link href={`/modules/batches/${row.id}/registos`} className="font-semibold text-[#2FB394] underline-offset-2 hover:underline">Registos</Link>
+      <Link href={`/modules/batches/${row.id}/registos`} className="font-semibold text-[#34472D] underline-offset-2 hover:underline">Registos</Link>
     ) },
   ]
 
@@ -153,7 +188,7 @@ export default function BatchesListPage() {
         />
         <Link
           href="/modules/batches/create"
-          className="w-full sm:w-auto flex items-center justify-center sm:justify-start gap-2 px-4 py-2 bg-[#3A4256] text-white rounded hover:bg-brand-hover transition-colors text-sm font-semibold"
+          className="flex w-full items-center justify-center gap-2 rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-brand-hover sm:w-auto sm:justify-start"
         >
           <Plus className="w-4 h-4" />
           Novo Lote
@@ -169,33 +204,33 @@ export default function BatchesListPage() {
 
       {/* Indicadores */}
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-        <div className="rounded border border-[#D5DDEE] bg-white p-4">
-          <p className="text-xs font-semibold uppercase tracking-wide text-[#6B7488]">Lotes ativos</p>
-          <p className="mt-1 text-2xl font-bold text-[#3A4256]">{formatNumber(kpis.activeCount)}</p>
+        <div className="rounded-xl border border-[#E5E8E2] bg-white p-4">
+          <p className="text-[11px] font-medium uppercase tracking-wider text-[#737B72]">Lotes ativos</p>
+          <p className="mt-1.5 text-2xl font-semibold tabular-nums text-[#292F29]">{formatNumber(kpis.activeCount)}</p>
         </div>
-        <div className="rounded border border-[#D5DDEE] bg-white p-4">
-          <p className="text-xs font-semibold uppercase tracking-wide text-[#6B7488]">Aves vivas (lotes ativos)</p>
-          <p className="mt-1 text-2xl font-bold text-[#3A4256]">{formatNumber(kpis.alive)}</p>
+        <div className="rounded-xl border border-[#E5E8E2] bg-white p-4">
+          <p className="text-[11px] font-medium uppercase tracking-wider text-[#737B72]">Aves vivas (lotes ativos)</p>
+          <p className="mt-1.5 text-2xl font-semibold tabular-nums text-[#292F29]">{formatNumber(kpis.alive)}</p>
         </div>
-        <div className="rounded border border-[#D5DDEE] bg-white p-4">
-          <p className="text-xs font-semibold uppercase tracking-wide text-[#6B7488]">Mortalidade acumulada</p>
-          <p className="mt-1 text-2xl font-bold text-[#3A4256]">{kpis.mortality.toLocaleString('pt-MZ')}%</p>
+        <div className="rounded-xl border border-[#E5E8E2] bg-white p-4">
+          <p className="text-[11px] font-medium uppercase tracking-wider text-[#737B72]">Mortalidade acumulada</p>
+          <p className="mt-1.5 text-2xl font-semibold tabular-nums text-[#292F29]">{kpis.mortality.toLocaleString('pt-MZ')}%</p>
         </div>
       </div>
 
       {/* Filters */}
-      <div className="bg-white border border-[#D5DDEE] p-4 rounded space-y-3 sm:space-y-0">
-        <div className="flex items-center gap-2 mb-3">
-          <Filter className="w-4 h-4 text-[#3A4256]" />
-          <span className="text-sm font-semibold text-[#3A4256]">Filtros</span>
+      <div className="space-y-3 rounded-xl border border-[#E5E8E2] bg-white p-4 sm:space-y-0">
+        <div className="mb-3 flex items-center gap-2">
+          <Filter className="h-4 w-4 text-[#637C45]" />
+          <span className="text-sm font-semibold text-[#292F29]">Filtros</span>
         </div>
         <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3">
           <div>
-            <label className="block text-xs font-semibold text-[#3A4256] mb-1">Status</label>
+            <label className="block text-xs font-semibold text-[#292F29] mb-1">Status</label>
             <select
               value={statusFilter}
               onChange={(e) => setStatusFilter(e.target.value)}
-              className="w-full px-3 py-2 border border-[#D5DDEE] rounded text-sm text-[#3A4256] bg-white hover:border-[#6B7488] transition-colors"
+              className="w-full px-3 py-2 border border-[#E5E8E2] rounded text-sm text-[#292F29] bg-white hover:border-[#A8B69B] transition-colors"
             >
               <option value="all">Todos</option>
               <option value="active">Ativo</option>
@@ -205,11 +240,11 @@ export default function BatchesListPage() {
           </div>
 
           <div>
-            <label className="block text-xs font-semibold text-[#3A4256] mb-1">Tipo de Ave</label>
+            <label className="block text-xs font-semibold text-[#292F29] mb-1">Tipo de Ave</label>
             <select
               value={birdTypeFilter}
               onChange={(e) => setBirdTypeFilter(e.target.value)}
-              className="w-full px-3 py-2 border border-[#D5DDEE] rounded text-sm text-[#3A4256] bg-white hover:border-[#6B7488] transition-colors"
+              className="w-full px-3 py-2 border border-[#E5E8E2] rounded text-sm text-[#292F29] bg-white hover:border-[#A8B69B] transition-colors"
             >
               <option value="all">Todos</option>
               <option value="layers">Postura</option>
@@ -219,22 +254,22 @@ export default function BatchesListPage() {
           </div>
 
           <div>
-            <label className="block text-xs font-semibold text-[#3A4256] mb-1">Data Início</label>
+            <label className="block text-xs font-semibold text-[#292F29] mb-1">Data Início</label>
             <input
               type="date"
               value={dateStartFilter}
               onChange={(e) => setDateStartFilter(e.target.value)}
-              className="w-full px-3 py-2 border border-[#D5DDEE] rounded text-sm text-[#3A4256] bg-white"
+              className="w-full px-3 py-2 border border-[#E5E8E2] rounded text-sm text-[#292F29] bg-white"
             />
           </div>
 
           <div>
-            <label className="block text-xs font-semibold text-[#3A4256] mb-1">Data Fim</label>
+            <label className="block text-xs font-semibold text-[#292F29] mb-1">Data Fim</label>
             <input
               type="date"
               value={dateEndFilter}
               onChange={(e) => setDateEndFilter(e.target.value)}
-              className="w-full px-3 py-2 border border-[#D5DDEE] rounded text-sm text-[#3A4256] bg-white"
+              className="w-full px-3 py-2 border border-[#E5E8E2] rounded text-sm text-[#292F29] bg-white"
             />
           </div>
         </div>
@@ -247,7 +282,7 @@ export default function BatchesListPage() {
               setDateStartFilter('')
               setDateEndFilter('')
             }}
-            className="text-xs text-[#6B7488] hover:text-[#3A4256] transition-colors underline"
+            className="text-xs text-[#737B72] hover:text-[#292F29] transition-colors underline"
           >
             Limpar Filtros
           </button>
@@ -261,11 +296,11 @@ export default function BatchesListPage() {
         onDelete={(id) => setDeleteId(id)}
         loading={loading}
       />
-      {hasMore && <div className="flex justify-center"><button onClick={() => void fetchBatches(batches.length, true)} disabled={loadingMore} className="rounded-lg border border-[#E3E9F5] bg-white px-5 py-2 text-sm font-semibold text-[#5F5E73] disabled:opacity-60">{loadingMore ? 'A carregar…' : 'Carregar mais lotes'}</button></div>}
+      {hasMore && <div className="flex justify-center"><button onClick={() => void fetchBatches(batches.length, true)} disabled={loadingMore} className="rounded-lg border border-[#E5E8E2] bg-white px-5 py-2 text-sm font-semibold text-[#737B72] disabled:opacity-60">{loadingMore ? 'A carregar…' : 'Carregar mais lotes'}</button></div>}
 
       {filteredBatches.length === 0 && !loading && (
         <div className="text-center py-8">
-          <p className="text-[#6B7488] text-sm">Nenhum lote encontrado com os filtros selecionados</p>
+          <p className="text-[#737B72] text-sm">Nenhum lote encontrado com os filtros selecionados</p>
         </div>
       )}
 

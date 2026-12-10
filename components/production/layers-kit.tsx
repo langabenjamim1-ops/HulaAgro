@@ -78,37 +78,37 @@ export function LayerKpis({ data, loading }: { data: LayersData | null; loading:
 
   return <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
     <KpiTile label="Aves vivas (lotes ativos)" value={v(flock.activeCount > 0 ? number(flock.alive) : dash)} icon={<Bird />} iconClass="bg-brand-tint text-brand-ink" loading={loading}>
-      <p className="text-xs text-[#9AA4BA]">{data ? `${number(flock.activeCount)} lote(s) ativo(s) · ${number(flock.initial)} aves à entrada` : ''}</p>
+      <p className="text-xs text-[#737B72]">{data ? `${number(flock.activeCount)} lote(s) ativo(s) · ${number(flock.initial)} aves à entrada` : ''}</p>
     </KpiTile>
-    <KpiTile label="Ovos no período" value={v(t ? number(t.eggs) : dash)} icon={<Egg />} iconClass="bg-[#E1F7F0] text-[#1E9E7E]" loading={loading}>
-      <p className="text-xs text-[#9AA4BA]">{t && t.eggs > 0 ? `${number(t.eggs / Math.max(1, recordDays))} ovos por dia com registo · ${number(t.favos)} favos de ${data?.prices.eggs_per_tray}` : 'Registe a postura diária para ver a produção'}</p>
+    <KpiTile label="Ovos no período" value={v(t ? number(t.eggs) : dash)} icon={<Egg />} iconClass="bg-[#E1F7F0] text-[#34845A]" loading={loading}>
+      <p className="text-xs text-[#737B72]">{t && t.eggs > 0 ? `${number(t.eggs / Math.max(1, recordDays))} ovos por dia com registo · ${number(t.favos)} favos de ${data?.prices.eggs_per_tray}` : 'Registe a postura diária para ver a produção'}</p>
     </KpiTile>
-    <KpiTile label="Taxa de postura" value={v(t?.rate !== null && t?.rate !== undefined ? pct(t.rate) : dash)} icon={<Percent />} iconClass="bg-[#E8F0FB] text-[#3B6FB8]" loading={loading}>
-      <p className="text-xs text-[#9AA4BA]">
+    <KpiTile label="Taxa de postura" value={v(t?.rate !== null && t?.rate !== undefined ? pct(t.rate) : dash)} icon={<Percent />} iconClass="bg-[#EAF0F5] text-[#5283A8]" loading={loading}>
+      <p className="text-xs text-[#737B72]">
         {flock.rate7 !== null ? `Últimos 7 dias: ${pct(flock.rate7)}` : 'Ovos ÷ aves vivas, nos dias com registo'}
         {gap !== null && flock.target !== null ? ` · padrão ${pct(flock.target)} (${gap >= 0 ? '+' : '−'}${number(Math.abs(gap), 1)} pts)` : ''}
       </p>
     </KpiTile>
-    <KpiTile label="Ovos partidos" value={v(t?.broken_pct !== null && t?.broken_pct !== undefined ? pct(t.broken_pct) : dash)} icon={<PackageCheck />} iconClass="bg-[#FDF1E3] text-[#B85F0A]" tone={t?.broken_pct !== null && t?.broken_pct !== undefined && t.broken_pct > 5 ? 'pink' : 'default'} loading={loading}>
-      <p className="text-xs text-[#9AA4BA]">{t ? `${number(t.broken)} ovos partidos${t.losses.eggs > 0 ? ` · ${money(t.losses.eggs)} perdidos` : ''}` : ''}</p>
+    <KpiTile label="Ovos partidos" value={v(t?.broken_pct !== null && t?.broken_pct !== undefined ? pct(t.broken_pct) : dash)} icon={<PackageCheck />} iconClass="bg-[#FDF6EB] text-[#9A5B13]" tone={t?.broken_pct !== null && t?.broken_pct !== undefined && t.broken_pct > 5 ? 'pink' : 'default'} loading={loading}>
+      <p className="text-xs text-[#737B72]">{t ? `${number(t.broken)} ovos partidos${t.losses.eggs > 0 ? ` · ${money(t.losses.eggs)} perdidos` : ''}` : ''}</p>
     </KpiTile>
-    <KpiTile label="Mortalidade acumulada" value={v(flock.mortalityPct !== null ? pct(flock.mortalityPct, 2) : dash)} icon={<Percent />} iconClass="bg-[#FCEBEC] text-[#D96970]" loading={loading}>
-      <p className="text-xs text-[#9AA4BA]">{t ? `${number(t.losses.birds_dead)} aves mortas e ${number(t.losses.birds_culled)} descartadas no período` : ''}</p>
+    <KpiTile label="Mortalidade acumulada" value={v(flock.mortalityPct !== null ? pct(flock.mortalityPct, 2) : dash)} icon={<Percent />} iconClass="bg-[#FBF2F1] text-[#C65353]" loading={loading}>
+      <p className="text-xs text-[#737B72]">{t ? `${number(t.losses.birds_dead)} aves mortas e ${number(t.losses.birds_culled)} descartadas no período` : ''}</p>
     </KpiTile>
-    <KpiTile label="Ração por ave" value={v(t?.feed.g_per_bird_day ? `${number(t.feed.g_per_bird_day)} g/dia` : dash)} icon={<Wheat />} iconClass="bg-[#FDF1E3] text-[#B85F0A]" loading={loading}>
-      <p className="text-xs text-[#9AA4BA]">{t?.feed.kg ? `${number(t.feed.kg, 1)} kg no período${t.feed.kg_per_dozen !== null ? ` · ${number(t.feed.kg_per_dozen, 2)} kg por dúzia` : ''}` : 'Precisa de ração registada'}</p>
+    <KpiTile label="Ração por ave" value={v(t?.feed.g_per_bird_day ? `${number(t.feed.g_per_bird_day)} g/dia` : dash)} icon={<Wheat />} iconClass="bg-[#FDF6EB] text-[#9A5B13]" loading={loading}>
+      <p className="text-xs text-[#737B72]">{t?.feed.kg ? `${number(t.feed.kg, 1)} kg no período${t.feed.kg_per_dozen !== null ? ` · ${number(t.feed.kg_per_dozen, 2)} kg por dúzia` : ''}` : 'Precisa de ração registada'}</p>
     </KpiTile>
-    <KpiTile label="Previsão · próximos 7 dias" value={v(forecast?.ok ? `${number(forecast.next7_eggs)} ovos` : dash)} icon={<TrendingUp />} iconClass="bg-[#E8F0FB] text-[#3B6FB8]" loading={loading}>
-      <p className="text-xs text-[#9AA4BA]">{forecast?.ok ? (forecast.trend_pct !== null ? `${forecast.trend_pct > 0 ? '+' : ''}${number(forecast.trend_pct, 1)}% face aos últimos 7 dias registados` : `${number(forecast.last7_eggs)} ovos nos últimos 7 dias registados`) : forecast?.reason ?? ''}</p>
+    <KpiTile label="Previsão · próximos 7 dias" value={v(forecast?.ok ? `${number(forecast.next7_eggs)} ovos` : dash)} icon={<TrendingUp />} iconClass="bg-[#EAF0F5] text-[#5283A8]" loading={loading}>
+      <p className="text-xs text-[#737B72]">{forecast?.ok ? (forecast.trend_pct !== null ? `${forecast.trend_pct > 0 ? '+' : ''}${number(forecast.trend_pct, 1)}% face aos últimos 7 dias registados` : `${number(forecast.last7_eggs)} ovos nos últimos 7 dias registados`) : forecast?.reason ?? ''}</p>
     </KpiTile>
-    <KpiTile label={result !== null && result < 0 ? 'Prejuízo estimado' : 'Lucro estimado'} value={v(result !== null ? money(result) : dash)} icon={<Wallet />} iconClass="bg-[#F0E9FB] text-[#7A55B8]" tone={result !== null && result < 0 ? 'pink' : 'default'} loading={loading}>
-      <p className="text-xs text-[#9AA4BA]">{result !== null ? `Valor dos ovos − custos${t?.margin_pct !== null && t?.margin_pct !== undefined ? ` · margem ${pct(t.margin_pct)}` : ''}` : 'Precisa do preço do ovo (em Preços e favo)'}</p>
+    <KpiTile label={result !== null && result < 0 ? 'Prejuízo estimado' : 'Lucro estimado'} value={v(result !== null ? money(result) : dash)} icon={<Wallet />} iconClass="bg-[#EDF2E8] text-[#7A8DA0]" tone={result !== null && result < 0 ? 'pink' : 'default'} loading={loading}>
+      <p className="text-xs text-[#737B72]">{result !== null ? `Valor dos ovos − custos${t?.margin_pct !== null && t?.margin_pct !== undefined ? ` · margem ${pct(t.margin_pct)}` : ''}` : 'Precisa do preço do ovo (em Preços e favo)'}</p>
     </KpiTile>
   </div>
 }
 
 // ───────────────────────── Curva de postura ─────────────────────────
-const LINE_COLORS = ['#2D62ED', '#1E9E7E', '#7A55B8', '#B85F0A', '#00A9C9', '#E5006E']
+const LINE_COLORS = ['#34472D', '#637C45', '#A88952', '#4E6439', '#C65353', '#737B72']
 
 export function LayerCurveChart({ data, includeFinished }: { data: LayersData | null; includeFinished: boolean }) {
   const { rows, series } = useMemo(() => {
@@ -129,16 +129,16 @@ export function LayerCurveChart({ data, includeFinished }: { data: LayersData | 
 
   const anyStd = series.some((item) => item.hasStd)
   return <div>
-    <h3 className="text-base font-bold text-[#272D3B]">Curva de postura</h3>
-    <p className="mt-1 text-xs text-[#6B7488]">Taxa de postura (%) por semana de idade do lote, contra o padrão da linhagem{anyStd ? '' : ' (preencha as curvas em Configuração → Padrões das linhagens para o ver)'}.</p>
+    <h3 className="font-heading text-base font-semibold text-[#292F29]">Curva de postura</h3>
+    <p className="mt-1 text-xs text-[#737B72]">Taxa de postura (%) por semana de idade do lote, contra o padrão da linhagem{anyStd ? '' : ' (preencha as curvas em Configuração → Padrões das linhagens para o ver)'}.</p>
     <div className="mt-4 h-[300px]">
-      {!series.length ? <div className="flex h-full items-center justify-center rounded-lg bg-[#F4F7FE] px-4 text-center text-sm text-[#6B7488]">Ainda não há postura registada em lotes com data de nascimento.</div>
+      {!series.length ? <div className="flex h-full items-center justify-center rounded-lg border border-dashed border-[#E5E8E2] bg-[#F8F9F6] px-4 text-center text-sm text-[#737B72]">Ainda não há postura registada em lotes com data de nascimento.</div>
         : <ResponsiveContainer width="100%" height="100%">
           <LineChart data={rows} margin={{ top: 8, right: 16, left: 0, bottom: 0 }}>
             <CartesianGrid stroke={CHART_COLORS.grid} vertical={false} />
             <XAxis dataKey="week" type="number" domain={['dataMin', 'dataMax']} allowDecimals={false} tick={{ fill: CHART_COLORS.tick, fontSize: 11 }} tickLine={false} axisLine={{ stroke: CHART_COLORS.grid }} label={{ value: 'Idade (semanas)', position: 'insideBottom', offset: -2, fill: CHART_COLORS.tick, fontSize: 11 }} height={36} />
             <YAxis domain={[0, 100]} tick={{ fill: CHART_COLORS.tick, fontSize: 11 }} tickLine={false} axisLine={false} width={44} tickFormatter={(value) => `${value}%`} />
-            <Tooltip formatter={(value, name) => [`${number(Number(value), 1)}%`, String(name)]} labelFormatter={(label) => `Semana ${label}`} contentStyle={{ borderRadius: 12, border: '1px solid #E3E9F5', fontSize: 12 }} />
+            <Tooltip formatter={(value, name) => [`${number(Number(value), 1)}%`, String(name)]} labelFormatter={(label) => `Semana ${label}`} contentStyle={{ borderRadius: 8, border: '1px solid #E5E8E2', fontSize: 12 }} />
             <Legend wrapperStyle={{ fontSize: 12 }} />
             {series.map((item, index) => item.hasStd ? <Line key={`s_${item.id}`} type="monotone" dataKey={`s_${item.id}`} name={`Padrão · ${item.code}`} stroke={LINE_COLORS[index % LINE_COLORS.length]} strokeOpacity={0.45} strokeDasharray="6 4" strokeWidth={2} dot={false} connectNulls isAnimationActive={false} /> : null)}
             {series.map((item, index) => <Line key={`r_${item.id}`} type="monotone" dataKey={`r_${item.id}`} name={`Lote ${item.code}`} stroke={LINE_COLORS[index % LINE_COLORS.length]} strokeWidth={2.5} dot={{ r: 3 }} connectNulls isAnimationActive={false} />)}
@@ -155,8 +155,8 @@ export function LayerCurveCard({ data, includeFinished }: { data: LayersData | n
 // ───────────────────────── Tabela de lotes ─────────────────────────
 type Level = 'ok' | 'warn' | 'bad' | 'nodata' | 'finished'
 const LEVEL_CHIP: Record<Level, string> = {
-  ok: 'bg-[#E1F7F0] text-[#1E7F66]', warn: 'bg-[#FDF1E3] text-[#B85F0A]', bad: 'bg-[#FCEBEC] text-[#C0383F]',
-  nodata: 'bg-[#F1F3F7] text-[#6B7488]', finished: 'bg-[#E8F0FB] text-[#3B6FB8]',
+  ok: 'bg-[#EDF2E8] text-[#34472D]', warn: 'bg-amber-50 text-amber-800', bad: 'bg-[#FBF2F1] text-[#C65353]',
+  nodata: 'bg-[#F1F3EE] text-[#737B72]', finished: 'border border-[#E5E8E2] bg-[#F8F9F6] text-[#292F29]',
 }
 
 export function layerLevel(row: LayerBatchRow): { level: Level; label: string } {
@@ -171,26 +171,26 @@ export function layerLevel(row: LayerBatchRow): { level: Level; label: string } 
 }
 
 function whenText(when: LayerBatchRow['when']): { text: string; cls: string } {
-  if (!when) return { text: dash, cls: 'text-[#9AA4BA]' }
-  if (when.status === 'abaixo_ja') return { text: 'Já está abaixo', cls: 'font-semibold text-[#C0383F]' }
-  if (when.status === 'previsto') return { text: `${shortDate(when.date)} (${when.days} d)`, cls: `font-semibold ${when.days <= 90 ? 'text-[#B85F0A]' : 'text-[#3A4256]'}` }
-  if (when.status === 'nao_previsto') return { text: 'Sem queda prevista', cls: 'text-[#1E7F66]' }
-  return { text: 'Falta curva', cls: 'text-[#9AA4BA]' }
+  if (!when) return { text: dash, cls: 'text-[#737B72]' }
+  if (when.status === 'abaixo_ja') return { text: 'Já está abaixo', cls: 'font-semibold text-[#C65353]' }
+  if (when.status === 'previsto') return { text: `${shortDate(when.date)} (${when.days} d)`, cls: `font-semibold ${when.days <= 90 ? 'text-amber-700' : 'text-[#292F29]'}` }
+  if (when.status === 'nao_previsto') return { text: 'Sem queda prevista', cls: 'text-[#34472D]' }
+  return { text: 'Falta curva', cls: 'text-[#737B72]' }
 }
 
 export function LayerBatchTable({ rows, selected, onSelect, actions }: {
   rows: LayerBatchRow[]; selected?: string | null; onSelect?: (id: string | null) => void; actions?: (row: LayerBatchRow) => ReactNode
 }) {
-  if (!rows.length) return <p className="rounded-xl border border-dashed border-[#D5DDEE] bg-white px-5 py-8 text-center text-sm text-[#6B7488]">Não há lotes de poedeiras neste período. <Link href="/modules/batches/create" className="font-semibold text-brand-ink underline">Criar lote</Link></p>
-  const th = 'whitespace-nowrap px-3 py-3 text-left'
-  const td = 'whitespace-nowrap px-3 py-3 tabular-nums'
-  return <div className="overflow-hidden rounded-[20px] bg-white shadow-card">
+  if (!rows.length) return <p className="rounded-xl border border-dashed border-[#E5E8E2] bg-white px-5 py-8 text-center text-sm text-[#737B72]">Não há lotes de poedeiras neste período. <Link href="/modules/batches/create" className="font-semibold text-primary underline">Criar lote</Link></p>
+  const th = 'whitespace-nowrap px-3 py-2.5 text-left'
+  const td = 'whitespace-nowrap px-3 py-2.5 tabular-nums'
+  return <div className="overflow-hidden rounded-xl border border-[#E5E8E2] bg-white">
     <div className="overflow-x-auto">
       <table className="w-full text-sm">
-        <thead className="bg-[#F4F7FE] text-xs uppercase tracking-wide text-[#6B7488]">
+        <thead className="border-b border-[#E5E8E2] bg-[#EDF2E8]/60 text-[11px] font-semibold uppercase tracking-wider text-[#737B72]">
           <tr><th className={th}>Lote</th><th className={th}>Estado</th><th className={th}>Idade</th><th className={th}>Aves vivas</th><th className={th}>Mortalidade</th><th className={th}>Postura 7 dias</th><th className={th}>Ovos</th><th className={th}>Partidos</th><th className={th}>Ração</th><th className={th}>Último registo</th><th className={th}>Deixa de compensar</th>{actions && <th className={th}><span className="sr-only">Ações</span></th>}</tr>
         </thead>
-        <tbody>
+        <tbody className="divide-y divide-[#E5E8E2]">
           {rows.map((row) => {
             const isSelected = selected === row.id
             const state = layerLevel(row)
@@ -198,22 +198,22 @@ export function LayerBatchTable({ rows, selected, onSelect, actions }: {
             const gap = row.rate_7d !== null && row.target_rate !== null ? row.rate_7d - row.target_rate : null
             const w = whenText(row.when)
             const stale = row.status === 'active' && row.stale_days !== null && row.stale_days > 1
-            return <tr key={row.id} className={`border-t border-[#EDF1FB] ${isSelected ? 'bg-brand-tint/60' : 'hover:bg-[#F4F7FE]'}`}>
-              <td className={`${td} font-semibold text-[#272D3B]`}>
-                {onSelect ? <button type="button" aria-pressed={isSelected} onClick={() => onSelect(isSelected ? null : row.id)} className="text-left text-brand-ink hover:underline" title="Filtrar a página por este lote">{row.code}</button> : <Link href={`/modules/batches/${row.id}/registos`} className="text-brand-ink hover:underline">{row.code}</Link>}
-                {row.genetics && <span className="block text-xs font-normal text-[#9AA4BA]">{row.genetics}</span>}
+            return <tr key={row.id} className={`transition-colors ${isSelected ? 'bg-[#EDF2E8]/60' : 'hover:bg-[#F8F9F6]'}`}>
+              <td className={`${td} font-semibold text-[#292F29]`}>
+                {onSelect ? <button type="button" aria-pressed={isSelected} onClick={() => onSelect(isSelected ? null : row.id)} className="text-left text-primary hover:underline" title="Filtrar a página por este lote">{row.code}</button> : <Link href={`/modules/batches/${row.id}/registos`} className="text-primary hover:underline">{row.code}</Link>}
+                {row.genetics && <span className="block text-xs font-normal text-[#737B72]">{row.genetics}</span>}
               </td>
               <td className={td}><span className={`rounded-md px-2 py-0.5 text-xs font-semibold ${LEVEL_CHIP[state.level]}`}>{state.label}</span></td>
-              <td className={td}>{row.age_days !== null ? `${number(row.age_days / 7, 1)} sem.` : dash}{row.age_days !== null && <span className="block text-xs text-[#9AA4BA]">{row.age_days} dias</span>}</td>
-              <td className={td}>{number(row.alive)}<span className="block text-xs text-[#9AA4BA]">de {number(row.initial)}</span></td>
-              <td className={td}>{row.mortality_pct !== null ? `${number(row.mortality_pct, 2)}%` : dash}<span className="block text-xs text-[#9AA4BA]">{number(row.dead_total)} mortas</span></td>
+              <td className={td}>{row.age_days !== null ? `${number(row.age_days / 7, 1)} sem.` : dash}{row.age_days !== null && <span className="block text-xs text-[#737B72]">{row.age_days} dias</span>}</td>
+              <td className={td}>{number(row.alive)}<span className="block text-xs text-[#737B72]">de {number(row.initial)}</span></td>
+              <td className={td}>{row.mortality_pct !== null ? `${number(row.mortality_pct, 2)}%` : dash}<span className="block text-xs text-[#737B72]">{number(row.dead_total)} mortas</span></td>
               <td className={td}>{pct(rate)}
-                {gap !== null ? <span className={`block text-xs font-semibold ${gap >= -2 ? 'text-[#1E9E7E]' : 'text-[#D96970]'}`}>{gap >= 0 ? '+' : '−'}{number(Math.abs(gap), 1)} pts vs padrão</span>
-                  : row.break_even_rate !== null ? <span className="block text-xs text-[#9AA4BA]">mínimo {pct(row.break_even_rate)}</span> : null}</td>
-              <td className={td}>{number(row.eggs)}<span className="block text-xs text-[#9AA4BA]">{number(row.good)} vendáveis</span></td>
-              <td className={td}>{pct(row.broken_pct)}<span className="block text-xs text-[#9AA4BA]">{number(row.broken)} ovos</span></td>
-              <td className={td}>{row.feed_kg > 0 ? `${number(row.feed_kg, 1)} kg` : dash}{row.feed_g_bird_day !== null && <span className="block text-xs text-[#9AA4BA]">{row.feed_g_bird_day} g/ave/dia</span>}</td>
-              <td className={td}>{row.last_record ? shortDate(row.last_record) : dash}{stale && <span className="block text-xs font-semibold text-[#B85F0A]">há {row.stale_days} dias</span>}</td>
+                {gap !== null ? <span className={`block text-xs font-semibold ${gap >= -2 ? 'text-[#34472D]' : 'text-[#C65353]'}`}>{gap >= 0 ? '+' : '−'}{number(Math.abs(gap), 1)} pts vs padrão</span>
+                  : row.break_even_rate !== null ? <span className="block text-xs text-[#737B72]">mínimo {pct(row.break_even_rate)}</span> : null}</td>
+              <td className={td}>{number(row.eggs)}<span className="block text-xs text-[#737B72]">{number(row.good)} vendáveis</span></td>
+              <td className={td}>{pct(row.broken_pct)}<span className="block text-xs text-[#737B72]">{number(row.broken)} ovos</span></td>
+              <td className={td}>{row.feed_kg > 0 ? `${number(row.feed_kg, 1)} kg` : dash}{row.feed_g_bird_day !== null && <span className="block text-xs text-[#737B72]">{row.feed_g_bird_day} g/ave/dia</span>}</td>
+              <td className={td}>{row.last_record ? shortDate(row.last_record) : dash}{stale && <span className="block text-xs font-semibold text-amber-700">há {row.stale_days} dias</span>}</td>
               <td className={`${td} ${w.cls}`}>{row.status === 'active' ? w.text : dash}</td>
               {actions && <td className={`${td} text-right`}>{actions(row)}</td>}
             </tr>

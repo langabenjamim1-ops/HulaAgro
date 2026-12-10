@@ -16,8 +16,8 @@ const shortDate = (value: unknown) => {
 }
 const presets = [{ days: 7, label: '7 dias' }, { days: 30, label: '30 dias' }, { days: 90, label: '90 dias' }, { days: 365, label: '1 ano' }]
 const addDays = (date: string, days: number) => new Date(Date.parse(`${date}T00:00:00Z`) + days * 86400000).toISOString().slice(0, 10)
-const filterButton = (active: boolean) => `rounded-full border px-3 py-1.5 text-sm font-medium ${active ? 'border-transparent bg-brand-tint-strong text-brand-ink' : 'border-[#E3E9F5] bg-white text-[#3A4256] hover:bg-[#F4F7FE]'}`
-const inputClass = 'h-10 rounded-lg border border-[#D5DDEE] bg-white px-3 text-sm text-[#272D3B] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40'
+const filterButton = (active: boolean) => `rounded-full border px-3 py-1.5 text-sm font-medium ${active ? 'border-transparent bg-brand-tint-strong text-brand-ink' : 'border-[#E5E8E2] bg-white text-[#292F29] hover:bg-[#EDF2E8]'}`
+const inputClass = 'h-10 rounded-lg border border-[#E5E8E2] bg-white px-3 text-sm text-[#292F29] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40'
 const isValidDate = (value: string) => {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return false
   const parsed = new Date(`${value}T00:00:00Z`)
@@ -46,11 +46,11 @@ export function DailyManagementEntry({ kind }: { kind: Kind }) {
     ]
     : [{ title: 'Dados do registo', description: config.hint, fields: [...config.fields] }]
   const renderField = (field: (typeof config.fields)[number]) => {
-    const className = 'w-full rounded-lg border border-[#D5DDEE] bg-white px-3 py-2.5 text-sm text-[#272D3B] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40'
+    const className = 'w-full rounded-lg border border-[#E5E8E2] bg-white px-3 py-2.5 text-sm text-[#292F29] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40'
     const value = values[field.name] ?? ''
     const onChange = (nextValue: string) => setValues((current) => ({ ...current, [field.name]: nextValue }))
 
-    return <label key={field.name} className="block space-y-1.5 text-sm font-medium text-[#3A4256]">
+    return <label key={field.name} className="block space-y-1.5 text-sm font-medium text-[#292F29]">
       <span>{field.label}</span>
       {field.type === 'select'
         ? <select value={value} onChange={(event) => onChange(event.target.value)} className={className}>
@@ -247,67 +247,67 @@ export function DailyManagementEntry({ kind }: { kind: Kind }) {
   }
 
   return <div className="space-y-6 pb-8">
-    <section className="flex flex-col justify-between gap-4 rounded-xl border border-[#E3E9F5] bg-white p-5 shadow-sm sm:flex-row sm:items-center sm:p-6">
+    <section className="flex flex-col justify-between gap-4 rounded-xl border border-[#E5E8E2] bg-white p-5 shadow-sm sm:flex-row sm:items-center sm:p-6">
       <div className="flex items-start gap-3">
-        <span className="rounded-lg bg-[#E3F5F0] p-2.5 text-brand-ink"><Icon className="h-5 w-5" /></span>
-        <div><p className="text-xs font-semibold uppercase tracking-[0.14em] text-brand-ink">Manejo diário</p><h1 className="mt-1 text-2xl font-bold tracking-tight text-[#272D3B]">{config.title}</h1><p className="mt-1.5 max-w-2xl text-sm leading-6 text-[#6B7488]">{config.description}</p></div>
+        <span className="rounded-lg bg-[#EDF2E8] p-2.5 text-brand-ink"><Icon className="h-5 w-5" /></span>
+        <div><p className="text-xs font-semibold uppercase tracking-[0.14em] text-brand-ink">Manejo diário</p><h1 className="mt-1 text-2xl font-bold tracking-tight text-[#292F29]">{config.title}</h1><p className="mt-1.5 max-w-2xl text-sm leading-6 text-[#737B72]">{config.description}</p></div>
       </div>
       <button onClick={() => { setError(''); setOpen(true) }} className="inline-flex shrink-0 items-center justify-center gap-2 rounded-lg bg-primary px-4 py-2.5 text-sm font-semibold text-white hover:bg-brand-hover"><Plus className="h-4 w-4" />Novo registo</button>
     </section>
     {notice && <p role="status" className="rounded-lg bg-[#E8F7F3] p-3 text-sm text-[#1F7A64]">{notice}</p>}
-    {open && <section className="rounded-xl border border-[#E3E9F5] bg-white p-5 shadow-sm sm:p-6">
+    {open && <section className="rounded-xl border border-[#E5E8E2] bg-white p-5 shadow-sm sm:p-6">
       <div className="mb-5 flex items-start justify-between gap-3">
-        <div><h2 className="font-bold text-[#3A4256]">Novo registo</h2><p className="mt-1 text-sm text-[#6B7488]">{config.hint}</p></div>
-        <button onClick={() => setOpen(false)} className="rounded-md px-2 py-1 text-sm font-medium text-[#6B7488] hover:bg-[#F4F7FE] hover:text-[#3A4256]">Fechar</button>
+        <div><h2 className="font-bold text-[#292F29]">Novo registo</h2><p className="mt-1 text-sm text-[#737B72]">{config.hint}</p></div>
+        <button onClick={() => setOpen(false)} className="rounded-md px-2 py-1 text-sm font-medium text-[#737B72] hover:bg-[#EDF2E8] hover:text-[#292F29]">Fechar</button>
       </div>
       <div className="mb-5 grid gap-4 rounded-lg bg-[#F7F9FC] p-4 sm:grid-cols-2">
-        <label className="block space-y-1.5 text-sm font-medium text-[#3A4256]">Lote
-          <select value={batchId} onChange={(event) => setBatchId(event.target.value)} className="w-full rounded-lg border border-[#D5DDEE] bg-white px-3 py-2.5 text-sm">
+        <label className="block space-y-1.5 text-sm font-medium text-[#292F29]">Lote
+          <select value={batchId} onChange={(event) => setBatchId(event.target.value)} className="w-full rounded-lg border border-[#E5E8E2] bg-white px-3 py-2.5 text-sm">
             <option value="">Seleciona um lote</option>
             {activeBatches.map((batch) => <option key={batch.id} value={batch.id}>{batch.name}{batch.alive != null ? ` · ${batch.alive.toLocaleString('pt-MZ')} aves vivas` : ''}</option>)}
           </select>
         </label>
-        <label className="block space-y-1.5 text-sm font-medium text-[#3A4256]">Data
-          <input type="date" max={todayISO()} value={recordDate} onChange={(event) => setRecordDate(event.target.value)} className="w-full rounded-lg border border-[#D5DDEE] bg-white px-3 py-2.5 text-sm" />
+        <label className="block space-y-1.5 text-sm font-medium text-[#292F29]">Data
+          <input type="date" max={todayISO()} value={recordDate} onChange={(event) => setRecordDate(event.target.value)} className="w-full rounded-lg border border-[#E5E8E2] bg-white px-3 py-2.5 text-sm" />
         </label>
       </div>
       <div className="space-y-4">
-        {formGroups.map((group) => <fieldset key={group.title} className="rounded-lg border border-[#E3E9F5] p-4">
-          <legend className="px-1 text-sm font-semibold text-[#3A4256]">{group.title}</legend>
-          <p className="mb-4 text-xs leading-5 text-[#6B7488]">{group.description}</p>
+        {formGroups.map((group) => <fieldset key={group.title} className="rounded-lg border border-[#E5E8E2] p-4">
+          <legend className="px-1 text-sm font-semibold text-[#292F29]">{group.title}</legend>
+          <p className="mb-4 text-xs leading-5 text-[#737B72]">{group.description}</p>
           <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">{group.fields.map(renderField)}</div>
         </fieldset>)}
       </div>
       {error && <p role="alert" className="mt-4 rounded-lg bg-amber-50 p-3 text-sm text-amber-900">{error}</p>}
       <div className="mt-5 flex flex-col-reverse justify-between gap-3 sm:flex-row sm:items-center">
         {activeBatches.length === 0
-          ? <p className="text-xs text-[#6B7488]">{batchError || (batches.length === 0 ? 'É necessário criar um lote antes de registar dados de manejo.' : 'Não há lotes ativos. Só é possível registar dados em lotes ativos.')}</p>
-          : <span className="text-xs text-[#6B7488]">Os campos não observados podem ficar em branco.</span>}
+          ? <p className="text-xs text-[#737B72]">{batchError || (batches.length === 0 ? 'É necessário criar um lote antes de registar dados de manejo.' : 'Não há lotes ativos. Só é possível registar dados em lotes ativos.')}</p>
+          : <span className="text-xs text-[#737B72]">Os campos não observados podem ficar em branco.</span>}
         <button disabled={saving || activeBatches.length === 0} onClick={() => void save()} className="inline-flex items-center justify-center gap-2 rounded-lg bg-primary px-5 py-2.5 text-sm font-semibold text-white hover:bg-brand-hover disabled:opacity-50">
           {saving && <LoaderCircle className="h-4 w-4 animate-spin" />}Guardar registo
         </button>
       </div>
     </section>}
     {batchError && <p role="alert" className="rounded-lg bg-amber-50 p-3 text-sm text-amber-900">Não foi possível carregar os lotes: {batchError}</p>}
-    <section aria-label="Filtros de manejo diário" className="space-y-3 rounded-xl border border-[#E3E9F5] bg-white p-4">
+    <section aria-label="Filtros de manejo diário" className="space-y-3 rounded-xl border border-[#E5E8E2] bg-white p-4">
       <div className="flex flex-wrap gap-2">{presets.map((option) => <button key={option.days} type="button" aria-pressed={period === option.days} className={filterButton(period === option.days)} onClick={() => choosePeriod(option.days)}>{option.label}</button>)}</div>
       <div className="flex flex-wrap items-end gap-3">
-        <label className="space-y-1 text-xs font-medium text-[#6B7488]">De<input type="date" value={dateFrom} max={dateTo} onChange={(event) => updateDateFrom(event.target.value)} className={inputClass} /></label>
-        <label className="space-y-1 text-xs font-medium text-[#6B7488]">Até<input type="date" value={dateTo} min={dateFrom} max={todayISO()} onChange={(event) => updateDateTo(event.target.value)} className={inputClass} /></label>
-        <label className="min-w-60 flex-1 space-y-1 text-xs font-medium text-[#6B7488]">Lote<select value={batchFilter} onChange={(event) => setBatchFilter(event.target.value)} className={`block w-full ${inputClass}`}><option value="">Todos os lotes</option>{batches.map((batch) => <option key={batch.id} value={batch.id}>{batch.name}</option>)}</select></label>
-        <button type="button" disabled={loading || Boolean(rangeError)} onClick={() => void load(0, true)} className="h-10 rounded-lg border border-[#D5DDEE] bg-white px-4 text-sm font-semibold text-[#3A4256] disabled:opacity-50">Atualizar</button>
+        <label className="space-y-1 text-xs font-medium text-[#737B72]">De<input type="date" value={dateFrom} max={dateTo} onChange={(event) => updateDateFrom(event.target.value)} className={inputClass} /></label>
+        <label className="space-y-1 text-xs font-medium text-[#737B72]">Até<input type="date" value={dateTo} min={dateFrom} max={todayISO()} onChange={(event) => updateDateTo(event.target.value)} className={inputClass} /></label>
+        <label className="min-w-60 flex-1 space-y-1 text-xs font-medium text-[#737B72]">Lote<select value={batchFilter} onChange={(event) => setBatchFilter(event.target.value)} className={`block w-full ${inputClass}`}><option value="">Todos os lotes</option>{batches.map((batch) => <option key={batch.id} value={batch.id}>{batch.name}</option>)}</select></label>
+        <button type="button" disabled={loading || Boolean(rangeError)} onClick={() => void load(0, true)} className="h-10 rounded-lg border border-[#E5E8E2] bg-white px-4 text-sm font-semibold text-[#292F29] disabled:opacity-50">Atualizar</button>
       </div>
       {rangeError && <p role="alert" className="text-sm text-amber-900">{rangeError}</p>}
     </section>
     {error && <p role="alert" className="rounded-lg bg-amber-50 p-3 text-sm text-amber-900">{error}</p>}
-    <section className="grid gap-4 sm:grid-cols-2"><div className="rounded-xl border border-[#E3E9F5] bg-white p-5"><p className="text-sm text-[#6B7488]">{totalLabel}</p><p className="mt-2 text-2xl font-bold text-[#3A4256]">{loading ? '…' : `${total.toLocaleString('pt-MZ', { maximumFractionDigits: kind === 'weight' ? 2 : 1 })}${kind === 'water' ? ' L' : kind === 'weight' ? ' g' : kind === 'mortality' ? ' aves' : ''}`}</p></div><div className="rounded-xl border border-[#E3E9F5] bg-white p-5"><p className="text-sm text-[#6B7488]">Registos carregados no período</p><p className="mt-2 text-2xl font-bold text-[#3A4256]">{loading ? '…' : filteredRows.length}</p></div></section>
-    <section className="rounded-xl border border-[#E3E9F5] bg-white p-5 shadow-sm"><p className="mb-3 text-xs font-semibold uppercase tracking-wide text-[#6B7488]">Evolução registada por dia</p>{loading ? <p className="py-12 text-center text-sm text-[#6B7488]">A carregar dados…</p> : error ? null : chartRows.length === 0 ? <div className="flex min-h-48 items-center justify-center rounded-lg bg-[#F4F7FE] text-sm text-[#6B7488]">Ainda não existem registos reais para apresentar neste período.</div> : <AreaDotChart compact title={config.label} valueLabel={kind === 'records' ? 'Registos' : config.label} unit={kind === 'water' ? ' L' : kind === 'weight' ? ' g' : ''} decimals={kind === 'weight' ? 0 : 1} data={chartRows.map((row) => ({ label: row.date, value: row.value }))} />}</section>
-    <section className="overflow-hidden rounded-xl border border-[#E3E9F5] bg-white shadow-sm">
-      <div className="border-b border-[#EDF1FB] px-5 py-4"><h2 className="font-bold text-[#3A4256]">Histórico</h2><p className="mt-1 text-xs text-[#6B7488]">{dateFrom} — {dateTo}{batchFilter ? ` · ${batchNames.get(batchFilter) ?? ''}` : ' · todos os lotes'}</p></div>
-      {loading ? <p className="p-5 text-sm text-[#6B7488]">A carregar registos…</p> : error ? null : filteredRows.length === 0
-        ? <div className="p-8 text-center"><Activity className="mx-auto h-8 w-8 text-[#9AA4BA]" /><p className="mt-2 text-sm font-medium text-[#2FB394]">Sem registos</p><p className="mt-1 text-xs text-[#6B7488]">Os dados reais aparecerão aqui depois de serem registados.</p></div>
+    <section className="grid gap-4 sm:grid-cols-2"><div className="rounded-xl border border-[#E5E8E2] bg-white p-5"><p className="text-sm text-[#737B72]">{totalLabel}</p><p className="mt-2 text-2xl font-bold text-[#292F29]">{loading ? '…' : `${total.toLocaleString('pt-MZ', { maximumFractionDigits: kind === 'weight' ? 2 : 1 })}${kind === 'water' ? ' L' : kind === 'weight' ? ' g' : kind === 'mortality' ? ' aves' : ''}`}</p></div><div className="rounded-xl border border-[#E5E8E2] bg-white p-5"><p className="text-sm text-[#737B72]">Registos carregados no período</p><p className="mt-2 text-2xl font-bold text-[#292F29]">{loading ? '…' : filteredRows.length}</p></div></section>
+    <section className="rounded-xl border border-[#E5E8E2] bg-white p-5 shadow-sm"><p className="mb-3 text-xs font-semibold uppercase tracking-wide text-[#737B72]">Evolução registada por dia</p>{loading ? <p className="py-12 text-center text-sm text-[#737B72]">A carregar dados…</p> : error ? null : chartRows.length === 0 ? <div className="flex min-h-48 items-center justify-center rounded-lg bg-[#F8F9F6] text-sm text-[#737B72]">Ainda não existem registos reais para apresentar neste período.</div> : <AreaDotChart compact title={config.label} valueLabel={kind === 'records' ? 'Registos' : config.label} unit={kind === 'water' ? ' L' : kind === 'weight' ? ' g' : ''} decimals={kind === 'weight' ? 0 : 1} data={chartRows.map((row) => ({ label: row.date, value: row.value }))} />}</section>
+    <section className="overflow-hidden rounded-xl border border-[#E5E8E2] bg-white shadow-sm">
+      <div className="border-b border-[#E5E8E2] px-5 py-4"><h2 className="font-bold text-[#292F29]">Histórico</h2><p className="mt-1 text-xs text-[#737B72]">{dateFrom} — {dateTo}{batchFilter ? ` · ${batchNames.get(batchFilter) ?? ''}` : ' · todos os lotes'}</p></div>
+      {loading ? <p className="p-5 text-sm text-[#737B72]">A carregar registos…</p> : error ? null : filteredRows.length === 0
+        ? <div className="p-8 text-center"><Activity className="mx-auto h-8 w-8 text-[#737B72]" /><p className="mt-2 text-sm font-medium text-[#34472D]">Sem registos</p><p className="mt-1 text-xs text-[#737B72]">Os dados reais aparecerão aqui depois de serem registados.</p></div>
         : <div className="overflow-x-auto"><table className="w-full min-w-[720px] text-sm">
-          <thead className="bg-[#F4F7FE] text-left text-xs uppercase text-[#6B7488]"><tr>
+          <thead className="bg-[#F8F9F6] text-left text-xs uppercase text-[#737B72]"><tr>
             <th className="px-4 py-3">Data</th><th className="px-4 py-3">Origem</th><th className="px-4 py-3">Lote / galpão</th>
             {kind === 'records' ? <><th className="px-4 py-3">Registo</th><th className="px-4 py-3">Observações</th></> : <><th className="px-4 py-3">{config.label}</th><th className="px-4 py-3">Detalhes</th></>}
           </tr></thead>
@@ -318,23 +318,23 @@ export function DailyManagementEntry({ kind }: { kind: Kind }) {
               row.mortality_reason ? `Causa: ${String(row.mortality_reason)}` : null,
               row.notes ? String(row.notes) : null,
             ].filter((value): value is string => Boolean(value))
-            return <tr key={String(row.id)} className="border-t border-[#EDF1FB]">
+            return <tr key={String(row.id)} className="border-t border-[#E5E8E2]">
               <td className="px-4 py-3 align-top">{shortDate(row.record_date)}</td>
               <td className="px-4 py-3 align-top"><span className="rounded-full bg-[#F1F3EB] px-2 py-1 text-xs font-medium text-[#53602E]">{String(row.source ?? 'Manejo')}</span></td>
-              <td className="px-4 py-3 align-top font-medium">{batchNames.get(String(row.batch_id)) ?? String(row.batch_id ?? row.facility_name ?? '—')}{row.facility_name && row.batch_id ? <span className="block text-xs font-normal text-[#6B7488]">{String(row.facility_name)}</span> : null}</td>
+              <td className="px-4 py-3 align-top font-medium">{batchNames.get(String(row.batch_id)) ?? String(row.batch_id ?? row.facility_name ?? '—')}{row.facility_name && row.batch_id ? <span className="block text-xs font-normal text-[#737B72]">{String(row.facility_name)}</span> : null}</td>
               {kind === 'records'
                 ? <>
                   <td className="min-w-[320px] px-4 py-3 align-top">{String(row.summary ?? 'Registo diário')}</td>
-                  <td className="max-w-sm px-4 py-3 align-top text-[#6B7488]">{row.details ? String(row.details) : observations.length ? <ul className="space-y-1">{observations.map((item, index) => <li key={`${index}-${item}`}>{item}</li>)}</ul> : '—'}</td>
+                  <td className="max-w-sm px-4 py-3 align-top text-[#737B72]">{row.details ? String(row.details) : observations.length ? <ul className="space-y-1">{observations.map((item, index) => <li key={`${index}-${item}`}>{item}</li>)}</ul> : '—'}</td>
                 </>
                 : <>
                   <td className="px-4 py-3 align-top">{String(row[config.field] ?? '—')}{kind === 'water' ? ' L' : kind === 'weight' ? ' g' : ''}</td>
-                  <td className="max-w-md px-4 py-3 align-top text-[#6B7488]">{String(row.notes ?? row.mortality_reason ?? row.water_quality_status ?? row.feed_consumption_status ?? row.bird_activity ?? '—')}</td>
+                  <td className="max-w-md px-4 py-3 align-top text-[#737B72]">{String(row.notes ?? row.mortality_reason ?? row.water_quality_status ?? row.feed_consumption_status ?? row.bird_activity ?? '—')}</td>
                 </>}
             </tr>
           })}</tbody>
         </table></div>}
     </section>
-    {hasMore && <div className="flex justify-center"><button onClick={() => void loadMore()} disabled={loadingMore} className="rounded-lg border border-[#E3E9F5] bg-white px-5 py-2.5 text-sm font-semibold text-[#5F5E73] shadow-sm hover:bg-[#F4F7FE] disabled:opacity-60">{loadingMore ? 'A carregar…' : 'Carregar registos anteriores'}</button></div>}
+    {hasMore && <div className="flex justify-center"><button onClick={() => void loadMore()} disabled={loadingMore} className="rounded-lg border border-[#E5E8E2] bg-white px-5 py-2.5 text-sm font-semibold text-[#737B72] shadow-sm hover:bg-[#EDF2E8] disabled:opacity-60">{loadingMore ? 'A carregar…' : 'Carregar registos anteriores'}</button></div>}
   </div>
 }

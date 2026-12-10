@@ -24,17 +24,17 @@ const ITEMS: Array<{ id: HrArea; label: string; href: string; icon: typeof Users
 
 export default function HrNav({ active }: { active: HrArea }) {
   return (
-    <div className="flex flex-wrap items-center gap-2 rounded-2xl border border-[#E3E9F5] bg-white px-4 py-3 text-xs">
-      <span className="font-semibold text-[#6B7488]">Áreas de RH:</span>
+    <div className="flex flex-wrap items-center gap-2 rounded-2xl border border-[#E5E8E2] bg-white px-4 py-3 text-xs">
+      <span className="font-semibold text-[#737B72]">Áreas de RH:</span>
       {ITEMS.map(({ id, label, href, icon: Icon }) => (
         <Link
           key={id}
           href={href}
           className={`inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 font-medium transition-colors ${
-            active === id ? 'bg-primary text-white' : 'bg-[#F4F7FE] text-[#3A4256] hover:bg-[#E3E9F5]'
+            active === id ? 'bg-primary text-white' : 'bg-[#F8F9F6] text-[#292F29] hover:bg-[#EDF2E8]'
           }`}
         >
-          <Icon className={`h-3.5 w-3.5 ${active === id ? 'text-white' : 'text-[#2FB394]'}`} />
+          <Icon className={`h-3.5 w-3.5 ${active === id ? 'text-white' : 'text-[#34472D]'}`} />
           {label}
         </Link>
       ))}

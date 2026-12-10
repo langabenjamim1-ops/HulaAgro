@@ -255,7 +255,7 @@ export default function DeviationsPage() {
     {
       key: 'batch_code',
       label: 'Lote',
-      render: (v: string | null) => <span className="font-medium text-[#3A4256]">{v || 'Geral'}</span>,
+      render: (v: string | null) => <span className="font-medium text-[#292F29]">{v || 'Geral'}</span>,
     },
     { key: 'deviation_type', label: 'Parâmetro' },
     {
@@ -263,7 +263,7 @@ export default function DeviationsPage() {
       label: 'Esperado vs Registado',
       render: (_v: number | null, row: DeviationRecord) => (
         <span className="whitespace-nowrap text-xs">
-          {row.expected_value ?? '—'} → <strong className="text-[#3A4256]">{row.actual_value ?? '—'}</strong>
+          {row.expected_value ?? '—'} → <strong className="text-[#292F29]">{row.actual_value ?? '—'}</strong>
         </span>
       ),
     },
@@ -320,18 +320,18 @@ export default function DeviationsPage() {
       </div>
 
       {/* Navegação rápida */}
-      <div className="flex flex-wrap items-center gap-2 rounded-2xl border border-[#E3E9F5] bg-white px-4 py-3 text-xs">
-        <span className="font-semibold text-[#6B7488]">Outras áreas de Alertas:</span>
-        <Link href="/modules/alerts/critical" className="inline-flex items-center gap-1.5 rounded-lg bg-[#F4F7FE] px-2.5 py-1.5 font-medium text-[#3A4256] hover:bg-[#E3E9F5]">
-          <BellRing className="h-3.5 w-3.5 text-[#2FB394]" />
+      <div className="flex flex-wrap items-center gap-2 rounded-2xl border border-[#E5E8E2] bg-white px-4 py-3 text-xs">
+        <span className="font-semibold text-[#737B72]">Outras áreas de Alertas:</span>
+        <Link href="/modules/alerts/critical" className="inline-flex items-center gap-1.5 rounded-lg bg-[#F8F9F6] px-2.5 py-1.5 font-medium text-[#292F29] hover:bg-[#EDF2E8]">
+          <BellRing className="h-3.5 w-3.5 text-[#34472D]" />
           Alertas críticos
         </Link>
-        <Link href="/modules/alerts/suggestions" className="inline-flex items-center gap-1.5 rounded-lg bg-[#F4F7FE] px-2.5 py-1.5 font-medium text-[#3A4256] hover:bg-[#E3E9F5]">
-          <Lightbulb className="h-3.5 w-3.5 text-[#2FB394]" />
+        <Link href="/modules/alerts/suggestions" className="inline-flex items-center gap-1.5 rounded-lg bg-[#F8F9F6] px-2.5 py-1.5 font-medium text-[#292F29] hover:bg-[#EDF2E8]">
+          <Lightbulb className="h-3.5 w-3.5 text-[#34472D]" />
           Sugestões de ajuste
         </Link>
-        <Link href="/modules/alerts/decisions" className="inline-flex items-center gap-1.5 rounded-lg bg-[#F4F7FE] px-2.5 py-1.5 font-medium text-[#3A4256] hover:bg-[#E3E9F5]">
-          <History className="h-3.5 w-3.5 text-[#2FB394]" />
+        <Link href="/modules/alerts/decisions" className="inline-flex items-center gap-1.5 rounded-lg bg-[#F8F9F6] px-2.5 py-1.5 font-medium text-[#292F29] hover:bg-[#EDF2E8]">
+          <History className="h-3.5 w-3.5 text-[#34472D]" />
           Histórico de decisões
         </Link>
       </div>
@@ -339,21 +339,21 @@ export default function DeviationsPage() {
       {/* KPIs */}
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
         <div className="rounded-[20px] bg-white p-4 shadow-card">
-          <div className="flex items-center justify-between text-xs font-semibold text-[#6B7488]">
+          <div className="flex items-center justify-between text-xs font-semibold text-[#737B72]">
             <span>Total de desvios</span>
-            <TrendingDown className="h-4 w-4 text-[#2FB394]" />
+            <TrendingDown className="h-4 w-4 text-[#34472D]" />
           </div>
-          <p className="mt-2 text-2xl font-bold text-[#3A4256]">{stats.total}</p>
+          <p className="mt-2 text-2xl font-bold text-[#292F29]">{stats.total}</p>
         </div>
         <div className="rounded-[20px] bg-white p-4 shadow-card">
-          <div className="flex items-center justify-between text-xs font-semibold text-[#6B7488]">
+          <div className="flex items-center justify-between text-xs font-semibold text-[#737B72]">
             <span>Em aberto / análise</span>
             <AlertTriangle className="h-4 w-4 text-amber-600" />
           </div>
           <p className="mt-2 text-2xl font-bold text-amber-700">{stats.open}</p>
         </div>
         <div className="rounded-[20px] bg-white p-4 shadow-card">
-          <div className="flex items-center justify-between text-xs font-semibold text-[#6B7488]">
+          <div className="flex items-center justify-between text-xs font-semibold text-[#737B72]">
             <span>Resolvidos</span>
             <CheckCircle2 className="h-4 w-4 text-emerald-600" />
           </div>
@@ -364,20 +364,20 @@ export default function DeviationsPage() {
       {/* Filtros */}
       <div className="grid grid-cols-1 gap-3 rounded-[20px] bg-white p-4 shadow-card md:grid-cols-3">
         <div className="relative">
-          <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#6B7488]" />
+          <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#737B72]" />
           <input
             type="text"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Pesquisar parâmetro, lote ou ação..."
-            className="w-full rounded-xl border border-[#E3E9F5] bg-white py-2 pl-9 pr-3 text-sm text-[#3A4256] outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
+            className="w-full rounded-xl border border-[#E5E8E2] bg-white py-2 pl-9 pr-3 text-sm text-[#292F29] outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
           />
         </div>
         <select
           value={batchFilter}
           onChange={(e) => setBatchFilter(e.target.value)}
           aria-label="Filtrar por lote"
-          className="w-full rounded-xl border border-[#E3E9F5] bg-white px-3 py-2 text-sm text-[#3A4256] outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
+          className="w-full rounded-xl border border-[#E5E8E2] bg-white px-3 py-2 text-sm text-[#292F29] outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
         >
           <option value="all">Todos os lotes</option>
           {batches.map((b) => (
@@ -390,7 +390,7 @@ export default function DeviationsPage() {
           value={statusFilter}
           onChange={(e) => setStatusFilter(e.target.value as 'all' | DeviationStatus)}
           aria-label="Filtrar por estado"
-          className="w-full rounded-xl border border-[#E3E9F5] bg-white px-3 py-2 text-sm text-[#3A4256] outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
+          className="w-full rounded-xl border border-[#E5E8E2] bg-white px-3 py-2 text-sm text-[#292F29] outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
         >
           <option value="all">Todos os estados</option>
           {Object.entries(STATUS_META).map(([k, m]) => (
@@ -421,7 +421,7 @@ export default function DeviationsPage() {
             type="button"
             onClick={() => void fetchRecords(records.length, true)}
             disabled={loadingMore}
-            className="rounded-xl border border-[#E3E9F5] bg-white px-5 py-2 text-sm font-semibold text-[#5F5E73] hover:bg-[#F4F7FE] disabled:opacity-60"
+            className="rounded-xl border border-[#E5E8E2] bg-white px-5 py-2 text-sm font-semibold text-[#737B72] hover:bg-[#EDF2E8] disabled:opacity-60"
           >
             {loadingMore ? 'A carregar…' : 'Carregar mais desvios'}
           </button>
@@ -432,12 +432,12 @@ export default function DeviationsPage() {
       {modalOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4 backdrop-blur-[1px]">
           <div className="max-h-[92vh] w-full max-w-xl overflow-y-auto rounded-[20px] bg-white p-6 shadow-xl">
-            <div className="flex items-start justify-between gap-3 border-b border-[#EDF1FB] pb-4">
+            <div className="flex items-start justify-between gap-3 border-b border-[#E5E8E2] pb-4">
               <div>
-                <h2 className="text-lg font-bold text-[#3A4256]">
+                <h2 className="text-lg font-bold text-[#292F29]">
                   {editingId ? 'Editar desvio técnico' : 'Novo desvio técnico'}
                 </h2>
-                <p className="mt-0.5 text-xs text-[#6B7488]">
+                <p className="mt-0.5 text-xs text-[#737B72]">
                   A percentagem de desvio é calculada automaticamente a partir do valor esperado e do registado.
                 </p>
               </div>
@@ -445,7 +445,7 @@ export default function DeviationsPage() {
                 type="button"
                 onClick={() => setModalOpen(false)}
                 aria-label="Fechar janela"
-                className="rounded-lg p-1.5 text-[#6B7488] hover:bg-[#F4F7FE]"
+                className="rounded-lg p-1.5 text-[#737B72] hover:bg-[#EDF2E8]"
               >
                 <X className="h-5 w-5" />
               </button>
@@ -453,23 +453,23 @@ export default function DeviationsPage() {
 
             <form onSubmit={handleSubmit} className="mt-5 space-y-4">
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-                <label className="block text-sm font-medium text-[#3A4256]">
+                <label className="block text-sm font-medium text-[#292F29]">
                   Data
                   <input
                     type="date"
                     required
                     value={form.deviation_date}
                     onChange={(e) => setForm((f) => ({ ...f, deviation_date: e.target.value }))}
-                    className="mt-1 w-full rounded-xl border border-[#E3E9F5] bg-white px-3 py-2 text-sm outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
+                    className="mt-1 w-full rounded-xl border border-[#E5E8E2] bg-white px-3 py-2 text-sm outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
                   />
                 </label>
 
-                <label className="block text-sm font-medium text-[#3A4256]">
+                <label className="block text-sm font-medium text-[#292F29]">
                   Lote
                   <select
                     value={form.batch_id}
                     onChange={(e) => setForm((f) => ({ ...f, batch_id: e.target.value }))}
-                    className="mt-1 w-full rounded-xl border border-[#E3E9F5] bg-white px-3 py-2 text-sm outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
+                    className="mt-1 w-full rounded-xl border border-[#E5E8E2] bg-white px-3 py-2 text-sm outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
                   >
                     <option value="">Geral</option>
                     {batches.map((b) => (
@@ -480,12 +480,12 @@ export default function DeviationsPage() {
                   </select>
                 </label>
 
-                <label className="block text-sm font-medium text-[#3A4256]">
+                <label className="block text-sm font-medium text-[#292F29]">
                   Estado
                   <select
                     value={form.status}
                     onChange={(e) => setForm((f) => ({ ...f, status: e.target.value as DeviationStatus }))}
-                    className="mt-1 w-full rounded-xl border border-[#E3E9F5] bg-white px-3 py-2 text-sm outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
+                    className="mt-1 w-full rounded-xl border border-[#E5E8E2] bg-white px-3 py-2 text-sm outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
                   >
                     {Object.entries(STATUS_META).map(([k, m]) => (
                       <option key={k} value={k}>
@@ -496,7 +496,7 @@ export default function DeviationsPage() {
                 </label>
               </div>
 
-              <label className="block text-sm font-medium text-[#3A4256]">
+              <label className="block text-sm font-medium text-[#292F29]">
                 Parâmetro / Tipo de desvio
                 <input
                   type="text"
@@ -504,7 +504,7 @@ export default function DeviationsPage() {
                   list="deviation-params-list"
                   value={form.deviation_type}
                   onChange={(e) => setForm((f) => ({ ...f, deviation_type: e.target.value }))}
-                  className="mt-1 w-full rounded-xl border border-[#E3E9F5] bg-white px-3 py-2 text-sm outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
+                  className="mt-1 w-full rounded-xl border border-[#E5E8E2] bg-white px-3 py-2 text-sm outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
                 />
                 <datalist id="deviation-params-list">
                   {DEVIATION_PARAMS.map((p) => (
@@ -514,44 +514,44 @@ export default function DeviationsPage() {
               </label>
 
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-                <label className="block text-sm font-medium text-[#3A4256]">
+                <label className="block text-sm font-medium text-[#292F29]">
                   Valor esperado
                   <input
                     type="number"
                     step="0.01"
                     value={form.expected_value}
                     onChange={(e) => setForm((f) => ({ ...f, expected_value: e.target.value }))}
-                    className="mt-1 w-full rounded-xl border border-[#E3E9F5] bg-white px-3 py-2 text-sm outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
+                    className="mt-1 w-full rounded-xl border border-[#E5E8E2] bg-white px-3 py-2 text-sm outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
                   />
                 </label>
 
-                <label className="block text-sm font-medium text-[#3A4256]">
+                <label className="block text-sm font-medium text-[#292F29]">
                   Valor registado
                   <input
                     type="number"
                     step="0.01"
                     value={form.actual_value}
                     onChange={(e) => setForm((f) => ({ ...f, actual_value: e.target.value }))}
-                    className="mt-1 w-full rounded-xl border border-[#E3E9F5] bg-white px-3 py-2 text-sm outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
+                    className="mt-1 w-full rounded-xl border border-[#E5E8E2] bg-white px-3 py-2 text-sm outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
                   />
                 </label>
 
                 <div className="flex flex-col justify-end">
-                  <span className="text-xs font-medium text-[#6B7488]">Desvio calculado</span>
-                  <div className="mt-1 rounded-xl border border-[#E3E9F5] bg-[#F8FAFF] px-3 py-2 text-sm font-bold text-[#3A4256]">
+                  <span className="text-xs font-medium text-[#737B72]">Desvio calculado</span>
+                  <div className="mt-1 rounded-xl border border-[#E5E8E2] bg-[#F8F9F6] px-3 py-2 text-sm font-bold text-[#292F29]">
                     {computedPct != null ? (computedPct > 0 ? `+${computedPct}%` : `${computedPct}%`) : '—'}
                   </div>
                 </div>
               </div>
 
-              <label className="block text-sm font-medium text-[#3A4256]">
+              <label className="block text-sm font-medium text-[#292F29]">
                 Ação corretiva tomada
                 <textarea
                   rows={2}
                   value={form.action_taken}
                   onChange={(e) => setForm((f) => ({ ...f, action_taken: e.target.value }))}
                   placeholder="Ajuste de ração, ventilação, inspeção sanitária..."
-                  className="mt-1 w-full rounded-xl border border-[#E3E9F5] bg-white px-3 py-2 text-sm outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
+                  className="mt-1 w-full rounded-xl border border-[#E5E8E2] bg-white px-3 py-2 text-sm outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
                 />
               </label>
 
@@ -565,7 +565,7 @@ export default function DeviationsPage() {
                 <button
                   type="button"
                   onClick={() => setModalOpen(false)}
-                  className="rounded-xl border border-[#E3E9F5] px-4 py-2.5 text-sm font-semibold text-[#6B7488] hover:bg-[#F4F7FE]"
+                  className="rounded-xl border border-[#E5E8E2] px-4 py-2.5 text-sm font-semibold text-[#737B72] hover:bg-[#EDF2E8]"
                 >
                   Cancelar
                 </button>

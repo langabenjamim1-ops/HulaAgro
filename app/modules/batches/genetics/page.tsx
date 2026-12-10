@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import Link from 'next/link'
 import PageHeader from '@/components/common/page-header'
+import { GeneticPreview } from '@/components/batches/genetic-badge'
 import { invalidateClientData } from '@/lib/client-data'
 import { birdTypeLabel, formatDate, statusClass, statusLabel } from '@/lib/batches/labels'
 
@@ -20,6 +21,9 @@ interface Genetic {
   genetic_name: string
   bird_type: string | null
   category: string | null
+  bird_image_url?: string | null
+  egg_image_url?: string | null
+  egg_type?: string | null
 }
 
 const appliesTo = (genetic: Genetic, birdType: string) =>
@@ -95,56 +99,70 @@ export default function AssociateGeneticsPage() {
       )}
 
       {!loading && genetics.length === 0 && (
-        <div className="rounded border border-[#D5DDEE] bg-white px-4 py-3 text-sm text-[#3A4256]">
+        <div className="rounded border border-[#E5E8E2] bg-white px-4 py-3 text-sm text-[#292F29]">
           Ainda não há genéticas registadas. <Link href="/modules/configuration/genetics" className="font-semibold underline">Registe ou importe o catálogo</Link> para poder associar.
         </div>
       )}
 
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <p className="text-sm text-[#3A4256]">
+        <p className="text-sm text-[#292F29]">
           {missing > 0 ? <><strong>{missing}</strong> lote(s) sem genética associada.</> : 'Todos os lotes têm genética associada.'}
         </p>
-        <label className="flex items-center gap-2 text-sm text-[#3A4256]">
+        <label className="flex items-center gap-2 text-sm text-[#292F29]">
           <input type="checkbox" checked={onlyMissing} onChange={(e) => setOnlyMissing(e.target.checked)} />
           Mostrar só os que faltam
         </label>
       </div>
 
-      <div className="overflow-hidden rounded border border-[#D5DDEE] bg-white">
+      <div className="overflow-hidden rounded border border-[#E5E8E2] bg-white">
         {loading ? (
-          <p className="px-4 py-8 text-center text-sm text-[#6B7488]">A carregar…</p>
+          <p className="px-4 py-8 text-center text-sm text-[#737B72]">A carregar…</p>
         ) : rows.length === 0 ? (
-          <p className="px-4 py-8 text-center text-sm text-[#6B7488]">Nenhum lote para mostrar.</p>
+          <p className="px-4 py-8 text-center text-sm text-[#737B72]">Nenhum lote para mostrar.</p>
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full min-w-[640px] text-sm">
-              <thead className="bg-[#F4F7FE] text-left text-xs font-bold uppercase tracking-wide text-[#6B7488]">
-                <tr><th className="px-4 py-3">Lote</th><th className="px-4 py-3">Tipo</th><th className="px-4 py-3">Entrada</th><th className="px-4 py-3">Estado</th><th className="px-4 py-3">Genética</th></tr>
+              <thead className="border-b border-[#E5E8E2] bg-[#EDF2E8]/60 text-left text-[11px] font-semibold uppercase tracking-wider text-[#737B72]">
+                <tr><th className="px-4 py-2.5">Lote</th><th className="px-4 py-2.5">Tipo</th><th className="px-4 py-2.5">Entrada</th><th className="px-4 py-2.5">Estado</th><th className="px-4 py-2.5">Genética, ave e ovo</th></tr>
               </thead>
-              <tbody>
+              <tbody className="divide-y divide-[#E5E8E2]">
                 {rows.map((batch) => {
                   const options = genetics.filter((genetic) => appliesTo(genetic, batch.bird_type))
                   const current = batch.genetics || ''
+                  const matched = genetics.find((genetic) => genetic.genetic_name === current) ?? null
                   const inList = !current || options.some((genetic) => genetic.genetic_name === current)
                   return (
-                    <tr key={batch.id} className="border-t border-[#EDF1FB] text-[#3A4256]">
-                      <td className="px-4 py-3"><Link href={`/modules/batches/${batch.id}`} className="font-semibold hover:text-[#2FB394] hover:underline">{batch.batch_code}</Link></td>
-                      <td className="px-4 py-3">{birdTypeLabel(batch.bird_type)}</td>
-                      <td className="px-4 py-3">{formatDate(batch.start_date)}</td>
-                      <td className="px-4 py-3"><span className={`rounded px-2 py-1 text-xs font-semibold ${statusClass(batch.status)}`}>{statusLabel(batch.status)}</span></td>
-                      <td className="px-4 py-3">
-                        <div className="flex items-center gap-2">
-                          <select
-                            value={current}
-                            disabled={savingId === batch.id}
-                            onChange={(e) => void associate(batch, e.target.value)}
-                            className="w-full min-w-[200px] rounded border border-[#D5DDEE] bg-white px-3 py-2 text-sm text-[#3A4256] focus:border-[#6B7488] focus:outline-none"
-                          >
-                            <option value="">Sem genética</option>
-                            {!inList && <option value={current}>{current} (fora do catálogo)</option>}
-                            {options.map((genetic) => <option key={genetic.id} value={genetic.genetic_name}>{genetic.genetic_name}</option>)}
-                          </select>
-                          <span className="w-16 text-xs text-[#2FB394]">{savingId === batch.id ? 'A guardar…' : savedId === batch.id ? 'Guardado' : ''}</span>
+                    <tr key={batch.id} className="text-[#292F29] transition-colors hover:bg-[#F8F9F6]">
+                      <td className="px-4 py-2.5"><Link href={`/modules/batches/${batch.id}`} className="font-semibold text-primary hover:underline">{batch.batch_code}</Link></td>
+                      <td className="px-4 py-2.5">{birdTypeLabel(batch.bird_type)}</td>
+                      <td className="px-4 py-2.5 tabular-nums text-[#737B72]">{formatDate(batch.start_date)}</td>
+                      <td className="px-4 py-2.5"><span className={`rounded-md px-2 py-0.5 text-xs font-semibold ${statusClass(batch.status)}`}>{statusLabel(batch.status)}</span></td>
+                      <td className="px-4 py-2.5">
+                        <div className="space-y-2">
+                          <div className="flex items-center gap-2">
+                            <select
+                              value={current}
+                              disabled={savingId === batch.id}
+                              onChange={(e) => void associate(batch, e.target.value)}
+                              className="h-9 w-full min-w-[200px] rounded-lg border border-[#E5E8E2] bg-white px-3 text-sm text-[#292F29] focus:border-primary focus:outline-none"
+                            >
+                              <option value="">Sem genética</option>
+                              {!inList && <option value={current}>{current} (fora do catálogo)</option>}
+                              {options.map((genetic) => <option key={genetic.id} value={genetic.genetic_name}>{genetic.genetic_name}</option>)}
+                            </select>
+                            <span className="w-16 text-xs text-[#34472D]">{savingId === batch.id ? 'A guardar…' : savedId === batch.id ? 'Guardado' : ''}</span>
+                          </div>
+                          {current && (
+                            <GeneticPreview
+                              name={current}
+                              birdType={matched?.bird_type ?? batch.bird_type}
+                              category={matched?.category}
+                              birdImageUrl={matched?.bird_image_url}
+                              eggImageUrl={matched?.egg_image_url}
+                              eggType={matched?.egg_type}
+                              compact
+                            />
+                          )}
                         </div>
                       </td>
                     </tr>

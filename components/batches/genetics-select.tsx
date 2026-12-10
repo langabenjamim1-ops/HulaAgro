@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import Link from 'next/link'
 import { FormField } from '@/components/crud/form-section'
+import { GeneticPreview } from '@/components/batches/genetic-badge'
 import { getClientJson } from '@/lib/client-data'
 
 export interface GeneticOption {
@@ -10,6 +11,9 @@ export interface GeneticOption {
   genetic_name: string
   bird_type: string | null
   category: string | null
+  bird_image_url?: string | null
+  egg_image_url?: string | null
+  egg_type?: string | null
 }
 
 interface GeneticsSelectProps {
@@ -22,7 +26,7 @@ interface GeneticsSelectProps {
 const OTHER = '__other__'
 
 const fieldClass =
-  'px-3 py-2 text-xs sm:text-sm border border-[#D5DDEE] rounded bg-white text-[#3A4256] placeholder-[#9AA4BA] focus:outline-none focus:border-[#6B7488]'
+  'px-3 py-2 text-xs sm:text-sm border border-[#E5E8E2] rounded bg-white text-[#292F29] placeholder-[#929A90] focus:outline-none focus:border-[#A8B69B]'
 
 function appliesTo(option: GeneticOption, birdType: string) {
   return !birdType || birdType === 'breeders' || !option.bird_type || option.bird_type === birdType
@@ -66,6 +70,10 @@ export default function GeneticsSelect({ value, birdType, onChange, label = 'Gen
   }, [birdType, loaded])
 
   const isOther = other || (loaded && !!value && !inAll)
+  const selectedOption = useMemo(
+    () => options.find((option) => option.genetic_name === value) ?? null,
+    [options, value],
+  )
 
   const groups = useMemo(() => {
     const map = new Map<string, GeneticOption[]>()
@@ -102,6 +110,19 @@ export default function GeneticsSelect({ value, birdType, onChange, label = 'Gen
         ))}
         <option value={OTHER}>Outra (escrever)</option>
       </select>
+      {!isOther && selectedOption && (
+        <div className="mt-2 rounded-lg border border-[#E5E8E2] bg-[#F8F9F6] p-2.5">
+          <GeneticPreview
+            name={selectedOption.genetic_name}
+            birdType={selectedOption.bird_type}
+            category={selectedOption.category}
+            birdImageUrl={selectedOption.bird_image_url}
+            eggImageUrl={selectedOption.egg_image_url}
+            eggType={selectedOption.egg_type}
+            compact
+          />
+        </div>
+      )}
       {isOther && (
         <input
           type="text"
@@ -114,7 +135,7 @@ export default function GeneticsSelect({ value, birdType, onChange, label = 'Gen
       )}
       {loadError && <p className="mt-1 text-xs text-red-600">{loadError}</p>}
       {loaded && !loadError && options.length === 0 && (
-        <p className="mt-1 text-xs text-[#6B7488]">
+        <p className="mt-1 text-xs text-[#737B72]">
           Ainda não há genéticas registadas. <Link href="/modules/configuration/genetics" className="font-semibold underline">Registar genéticas</Link>
         </p>
       )}

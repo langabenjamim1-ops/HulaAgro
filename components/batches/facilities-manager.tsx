@@ -11,8 +11,8 @@ type Facility = {
 const TYPES = ['Galpão de postura', 'Galpão de corte', 'Pinteiro', 'Armazém', 'Outro']
 const STATUS_LABELS: Record<string, string> = { active: 'Ativo', maintenance: 'Em manutenção', inactive: 'Inativo' }
 const empty = { name: '', facility_type: '', capacity: '', status: 'active', last_maintenance: '', notes: '' }
-const input = 'w-full rounded-lg border border-[#E3E9F5] bg-white px-3 py-2.5 text-sm'
-const label = 'space-y-1 text-sm font-medium text-[#5F5E73]'
+const input = 'w-full rounded-lg border border-[#E5E8E2] bg-white px-3 py-2.5 text-sm'
+const label = 'space-y-1 text-sm font-medium text-[#737B72]'
 
 async function readJson(response: Response) {
   return response.json().catch(() => ({})) as Promise<Record<string, unknown>>
@@ -88,16 +88,16 @@ export function FacilitiesManager() {
   }
 
   return <div className="space-y-5 pb-8">
-    <section className="flex flex-col justify-between gap-4 border-b border-[#E3E9F5] pb-4 sm:flex-row sm:items-center">
-      <div><div className="flex items-center gap-2 text-[#53602E]"><Building2 className="h-4 w-4" /><span className="text-xs font-bold uppercase tracking-wide">Instalações</span></div><h1 className="mt-1 text-2xl font-bold text-[#3A4256]">Galpões e instalações</h1><p className="mt-1 text-sm leading-6 text-[#6B7488]">Registe os galpões da sua quinta, a capacidade e quantas aves cada um tem.</p></div>
+    <section className="flex flex-col justify-between gap-4 border-b border-[#E5E8E2] pb-4 sm:flex-row sm:items-center">
+      <div><div className="flex items-center gap-2 text-[#53602E]"><Building2 className="h-4 w-4" /><span className="text-xs font-bold uppercase tracking-wide">Instalações</span></div><h1 className="mt-1 text-2xl font-bold text-[#292F29]">Galpões e instalações</h1><p className="mt-1 text-sm leading-6 text-[#737B72]">Registe os galpões da sua quinta, a capacidade e quantas aves cada um tem.</p></div>
       <button onClick={open ? () => setOpen(false) : openNew} className="inline-flex w-full items-center justify-center gap-2 whitespace-nowrap rounded-lg bg-green-500 px-4 py-2.5 text-sm font-semibold text-white hover:bg-green-600 sm:w-auto">{open ? <X className="h-4 w-4" /> : <Plus className="h-4 w-4" />}{open ? 'Fechar' : 'Novo galpão'}</button>
     </section>
 
     {error && <p role="alert" className="rounded-lg bg-amber-50 p-3 text-sm text-amber-900">{error}</p>}
     {notice && <p role="status" className="rounded-lg bg-green-50 p-3 text-sm text-green-800">{notice}</p>}
 
-    {open && <section className="rounded-xl border border-[#E3E9F5] bg-white p-5 shadow-sm">
-      <h2 className="mb-4 font-bold text-[#3A4256]">{editingId ? 'Editar galpão' : 'Novo galpão'}</h2>
+    {open && <section className="rounded-xl border border-[#E5E8E2] bg-white p-5 shadow-sm">
+      <h2 className="mb-4 font-bold text-[#292F29]">{editingId ? 'Editar galpão' : 'Novo galpão'}</h2>
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
         <label className={label}>Nome<input type="text" placeholder="Ex: Galpão 1" value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} className={input} /></label>
         <label className={label}>Tipo<select value={form.facility_type} onChange={(e) => setForm({ ...form, facility_type: e.target.value })} className={input}><option value="">Seleciona</option>{TYPES.map((type) => <option key={type} value={type}>{type}</option>)}{form.facility_type && !TYPES.includes(form.facility_type) && <option value={form.facility_type}>{form.facility_type}</option>}</select></label>
@@ -106,12 +106,12 @@ export function FacilitiesManager() {
         <label className={label}>Última manutenção<input type="date" value={form.last_maintenance} onChange={(e) => setForm({ ...form, last_maintenance: e.target.value })} className={input} /></label>
         <label className={label}>Observações<input type="text" value={form.notes} onChange={(e) => setForm({ ...form, notes: e.target.value })} className={input} /></label>
       </div>
-      <div className="mt-4 flex justify-end"><button disabled={saving} onClick={() => void save()} className="inline-flex items-center gap-2 rounded-lg bg-[#2FB394] px-4 py-2.5 text-sm font-semibold text-white hover:bg-brand-hover disabled:opacity-50">{saving && <LoaderCircle className="h-4 w-4 animate-spin" />}{editingId ? 'Guardar alterações' : 'Guardar galpão'}</button></div>
+      <div className="mt-4 flex justify-end"><button disabled={saving} onClick={() => void save()} className="inline-flex items-center gap-2 rounded-lg bg-[#34472D] px-4 py-2.5 text-sm font-semibold text-white hover:bg-brand-hover disabled:opacity-50">{saving && <LoaderCircle className="h-4 w-4 animate-spin" />}{editingId ? 'Guardar alterações' : 'Guardar galpão'}</button></div>
     </section>}
 
-    <section className="overflow-hidden rounded-xl border border-[#E3E9F5] bg-white shadow-sm">
-      <div className="border-b border-[#EDF1FB] px-5 py-4"><h2 className="font-bold text-[#3A4256]">Os meus galpões</h2></div>
-      {loading ? <p className="p-6 text-sm text-[#6B7488]">A carregar…</p> : rows.length === 0 ? <p className="p-8 text-center text-sm text-[#6B7488]">Ainda não existem galpões. Carregue em «Novo galpão» para criar o primeiro.</p> : <div className="overflow-x-auto"><table className="w-full text-sm"><thead className="bg-[#F4F7FE] text-left text-xs uppercase text-[#6B7488]"><tr><th className="px-4 py-3">Galpão</th><th className="px-4 py-3">Tipo</th><th className="px-4 py-3">Ocupação</th><th className="px-4 py-3">Lotes ativos</th><th className="px-4 py-3">Estado</th><th className="px-4 py-3" /></tr></thead><tbody>{rows.map((row) => <tr key={row.id} className="border-t border-[#EDF1FB]"><td className="px-4 py-3 font-medium text-[#3A4256]">{row.name}</td><td className="px-4 py-3">{row.facility_type || '—'}</td><td className="px-4 py-3">{row.occupied.toLocaleString('pt-MZ')}{row.capacity ? ` / ${row.capacity.toLocaleString('pt-MZ')}` : ''} aves</td><td className="px-4 py-3">{row.active_batches}</td><td className="px-4 py-3">{STATUS_LABELS[row.status ?? ''] ?? row.status ?? '—'}</td><td className="whitespace-nowrap px-4 py-3 text-right"><button aria-label="Editar galpão" onClick={() => openEdit(row)} className="mr-3 text-[#9AA4BA] hover:text-[#3A4256]"><Pencil className="h-4 w-4" /></button><button aria-label="Apagar galpão" onClick={() => void remove(row)} className="text-[#9AA4BA] hover:text-red-600"><Trash2 className="h-4 w-4" /></button></td></tr>)}</tbody></table></div>}
+    <section className="overflow-hidden rounded-xl border border-[#E5E8E2] bg-white shadow-sm">
+      <div className="border-b border-[#E5E8E2] px-5 py-4"><h2 className="font-bold text-[#292F29]">Os meus galpões</h2></div>
+      {loading ? <p className="p-6 text-sm text-[#737B72]">A carregar…</p> : rows.length === 0 ? <p className="p-8 text-center text-sm text-[#737B72]">Ainda não existem galpões. Carregue em «Novo galpão» para criar o primeiro.</p> : <div className="overflow-x-auto"><table className="w-full text-sm"><thead className="bg-[#F8F9F6] text-left text-xs uppercase text-[#737B72]"><tr><th className="px-4 py-3">Galpão</th><th className="px-4 py-3">Tipo</th><th className="px-4 py-3">Ocupação</th><th className="px-4 py-3">Lotes ativos</th><th className="px-4 py-3">Estado</th><th className="px-4 py-3" /></tr></thead><tbody>{rows.map((row) => <tr key={row.id} className="border-t border-[#E5E8E2]"><td className="px-4 py-3 font-medium text-[#292F29]">{row.name}</td><td className="px-4 py-3">{row.facility_type || '—'}</td><td className="px-4 py-3">{row.occupied.toLocaleString('pt-MZ')}{row.capacity ? ` / ${row.capacity.toLocaleString('pt-MZ')}` : ''} aves</td><td className="px-4 py-3">{row.active_batches}</td><td className="px-4 py-3">{STATUS_LABELS[row.status ?? ''] ?? row.status ?? '—'}</td><td className="whitespace-nowrap px-4 py-3 text-right"><button aria-label="Editar galpão" onClick={() => openEdit(row)} className="mr-3 text-[#737B72] hover:text-[#292F29]"><Pencil className="h-4 w-4" /></button><button aria-label="Apagar galpão" onClick={() => void remove(row)} className="text-[#737B72] hover:text-red-600"><Trash2 className="h-4 w-4" /></button></td></tr>)}</tbody></table></div>}
     </section>
   </div>
 }

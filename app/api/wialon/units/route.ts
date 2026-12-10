@@ -2,7 +2,8 @@ import { NextRequest, NextResponse } from 'next/server'
 import { getAuthenticatedFarmContext } from '@/lib/ai/farm-data'
 import { getAdmin } from '@/lib/batches/server'
 import { resolveFarmWialonAccount } from '@/lib/environment/wialon-farm'
-import { getWialonFleetData, getWialonUnits } from '@/lib/wialon'
+import { getWialonUnits } from '@/lib/wialon'
+import { fleetCredentials, getEnvironmentUnitIds, getFarmFleet } from '@/lib/wialon-farm-fleet'
 
 export const dynamic = 'force-dynamic'
 
@@ -22,10 +23,11 @@ export async function GET(request: NextRequest) {
       )
     }
 
-    const creds = { token: resolved.token, host: resolved.host }
+    const admin = getAdmin()
     const fullFleet = request.nextUrl.searchParams.get('full') === '1'
-    const fleet = fullFleet ? await getWialonFleetData(request.nextUrl.searchParams.get('refresh') === '1', creds) : null
-    const units = fleet?.units ?? await getWialonUnits(undefined, creds)
+    const fleet = fullFleet ? await getFarmFleet(admin, farmId, resolved, request.nextUrl.searchParams.get('refresh') === '1') : null
+    const excluded = fleet ? new Set<number>() : await getEnvironmentUnitIds(admin, farmId, resolved)
+    const units = fleet?.units ?? (await getWialonUnits(undefined, fleetCredentials(resolved))).filter((unit) => !excluded.has(unit.id))
 
     return NextResponse.json({
       ok: true,

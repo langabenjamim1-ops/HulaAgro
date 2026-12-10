@@ -272,22 +272,22 @@ export default function LossesPage() {
       </div>
 
       {/* Navegação entre áreas de Custos */}
-      <div className="flex flex-wrap items-center gap-2 rounded-2xl border border-[#E3E9F5] bg-white px-4 py-3 text-xs">
-        <span className="font-semibold text-[#6B7488]">Áreas de Custos:</span>
-        <Link href="/modules/costs" className="inline-flex items-center gap-1.5 rounded-lg bg-[#F4F7FE] px-2.5 py-1.5 font-medium text-[#3A4256] hover:bg-[#E3E9F5]">
-          <Layers className="h-3.5 w-3.5 text-[#2FB394]" />
+      <div className="flex flex-wrap items-center gap-2 rounded-2xl border border-[#E5E8E2] bg-white px-4 py-3 text-xs">
+        <span className="font-semibold text-[#737B72]">Áreas de Custos:</span>
+        <Link href="/modules/costs" className="inline-flex items-center gap-1.5 rounded-lg bg-[#F8F9F6] px-2.5 py-1.5 font-medium text-[#292F29] hover:bg-[#EDF2E8]">
+          <Layers className="h-3.5 w-3.5 text-[#34472D]" />
           Todos
         </Link>
-        <Link href="/modules/costs/feed" className="inline-flex items-center gap-1.5 rounded-lg bg-[#F4F7FE] px-2.5 py-1.5 font-medium text-[#3A4256] hover:bg-[#E3E9F5]">
-          <Wheat className="h-3.5 w-3.5 text-[#2FB394]" />
+        <Link href="/modules/costs/feed" className="inline-flex items-center gap-1.5 rounded-lg bg-[#F8F9F6] px-2.5 py-1.5 font-medium text-[#292F29] hover:bg-[#EDF2E8]">
+          <Wheat className="h-3.5 w-3.5 text-[#34472D]" />
           Ração
         </Link>
-        <Link href="/modules/costs/health" className="inline-flex items-center gap-1.5 rounded-lg bg-[#F4F7FE] px-2.5 py-1.5 font-medium text-[#3A4256] hover:bg-[#E3E9F5]">
-          <HeartPulse className="h-3.5 w-3.5 text-[#2FB394]" />
+        <Link href="/modules/costs/health" className="inline-flex items-center gap-1.5 rounded-lg bg-[#F8F9F6] px-2.5 py-1.5 font-medium text-[#292F29] hover:bg-[#EDF2E8]">
+          <HeartPulse className="h-3.5 w-3.5 text-[#34472D]" />
           Saúde
         </Link>
-        <Link href="/modules/costs/operational" className="inline-flex items-center gap-1.5 rounded-lg bg-[#F4F7FE] px-2.5 py-1.5 font-medium text-[#3A4256] hover:bg-[#E3E9F5]">
-          <Wrench className="h-3.5 w-3.5 text-[#2FB394]" />
+        <Link href="/modules/costs/operational" className="inline-flex items-center gap-1.5 rounded-lg bg-[#F8F9F6] px-2.5 py-1.5 font-medium text-[#292F29] hover:bg-[#EDF2E8]">
+          <Wrench className="h-3.5 w-3.5 text-[#34472D]" />
           Operacionais
         </Link>
         <span className="inline-flex items-center gap-1.5 rounded-lg bg-primary px-2.5 py-1.5 font-medium text-white">
@@ -299,52 +299,52 @@ export default function LossesPage() {
       {/* KPIs */}
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         <div className="rounded-[20px] bg-white p-4 shadow-card">
-          <div className="flex items-center justify-between text-xs font-semibold text-[#6B7488]">
+          <div className="flex items-center justify-between text-xs font-semibold text-[#737B72]">
             <span>Total de baixas</span>
             <Skull className="h-4 w-4 text-red-600" />
           </div>
           <p className="mt-2 text-2xl font-bold text-red-600">{stats.totalBirds.toLocaleString('pt-MZ')} aves</p>
         </div>
         <div className="rounded-[20px] bg-white p-4 shadow-card">
-          <div className="flex items-center justify-between text-xs font-semibold text-[#6B7488]">
+          <div className="flex items-center justify-between text-xs font-semibold text-[#737B72]">
             <span>Mortalidade</span>
             <Activity className="h-4 w-4 text-red-600" />
           </div>
-          <p className="mt-2 text-2xl font-bold text-[#3A4256]">{stats.mortalityBirds.toLocaleString('pt-MZ')} aves</p>
+          <p className="mt-2 text-2xl font-bold text-[#292F29]">{stats.mortalityBirds.toLocaleString('pt-MZ')} aves</p>
         </div>
         <div className="rounded-[20px] bg-white p-4 shadow-card">
-          <div className="flex items-center justify-between text-xs font-semibold text-[#6B7488]">
+          <div className="flex items-center justify-between text-xs font-semibold text-[#737B72]">
             <span>Descarte</span>
             <Activity className="h-4 w-4 text-amber-600" />
           </div>
           <p className="mt-2 text-2xl font-bold text-amber-700">{stats.culledBirds.toLocaleString('pt-MZ')} aves</p>
         </div>
         <div className="rounded-[20px] bg-white p-4 shadow-card">
-          <div className="flex items-center justify-between text-xs font-semibold text-[#6B7488]">
+          <div className="flex items-center justify-between text-xs font-semibold text-[#737B72]">
             <span>Prejuízo direto est.</span>
-            <Wallet className="h-4 w-4 text-[#2FB394]" />
+            <Wallet className="h-4 w-4 text-[#34472D]" />
           </div>
-          <p className="mt-2 truncate text-xl font-bold text-[#3A4256]">{formatMoney(stats.estimatedLoss)}</p>
+          <p className="mt-2 truncate text-xl font-bold text-[#292F29]">{formatMoney(stats.estimatedLoss)}</p>
         </div>
       </div>
 
       {/* Filtros */}
       <div className="grid grid-cols-1 gap-3 rounded-[20px] bg-white p-4 shadow-card md:grid-cols-2 lg:grid-cols-5">
         <div className="relative lg:col-span-2">
-          <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#6B7488]" />
+          <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#737B72]" />
           <input
             type="text"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Pesquisar lote, causa ou observações..."
-            className="w-full rounded-xl border border-[#E3E9F5] bg-white py-2 pl-9 pr-3 text-sm text-[#3A4256] outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
+            className="w-full rounded-xl border border-[#E5E8E2] bg-white py-2 pl-9 pr-3 text-sm text-[#292F29] outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
           />
         </div>
         <select
           value={typeFilter}
           onChange={(e) => setTypeFilter(e.target.value as 'all' | LossType)}
           aria-label="Filtrar por tipo de perda"
-          className="w-full rounded-xl border border-[#E3E9F5] bg-white px-3 py-2 text-sm text-[#3A4256] outline-none focus:border-primary"
+          className="w-full rounded-xl border border-[#E5E8E2] bg-white px-3 py-2 text-sm text-[#292F29] outline-none focus:border-primary"
         >
           <option value="all">Todos os tipos</option>
           <option value="mortality">Mortalidade</option>
@@ -354,7 +354,7 @@ export default function LossesPage() {
           value={batchFilter}
           onChange={(e) => setBatchFilter(e.target.value)}
           aria-label="Filtrar por lote"
-          className="w-full rounded-xl border border-[#E3E9F5] bg-white px-3 py-2 text-sm text-[#3A4256] outline-none focus:border-primary"
+          className="w-full rounded-xl border border-[#E5E8E2] bg-white px-3 py-2 text-sm text-[#292F29] outline-none focus:border-primary"
         >
           <option value="all">Todos os lotes</option>
           {batches.map((b) => (
@@ -369,14 +369,14 @@ export default function LossesPage() {
             value={dateStart}
             onChange={(e) => setDateStart(e.target.value)}
             aria-label="Data inicial"
-            className="w-full rounded-xl border border-[#E3E9F5] bg-white px-2.5 py-2 text-xs text-[#3A4256] outline-none focus:border-primary"
+            className="w-full rounded-xl border border-[#E5E8E2] bg-white px-2.5 py-2 text-xs text-[#292F29] outline-none focus:border-primary"
           />
           <input
             type="date"
             value={dateEnd}
             onChange={(e) => setDateEnd(e.target.value)}
             aria-label="Data final"
-            className="w-full rounded-xl border border-[#E3E9F5] bg-white px-2.5 py-2 text-xs text-[#3A4256] outline-none focus:border-primary"
+            className="w-full rounded-xl border border-[#E5E8E2] bg-white px-2.5 py-2 text-xs text-[#292F29] outline-none focus:border-primary"
           />
         </div>
       </div>
@@ -389,13 +389,13 @@ export default function LossesPage() {
 
       {loading ? (
         <div className="rounded-[20px] bg-white p-10 text-center shadow-card">
-          <div className="mx-auto mb-3 h-6 w-6 animate-spin rounded-full border-2 border-[#E3E9F5] border-t-[#2FB394]" />
-          <p className="text-sm text-[#6B7488]">A carregar perdas e mortalidade…</p>
+          <div className="mx-auto mb-3 h-6 w-6 animate-spin rounded-full border-2 border-[#E5E8E2] border-t-[#34472D]" />
+          <p className="text-sm text-[#737B72]">A carregar perdas e mortalidade…</p>
         </div>
       ) : filteredRecords.length === 0 ? (
-        <div className="rounded-[20px] border border-dashed border-[#E3E9F5] bg-white px-6 py-12 text-center shadow-sm">
-          <p className="font-semibold text-[#2FB394]">Sem perdas registadas</p>
-          <p className="mt-1 text-sm text-[#6B7488]">
+        <div className="rounded-[20px] border border-dashed border-[#E5E8E2] bg-white px-6 py-12 text-center shadow-sm">
+          <p className="font-semibold text-[#34472D]">Sem perdas registadas</p>
+          <p className="mt-1 text-sm text-[#737B72]">
             Os registos de mortalidade e descarte dos lotes (incluindo os lançados no manejo diário) aparecem aqui.
           </p>
         </div>
@@ -403,34 +403,34 @@ export default function LossesPage() {
         <div className="w-full overflow-hidden rounded-[20px] bg-white shadow-card">
           <div className="w-full overflow-x-auto">
             <table className="w-full min-w-[680px] font-sans text-sm">
-              <thead className="border-b border-[#E3E9F5] bg-[#EDF1FB]">
+              <thead className="border-b border-[#E5E8E2] bg-[#EDF2E8]">
                 <tr>
-                  <th className="px-5 py-3.5 text-left text-xs font-bold uppercase tracking-wide text-[#6B7488]">Data</th>
-                  <th className="px-5 py-3.5 text-left text-xs font-bold uppercase tracking-wide text-[#6B7488]">Lote</th>
-                  <th className="px-5 py-3.5 text-left text-xs font-bold uppercase tracking-wide text-[#6B7488]">Tipo</th>
-                  <th className="px-5 py-3.5 text-left text-xs font-bold uppercase tracking-wide text-[#6B7488]">Quantidade</th>
-                  <th className="px-5 py-3.5 text-left text-xs font-bold uppercase tracking-wide text-[#6B7488]">Causa</th>
-                  <th className="px-5 py-3.5 text-left text-xs font-bold uppercase tracking-wide text-[#6B7488]">Prejuízo est.</th>
-                  <th className="px-5 py-3.5 text-center text-xs font-bold uppercase tracking-wide text-[#6B7488]">Ações</th>
+                  <th className="px-5 py-3.5 text-left text-xs font-bold uppercase tracking-wide text-[#737B72]">Data</th>
+                  <th className="px-5 py-3.5 text-left text-xs font-bold uppercase tracking-wide text-[#737B72]">Lote</th>
+                  <th className="px-5 py-3.5 text-left text-xs font-bold uppercase tracking-wide text-[#737B72]">Tipo</th>
+                  <th className="px-5 py-3.5 text-left text-xs font-bold uppercase tracking-wide text-[#737B72]">Quantidade</th>
+                  <th className="px-5 py-3.5 text-left text-xs font-bold uppercase tracking-wide text-[#737B72]">Causa</th>
+                  <th className="px-5 py-3.5 text-left text-xs font-bold uppercase tracking-wide text-[#737B72]">Prejuízo est.</th>
+                  <th className="px-5 py-3.5 text-center text-xs font-bold uppercase tracking-wide text-[#737B72]">Ações</th>
                 </tr>
               </thead>
               <tbody>
                 {filteredRecords.map((row) => {
                   const meta = LOSS_META[row.loss_type] || LOSS_META.mortality
                   return (
-                    <tr key={row.id} className="border-b border-[#EDF1FB] transition-colors last:border-0 hover:bg-[#F4F7FE]">
-                      <td className="px-5 py-3.5 text-[#3A4256]">
+                    <tr key={row.id} className="border-b border-[#E5E8E2] transition-colors last:border-0 hover:bg-[#EDF2E8]">
+                      <td className="px-5 py-3.5 text-[#292F29]">
                         {row.loss_date ? new Date(`${row.loss_date.slice(0, 10)}T00:00:00`).toLocaleDateString('pt-MZ') : '—'}
                       </td>
-                      <td className="px-5 py-3.5 font-semibold text-[#3A4256]">{row.batch_code || 'Lote'}</td>
+                      <td className="px-5 py-3.5 font-semibold text-[#292F29]">{row.batch_code || 'Lote'}</td>
                       <td className="px-5 py-3.5">
                         <span className={`inline-flex rounded-full border px-2.5 py-0.5 text-xs font-semibold ${meta.badgeClass}`}>
                           {meta.label}
                         </span>
                       </td>
                       <td className="px-5 py-3.5 font-semibold text-red-600">{row.quantity} aves</td>
-                      <td className="px-5 py-3.5 text-[#3A4256]">{row.cause || row.notes || '—'}</td>
-                      <td className="px-5 py-3.5 font-medium text-[#3A4256]">
+                      <td className="px-5 py-3.5 text-[#292F29]">{row.cause || row.notes || '—'}</td>
+                      <td className="px-5 py-3.5 font-medium text-[#292F29]">
                         {row.estimated_loss_value ? formatMoney(row.estimated_loss_value) : '—'}
                       </td>
                       <td className="px-3 py-2.5">
@@ -438,7 +438,7 @@ export default function LossesPage() {
                           <Link
                             href={`/modules/batches/${row.batch_id}`}
                             title="Ver lote"
-                            className="rounded-lg p-2 text-[#2FB394] hover:bg-[#E3F5F0]"
+                            className="rounded-lg p-2 text-[#34472D] hover:bg-[#EDF2E8]"
                           >
                             <ExternalLink className="h-4 w-4" />
                           </Link>
@@ -467,7 +467,7 @@ export default function LossesPage() {
             type="button"
             onClick={() => void fetchRecords(records.length, true)}
             disabled={loadingMore}
-            className="rounded-xl border border-[#E3E9F5] bg-white px-5 py-2 text-sm font-semibold text-[#5F5E73] hover:bg-[#F4F7FE] disabled:opacity-60"
+            className="rounded-xl border border-[#E5E8E2] bg-white px-5 py-2 text-sm font-semibold text-[#737B72] hover:bg-[#EDF2E8] disabled:opacity-60"
           >
             {loadingMore ? 'A carregar…' : 'Carregar registos anteriores'}
           </button>
@@ -478,10 +478,10 @@ export default function LossesPage() {
       {modalOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4 backdrop-blur-[1px]">
           <div className="max-h-[92vh] w-full max-w-lg overflow-y-auto rounded-[20px] bg-white p-6 shadow-xl">
-            <div className="flex items-start justify-between gap-3 border-b border-[#EDF1FB] pb-4">
+            <div className="flex items-start justify-between gap-3 border-b border-[#E5E8E2] pb-4">
               <div>
-                <h2 className="text-lg font-bold text-[#3A4256]">Registar perda / mortalidade</h2>
-                <p className="mt-0.5 text-xs text-[#6B7488]">
+                <h2 className="text-lg font-bold text-[#292F29]">Registar perda / mortalidade</h2>
+                <p className="mt-0.5 text-xs text-[#737B72]">
                   A baixa será descontada automaticamente das aves vivas do lote selecionado.
                 </p>
               </div>
@@ -489,7 +489,7 @@ export default function LossesPage() {
                 type="button"
                 onClick={() => setModalOpen(false)}
                 aria-label="Fechar janela"
-                className="rounded-lg p-1.5 text-[#6B7488] hover:bg-[#F4F7FE]"
+                className="rounded-lg p-1.5 text-[#737B72] hover:bg-[#EDF2E8]"
               >
                 <X className="h-5 w-5" />
               </button>
@@ -497,13 +497,13 @@ export default function LossesPage() {
 
             <form onSubmit={handleSubmit} className="mt-5 space-y-4">
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                <label className="block text-sm font-medium text-[#3A4256]">
+                <label className="block text-sm font-medium text-[#292F29]">
                   Lote afetado
                   <select
                     required
                     value={form.batch_id}
                     onChange={(e) => setForm((f) => ({ ...f, batch_id: e.target.value }))}
-                    className="mt-1 w-full rounded-xl border border-[#E3E9F5] bg-white px-3 py-2 text-sm outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
+                    className="mt-1 w-full rounded-xl border border-[#E5E8E2] bg-white px-3 py-2 text-sm outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
                   >
                     <option value="">Selecione o lote…</option>
                     {batches.map((b) => (
@@ -515,32 +515,32 @@ export default function LossesPage() {
                   </select>
                 </label>
 
-                <label className="block text-sm font-medium text-[#3A4256]">
+                <label className="block text-sm font-medium text-[#292F29]">
                   Data da perda
                   <input
                     type="date"
                     required
                     value={form.loss_date}
                     onChange={(e) => setForm((f) => ({ ...f, loss_date: e.target.value }))}
-                    className="mt-1 w-full rounded-xl border border-[#E3E9F5] bg-white px-3 py-2 text-sm outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
+                    className="mt-1 w-full rounded-xl border border-[#E5E8E2] bg-white px-3 py-2 text-sm outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
                   />
                 </label>
               </div>
 
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                <label className="block text-sm font-medium text-[#3A4256]">
+                <label className="block text-sm font-medium text-[#292F29]">
                   Tipo de perda
                   <select
                     value={form.loss_type}
                     onChange={(e) => setForm((f) => ({ ...f, loss_type: e.target.value as LossType }))}
-                    className="mt-1 w-full rounded-xl border border-[#E3E9F5] bg-white px-3 py-2 text-sm outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
+                    className="mt-1 w-full rounded-xl border border-[#E5E8E2] bg-white px-3 py-2 text-sm outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
                   >
                     <option value="mortality">Mortalidade</option>
                     <option value="culled">Descarte</option>
                   </select>
                 </label>
 
-                <label className="block text-sm font-medium text-[#3A4256]">
+                <label className="block text-sm font-medium text-[#292F29]">
                   Quantidade (aves)
                   <input
                     type="number"
@@ -549,12 +549,12 @@ export default function LossesPage() {
                     required
                     value={form.quantity}
                     onChange={(e) => setForm((f) => ({ ...f, quantity: e.target.value }))}
-                    className="mt-1 w-full rounded-xl border border-[#E3E9F5] bg-white px-3 py-2 text-sm outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
+                    className="mt-1 w-full rounded-xl border border-[#E5E8E2] bg-white px-3 py-2 text-sm outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
                   />
                 </label>
               </div>
 
-              <label className="block text-sm font-medium text-[#3A4256]">
+              <label className="block text-sm font-medium text-[#292F29]">
                 Causa provável
                 <input
                   type="text"
@@ -562,7 +562,7 @@ export default function LossesPage() {
                   value={form.cause}
                   onChange={(e) => setForm((f) => ({ ...f, cause: e.target.value }))}
                   placeholder="Escolha ou escreva a causa..."
-                  className="mt-1 w-full rounded-xl border border-[#E3E9F5] bg-white px-3 py-2 text-sm outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
+                  className="mt-1 w-full rounded-xl border border-[#E5E8E2] bg-white px-3 py-2 text-sm outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
                 />
                 <datalist id="loss-causes-list">
                   {COMMON_CAUSES.map((c) => (
@@ -571,14 +571,14 @@ export default function LossesPage() {
                 </datalist>
               </label>
 
-              <label className="block text-sm font-medium text-[#3A4256]">
+              <label className="block text-sm font-medium text-[#292F29]">
                 Observações
                 <textarea
                   rows={2}
                   value={form.notes}
                   onChange={(e) => setForm((f) => ({ ...f, notes: e.target.value }))}
                   placeholder="Detalhes adicionais sobre a ocorrência..."
-                  className="mt-1 w-full rounded-xl border border-[#E3E9F5] bg-white px-3 py-2 text-sm outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
+                  className="mt-1 w-full rounded-xl border border-[#E5E8E2] bg-white px-3 py-2 text-sm outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
                 />
               </label>
 
@@ -592,7 +592,7 @@ export default function LossesPage() {
                 <button
                   type="button"
                   onClick={() => setModalOpen(false)}
-                  className="rounded-xl border border-[#E3E9F5] px-4 py-2.5 text-sm font-semibold text-[#6B7488] hover:bg-[#F4F7FE]"
+                  className="rounded-xl border border-[#E5E8E2] px-4 py-2.5 text-sm font-semibold text-[#737B72] hover:bg-[#EDF2E8]"
                 >
                   Cancelar
                 </button>

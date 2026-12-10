@@ -4,6 +4,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import { getAuthenticatedFarmContext } from '@/lib/ai/farm-data'
 import { cleanText, failure, getAdmin, toInt, toNumber } from '@/lib/batches/server'
 import { SENSOR_TYPES, wialonEnvDbError } from '@/lib/environment/wialon-farm'
+import { bindFacilityGpsUnit, releaseFacilityGpsIfEmpty } from '@/lib/environment/facility-gps'
 
 function flattenSensor(row: Record<string, unknown>) {
   const facility = row.facilities as { id?: string; name?: string } | null | undefined
@@ -63,6 +64,11 @@ export async function PUT(
       return NextResponse.json({ error: 'Galpão inválido para esta exploração.' }, { status: 400 })
     }
 
+    const binding = await bindFacilityGpsUnit(admin, farmId, facilityId, wialonUnitId, wialonUnitName)
+    if (!binding.ok) {
+      return NextResponse.json({ error: binding.error }, { status: 400 })
+    }
+
     const { data, error } = await admin
       .from('facility_sensors')
       .update({
@@ -107,6 +113,13 @@ export async function DELETE(
     const { id } = await params
     const admin = getAdmin()
 
+    const { data: existing } = await admin
+      .from('facility_sensors')
+      .select('facility_id')
+      .eq('id', id)
+      .eq('farm_id', farmId)
+      .maybeSingle()
+
     const { error } = await admin
       .from('facility_sensors')
       .delete()
@@ -117,6 +130,7 @@ export async function DELETE(
       return NextResponse.json({ error: wialonEnvDbError(error) }, { status: 500 })
     }
 
+    if (existing?.facility_id) await releaseFacilityGpsIfEmpty(admin, farmId, String(existing.facility_id))
     return NextResponse.json({ success: true })
   } catch (error) {
     return failure(error, 'Falha ao remover associação do sensor.')

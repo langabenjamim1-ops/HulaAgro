@@ -1,6 +1,7 @@
 'use client'
 
 import { FormEvent, useCallback, useEffect, useMemo, useState } from 'react'
+import FacilityGpsLocations from '@/components/wialon/facility-gps-locations'
 import Link from 'next/link'
 import {
   Activity,
@@ -430,8 +431,8 @@ export default function WialonEnvironmentPanel() {
             <ChevronLeft className="h-4 w-4" />
             Voltar para Ambiência
           </Link>
-          <h1 className="text-2xl font-bold tracking-tight text-[#3A4256] sm:text-3xl">Sensores Wialon</h1>
-          <p className="mt-1 text-sm text-[#6B7488]">
+          <h1 className="text-2xl font-bold tracking-tight text-[#292F29] sm:text-3xl">Sensores Wialon</h1>
+          <p className="mt-1 text-sm text-[#737B72]">
             Configure a conta Wialon da exploração e associe o ID de cada sensor ao respetivo galpão.
           </p>
         </div>
@@ -440,9 +441,9 @@ export default function WialonEnvironmentPanel() {
           <button
             type="button"
             onClick={openAccountModal}
-            className="inline-flex items-center gap-2 rounded-xl border border-[#E3E9F5] bg-white px-4 py-2.5 text-sm font-semibold text-[#3A4256] hover:bg-[#F4F7FE]"
+            className="inline-flex items-center gap-2 rounded-xl border border-[#E5E8E2] bg-white px-4 py-2.5 text-sm font-semibold text-[#292F29] hover:bg-[#EDF2E8]"
           >
-            <KeyRound className="h-4 w-4 text-[#2FB394]" />
+            <KeyRound className="h-4 w-4 text-[#34472D]" />
             Conta Wialon
           </button>
           <button
@@ -457,16 +458,16 @@ export default function WialonEnvironmentPanel() {
             type="button"
             onClick={() => void handleSyncToHistory()}
             disabled={syncing || loading}
-            className="inline-flex items-center gap-2 rounded-xl border border-[#E3E9F5] bg-white px-4 py-2.5 text-sm font-semibold text-[#3A4256] hover:bg-[#F4F7FE] disabled:opacity-60"
+            className="inline-flex items-center gap-2 rounded-xl border border-[#E5E8E2] bg-white px-4 py-2.5 text-sm font-semibold text-[#292F29] hover:bg-[#EDF2E8] disabled:opacity-60"
           >
-            <Activity className="h-4 w-4 text-[#2FB394]" />
+            <Activity className="h-4 w-4 text-[#34472D]" />
             {syncing ? 'A sincronizar…' : 'Gravar leituras agora'}
           </button>
           <button
             type="button"
             onClick={() => void refresh()}
             disabled={loading}
-            className="inline-flex items-center gap-2 rounded-xl bg-[#CDEFE7] px-4 py-2.5 text-sm font-bold text-[#3A4256] hover:bg-[#b8e8dc] disabled:opacity-60"
+            className="inline-flex items-center gap-2 rounded-xl bg-[#DCE7D4] px-4 py-2.5 text-sm font-bold text-[#292F29] hover:bg-[#b8e8dc] disabled:opacity-60"
           >
             <RefreshCw className={`h-4 w-4 ${loading ? 'animate-spin' : ''}`} />
             Atualizar
@@ -475,22 +476,22 @@ export default function WialonEnvironmentPanel() {
       </div>
 
       {/* Navegação rápida para as restantes áreas de Ambiência */}
-      <div className="flex flex-wrap items-center gap-2 rounded-2xl border border-[#E3E9F5] bg-white px-4 py-3 text-xs">
-        <span className="font-semibold text-[#6B7488]">Outras áreas de Ambiência:</span>
-        <Link href="/modules/environment/temperature" className="inline-flex items-center gap-1.5 rounded-lg bg-[#F4F7FE] px-2.5 py-1.5 font-medium text-[#3A4256] hover:bg-[#E3E9F5]">
-          <Thermometer className="h-3.5 w-3.5 text-[#2FB394]" />
+      <div className="flex flex-wrap items-center gap-2 rounded-2xl border border-[#E5E8E2] bg-white px-4 py-3 text-xs">
+        <span className="font-semibold text-[#737B72]">Outras áreas de Ambiência:</span>
+        <Link href="/modules/environment/temperature" className="inline-flex items-center gap-1.5 rounded-lg bg-[#F8F9F6] px-2.5 py-1.5 font-medium text-[#292F29] hover:bg-[#EDF2E8]">
+          <Thermometer className="h-3.5 w-3.5 text-[#34472D]" />
           Temperatura
         </Link>
-        <Link href="/modules/environment/humidity" className="inline-flex items-center gap-1.5 rounded-lg bg-[#F4F7FE] px-2.5 py-1.5 font-medium text-[#3A4256] hover:bg-[#E3E9F5]">
-          <Droplets className="h-3.5 w-3.5 text-[#2FB394]" />
+        <Link href="/modules/environment/humidity" className="inline-flex items-center gap-1.5 rounded-lg bg-[#F8F9F6] px-2.5 py-1.5 font-medium text-[#292F29] hover:bg-[#EDF2E8]">
+          <Droplets className="h-3.5 w-3.5 text-[#34472D]" />
           Humidade
         </Link>
-        <Link href="/modules/environment/ventilation" className="inline-flex items-center gap-1.5 rounded-lg bg-[#F4F7FE] px-2.5 py-1.5 font-medium text-[#3A4256] hover:bg-[#E3E9F5]">
-          <Fan className="h-3.5 w-3.5 text-[#2FB394]" />
+        <Link href="/modules/environment/ventilation" className="inline-flex items-center gap-1.5 rounded-lg bg-[#F8F9F6] px-2.5 py-1.5 font-medium text-[#292F29] hover:bg-[#EDF2E8]">
+          <Fan className="h-3.5 w-3.5 text-[#34472D]" />
           Ventilação
         </Link>
-        <Link href="/modules/environment/energy" className="inline-flex items-center gap-1.5 rounded-lg bg-[#F4F7FE] px-2.5 py-1.5 font-medium text-[#3A4256] hover:bg-[#E3E9F5]">
-          <Zap className="h-3.5 w-3.5 text-[#2FB394]" />
+        <Link href="/modules/environment/energy" className="inline-flex items-center gap-1.5 rounded-lg bg-[#F8F9F6] px-2.5 py-1.5 font-medium text-[#292F29] hover:bg-[#EDF2E8]">
+          <Zap className="h-3.5 w-3.5 text-[#34472D]" />
           Energia
         </Link>
       </div>
@@ -503,14 +504,14 @@ export default function WialonEnvironmentPanel() {
       )}
 
       {/* Estado da conta Wialon ativa */}
-      <div className="flex flex-col justify-between gap-3 rounded-[20px] border border-[#E3E9F5] bg-white p-4 shadow-card sm:flex-row sm:items-center">
+      <div className="flex flex-col justify-between gap-3 rounded-[20px] border border-[#E5E8E2] bg-white p-4 shadow-card sm:flex-row sm:items-center">
         <div className="flex items-start gap-3">
-          <span className="rounded-xl bg-[#EDF1FB] p-2.5 text-[#2FB394]">
+          <span className="rounded-xl bg-[#EDF2E8] p-2.5 text-[#34472D]">
             <KeyRound className="h-5 w-5" />
           </span>
           <div>
             <div className="flex flex-wrap items-center gap-2">
-              <p className="text-sm font-bold text-[#3A4256]">
+              <p className="text-sm font-bold text-[#292F29]">
                 {activeAccountLabel || account?.account_label || 'Conta Wialon não configurada'}
               </p>
               <span className={`rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${
@@ -527,7 +528,7 @@ export default function WialonEnvironmentPanel() {
                     : 'Sem ligação'}
               </span>
             </div>
-            <p className="mt-0.5 text-xs text-[#6B7488]">
+            <p className="mt-0.5 text-xs text-[#737B72]">
               Host: {account?.api_host || 'https://hst-api.wialon.com'}
               {account?.token_preview ? ` • Token: ${account.token_preview}` : ''}
               {updatedAt ? ` • Atualizado às ${updatedAt.toLocaleTimeString('pt-MZ')}` : ''}
@@ -539,7 +540,7 @@ export default function WialonEnvironmentPanel() {
             <button
               type="button"
               onClick={handleCopyWebhook}
-              className="rounded-xl border border-[#E3E9F5] bg-[#F4F7FE] px-3.5 py-2 text-xs font-semibold text-[#3A4256] hover:bg-[#E3E9F5]"
+              className="rounded-xl border border-[#E5E8E2] bg-[#F8F9F6] px-3.5 py-2 text-xs font-semibold text-[#292F29] hover:bg-[#EDF2E8]"
             >
               {copiedWebhook ? 'URL Webhook copiado!' : 'Copiar URL Webhook Wialon'}
             </button>
@@ -547,7 +548,7 @@ export default function WialonEnvironmentPanel() {
           <button
             type="button"
             onClick={openAccountModal}
-            className="rounded-xl border border-[#E3E9F5] px-3.5 py-2 text-xs font-semibold text-[#3A4256] hover:bg-[#F4F7FE]"
+            className="rounded-xl border border-[#E5E8E2] px-3.5 py-2 text-xs font-semibold text-[#292F29] hover:bg-[#EDF2E8]"
           >
             {account?.has_client_account ? 'Alterar conta Wialon' : 'Ligar conta do cliente'}
           </button>
@@ -563,20 +564,20 @@ export default function WialonEnvironmentPanel() {
       {/* KPIs */}
       <section className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         <div className="rounded-[20px] bg-white p-4 shadow-card">
-          <p className="text-xs font-semibold text-[#6B7488]">Unidades Wialon</p>
-          <p className="mt-2 text-2xl font-bold text-[#3A4256]">{loading ? '…' : units.length}</p>
+          <p className="text-xs font-semibold text-[#737B72]">Unidades Wialon</p>
+          <p className="mt-2 text-2xl font-bold text-[#292F29]">{loading ? '…' : units.length}</p>
         </div>
         <div className="rounded-[20px] bg-white p-4 shadow-card">
-          <p className="text-xs font-semibold text-[#6B7488]">Sensores detetados</p>
-          <p className="mt-2 text-2xl font-bold text-[#3A4256]">{loading ? '…' : allWialonRows.length}</p>
+          <p className="text-xs font-semibold text-[#737B72]">Sensores detetados</p>
+          <p className="mt-2 text-2xl font-bold text-[#292F29]">{loading ? '…' : allWialonRows.length}</p>
         </div>
         <div className="rounded-[20px] bg-white p-4 shadow-card">
-          <p className="text-xs font-semibold text-[#6B7488]">Sensores por galpão</p>
-          <p className="mt-2 text-2xl font-bold text-[#2FB394]">{mappings.length}</p>
+          <p className="text-xs font-semibold text-[#737B72]">Sensores por galpão</p>
+          <p className="mt-2 text-2xl font-bold text-[#34472D]">{mappings.length}</p>
         </div>
         <div className="rounded-[20px] bg-white p-4 shadow-card">
-          <p className="text-xs font-semibold text-[#6B7488]">Galpões monitorizados</p>
-          <p className="mt-2 text-2xl font-bold text-[#3A4256]">{monitoredFacilitiesCount}</p>
+          <p className="text-xs font-semibold text-[#737B72]">Galpões monitorizados</p>
+          <p className="mt-2 text-2xl font-bold text-[#292F29]">{monitoredFacilitiesCount}</p>
         </div>
       </section>
 
@@ -586,12 +587,14 @@ export default function WialonEnvironmentPanel() {
         </div>
       )}
 
+      <FacilityGpsLocations />
+
       {/* Secção 1: Sensores associados aos galpões */}
       <section className="space-y-3">
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <div>
-            <h2 className="text-lg font-bold text-[#3A4256]">Sensores associados aos galpões</h2>
-            <p className="text-xs text-[#6B7488]">
+            <h2 className="text-lg font-bold text-[#292F29]">Sensores associados aos galpões</h2>
+            <p className="text-xs text-[#737B72]">
               Cada galpão recebe leituras a partir do ID da unidade e do ID do sensor configurados abaixo.
             </p>
           </div>
@@ -600,7 +603,7 @@ export default function WialonEnvironmentPanel() {
               value={facilityFilter}
               onChange={(e) => setFacilityFilter(e.target.value)}
               aria-label="Filtrar por galpão"
-              className="rounded-xl border border-[#E3E9F5] bg-white px-3 py-2 text-xs font-medium text-[#3A4256] outline-none focus:border-primary"
+              className="rounded-xl border border-[#E5E8E2] bg-white px-3 py-2 text-xs font-medium text-[#292F29] outline-none focus:border-primary"
             >
               <option value="all">Todos os galpões</option>
               {facilities.map((f) => (
@@ -613,7 +616,7 @@ export default function WialonEnvironmentPanel() {
               value={typeFilter}
               onChange={(e) => setTypeFilter(e.target.value as 'all' | SensorType)}
               aria-label="Filtrar por tipo de sensor"
-              className="rounded-xl border border-[#E3E9F5] bg-white px-3 py-2 text-xs font-medium text-[#3A4256] outline-none focus:border-primary"
+              className="rounded-xl border border-[#E5E8E2] bg-white px-3 py-2 text-xs font-medium text-[#292F29] outline-none focus:border-primary"
             >
               <option value="all">Todos os tipos</option>
               {Object.entries(SENSOR_TYPE_LABELS).map(([k, label]) => (
@@ -626,10 +629,10 @@ export default function WialonEnvironmentPanel() {
         </div>
 
         {filteredMappings.length === 0 ? (
-          <div className="rounded-[20px] border border-dashed border-[#E3E9F5] bg-white p-8 text-center">
-            <Warehouse className="mx-auto h-7 w-7 text-[#9AA4BA]" />
-            <p className="mt-2 text-sm font-semibold text-[#3A4256]">Nenhum sensor associado a galpões</p>
-            <p className="mt-1 text-xs text-[#6B7488]">
+          <div className="rounded-[20px] border border-dashed border-[#E5E8E2] bg-white p-8 text-center">
+            <Warehouse className="mx-auto h-7 w-7 text-[#737B72]" />
+            <p className="mt-2 text-sm font-semibold text-[#292F29]">Nenhum sensor associado a galpões</p>
+            <p className="mt-1 text-xs text-[#737B72]">
               Clique em &ldquo;Associar sensor por ID&rdquo; ou escolha um sensor da conta Wialon abaixo para o vincular a um galpão.
             </p>
           </div>
@@ -648,17 +651,17 @@ export default function WialonEnvironmentPanel() {
                 <article
                   key={mapping.id}
                   className={`rounded-[20px] border bg-white p-5 shadow-card ${
-                    outOfRange ? 'border-red-300' : 'border-[#E3E9F5]'
+                    outOfRange ? 'border-red-300' : 'border-[#E5E8E2]'
                   }`}
                 >
                   <div className="flex items-start justify-between gap-2">
                     <div className="min-w-0">
-                      <span className="inline-flex items-center gap-1 rounded-full bg-[#EDF1FB] px-2.5 py-0.5 text-[11px] font-semibold text-[#3A4256]">
-                        <Warehouse className="h-3 w-3 text-[#2FB394]" />
+                      <span className="inline-flex items-center gap-1 rounded-full bg-[#EDF2E8] px-2.5 py-0.5 text-[11px] font-semibold text-[#292F29]">
+                        <Warehouse className="h-3 w-3 text-[#34472D]" />
                         {mapping.facility_name || 'Galpão'}
                       </span>
-                      <h3 className="mt-2 truncate font-bold text-[#3A4256]">{mapping.sensor_name}</h3>
-                      <p className="text-xs text-[#6B7488]">
+                      <h3 className="mt-2 truncate font-bold text-[#292F29]">{mapping.sensor_name}</h3>
+                      <p className="text-xs text-[#737B72]">
                         {SENSOR_TYPE_LABELS[mapping.sensor_type] || mapping.sensor_type}
                         {mapping.wialon_unit_name ? ` • ${mapping.wialon_unit_name}` : ''}
                       </p>
@@ -668,7 +671,7 @@ export default function WialonEnvironmentPanel() {
                         type="button"
                         onClick={() => openEditMappingModal(mapping)}
                         title="Editar associação"
-                        className="rounded-lg p-1.5 text-[#2FB394] hover:bg-[#E3F5F0]"
+                        className="rounded-lg p-1.5 text-[#34472D] hover:bg-[#EDF2E8]"
                       >
                         <Edit2 className="h-4 w-4" />
                       </button>
@@ -684,11 +687,11 @@ export default function WialonEnvironmentPanel() {
                   </div>
 
                   <div className="mt-4 flex items-baseline justify-between">
-                    <p className={`text-3xl font-bold ${outOfRange ? 'text-red-600' : 'text-[#3A4256]'}`}>
+                    <p className={`text-3xl font-bold ${outOfRange ? 'text-red-600' : 'text-[#292F29]'}`}>
                       {live
                         ? live.sensor.formattedValue ?? (live.sensor.value == null ? '—' : String(live.sensor.value))
                         : '—'}
-                      <span className="ml-1 text-sm font-medium text-[#6B7488]">
+                      <span className="ml-1 text-sm font-medium text-[#737B72]">
                         {live?.sensor.unit || mapping.unit_label || ''}
                       </span>
                     </p>
@@ -703,9 +706,9 @@ export default function WialonEnvironmentPanel() {
                     </span>
                   </div>
 
-                  <div className="mt-3 flex flex-wrap gap-x-3 gap-y-1 border-t border-[#F4F7FE] pt-2.5 text-[11px] text-[#6B7488]">
-                    <span>Unidade ID: <strong className="text-[#3A4256]">{mapping.wialon_unit_id}</strong></span>
-                    <span>Sensor ID: <strong className="text-[#3A4256]">{mapping.wialon_sensor_id}</strong></span>
+                  <div className="mt-3 flex flex-wrap gap-x-3 gap-y-1 border-t border-[#EDF2E8] pt-2.5 text-[11px] text-[#737B72]">
+                    <span>Unidade ID: <strong className="text-[#292F29]">{mapping.wialon_unit_id}</strong></span>
+                    <span>Sensor ID: <strong className="text-[#292F29]">{mapping.wialon_sensor_id}</strong></span>
                     {(mapping.min_threshold != null || mapping.max_threshold != null) && (
                       <span>
                         Limites: {mapping.min_threshold ?? '—'} a {mapping.max_threshold ?? '—'} {mapping.unit_label || ''}
@@ -722,21 +725,21 @@ export default function WialonEnvironmentPanel() {
       {/* Secção 2: Todos os sensores disponíveis na conta Wialon */}
       <section className="space-y-3">
         <div>
-          <h2 className="text-lg font-bold text-[#3A4256]">Sensores na conta Wialon</h2>
-          <p className="text-xs text-[#6B7488]">
+          <h2 className="text-lg font-bold text-[#292F29]">Sensores na conta Wialon</h2>
+          <p className="text-xs text-[#737B72]">
             Sensores encontrados automaticamente na conta Wialon ligada. Clique em &ldquo;Associar a galpão&rdquo; para vincular o ID ao galpão.
           </p>
         </div>
 
         {loading && allWialonRows.length === 0 ? (
-          <div className="rounded-[20px] border border-[#E3E9F5] bg-white p-10 text-center text-sm text-[#6B7488]">
+          <div className="rounded-[20px] border border-[#E5E8E2] bg-white p-10 text-center text-sm text-[#737B72]">
             A carregar sensores do Wialon…
           </div>
         ) : allWialonRows.length === 0 ? (
-          <div className="rounded-[20px] border border-dashed border-[#E3E9F5] bg-white p-10 text-center">
-            <Activity className="mx-auto h-8 w-8 text-[#9AA4BA]" />
-            <p className="mt-3 text-sm font-semibold text-[#2FB394]">Nenhum sensor encontrado na conta Wialon</p>
-            <p className="mt-1 text-xs text-[#6B7488]">
+          <div className="rounded-[20px] border border-dashed border-[#E5E8E2] bg-white p-10 text-center">
+            <Activity className="mx-auto h-8 w-8 text-[#737B72]" />
+            <p className="mt-3 text-sm font-semibold text-[#34472D]">Nenhum sensor encontrado na conta Wialon</p>
+            <p className="mt-1 text-xs text-[#737B72]">
               Verifique a conta Wialon configurada ou associe manualmente pelo ID da unidade e do sensor.
             </p>
           </div>
@@ -745,45 +748,45 @@ export default function WialonEnvironmentPanel() {
             {allWialonRows.map(({ unit, sensor }) => {
               const assigned = mappingByKey.get(`${unit.id}:${sensor.id}`)
               return (
-                <article key={`${unit.id}-${sensor.id}`} className="rounded-[20px] border border-[#E3E9F5] bg-white p-5 shadow-sm">
+                <article key={`${unit.id}-${sensor.id}`} className="rounded-[20px] border border-[#E5E8E2] bg-white p-5 shadow-sm">
                   <div className="flex items-start justify-between gap-3">
                     <div className="min-w-0">
-                      <p className="truncate text-xs font-semibold uppercase tracking-wide text-[#6B7488]">{unit.name}</p>
-                      <h3 className="mt-1 truncate font-bold text-[#3A4256]">{sensor.name}</h3>
+                      <p className="truncate text-xs font-semibold uppercase tracking-wide text-[#737B72]">{unit.name}</p>
+                      <h3 className="mt-1 truncate font-bold text-[#292F29]">{sensor.name}</h3>
                     </div>
                     <span className={`shrink-0 rounded-full px-2.5 py-1 text-[10px] font-semibold ${
-                      unit.connected ? 'bg-[#EDF1FB] text-[#2FB394]' : 'bg-slate-100 text-slate-500'
+                      unit.connected ? 'bg-[#EDF2E8] text-[#34472D]' : 'bg-slate-100 text-slate-500'
                     }`}>
                       {unit.connected ? 'Ligada' : 'Sem ligação'}
                     </span>
                   </div>
 
-                  <p className="mt-4 text-3xl font-bold text-[#3A4256]">
+                  <p className="mt-4 text-3xl font-bold text-[#292F29]">
                     {sensor.formattedValue ?? (sensor.value == null ? '—' : String(sensor.value))}
-                    <span className="ml-1 text-sm font-medium text-[#6B7488]">{sensor.unit}</span>
+                    <span className="ml-1 text-sm font-medium text-[#737B72]">{sensor.unit}</span>
                   </p>
 
-                  <div className="mt-3 flex flex-wrap gap-x-3 gap-y-1 text-[11px] text-[#6B7488]">
-                    <span>Unidade ID: <strong className="text-[#3A4256]">{unit.id}</strong></span>
-                    <span>Sensor ID: <strong className="text-[#3A4256]">{sensor.id}</strong></span>
+                  <div className="mt-3 flex flex-wrap gap-x-3 gap-y-1 text-[11px] text-[#737B72]">
+                    <span>Unidade ID: <strong className="text-[#292F29]">{unit.id}</strong></span>
+                    <span>Sensor ID: <strong className="text-[#292F29]">{sensor.id}</strong></span>
                     {sensor.parameter && <span>Parâmetro: {sensor.parameter}</span>}
                   </div>
 
-                  <div className="mt-4 flex items-center justify-between border-t border-[#F4F7FE] pt-3">
+                  <div className="mt-4 flex items-center justify-between border-t border-[#EDF2E8] pt-3">
                     {assigned ? (
                       <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2.5 py-1 text-[11px] font-semibold text-emerald-700">
                         <Warehouse className="h-3 w-3" />
                         {assigned.facility_name || 'Associado'}
                       </span>
                     ) : (
-                      <span className="text-[11px] text-[#6B7488]">Não associado</span>
+                      <span className="text-[11px] text-[#737B72]">Não associado</span>
                     )}
                     <button
                       type="button"
                       onClick={() => openAssignFromLive(unit, sensor)}
-                      className="inline-flex items-center gap-1 rounded-lg bg-[#F4F7FE] px-3 py-1.5 text-xs font-semibold text-[#3A4256] hover:bg-[#E3E9F5]"
+                      className="inline-flex items-center gap-1 rounded-lg bg-[#F8F9F6] px-3 py-1.5 text-xs font-semibold text-[#292F29] hover:bg-[#EDF2E8]"
                     >
-                      <Link2 className="h-3.5 w-3.5 text-[#2FB394]" />
+                      <Link2 className="h-3.5 w-3.5 text-[#34472D]" />
                       {assigned ? 'Editar galpão' : 'Associar a galpão'}
                     </button>
                   </div>
@@ -798,10 +801,10 @@ export default function WialonEnvironmentPanel() {
       {accountModalOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4 backdrop-blur-[1px]">
           <div className="max-h-[92vh] w-full max-w-lg overflow-y-auto rounded-[20px] bg-white p-6 shadow-xl">
-            <div className="flex items-start justify-between gap-3 border-b border-[#EDF1FB] pb-4">
+            <div className="flex items-start justify-between gap-3 border-b border-[#E5E8E2] pb-4">
               <div>
-                <h2 className="text-lg font-bold text-[#3A4256]">Conta Wialon do cliente</h2>
-                <p className="mt-0.5 text-xs text-[#6B7488]">
+                <h2 className="text-lg font-bold text-[#292F29]">Conta Wialon do cliente</h2>
+                <p className="mt-0.5 text-xs text-[#737B72]">
                   Cada exploração pode ligar a sua própria conta Wialon através do token de acesso.
                 </p>
               </div>
@@ -809,25 +812,25 @@ export default function WialonEnvironmentPanel() {
                 type="button"
                 onClick={() => setAccountModalOpen(false)}
                 aria-label="Fechar janela"
-                className="rounded-lg p-1.5 text-[#6B7488] hover:bg-[#F4F7FE]"
+                className="rounded-lg p-1.5 text-[#737B72] hover:bg-[#EDF2E8]"
               >
                 <X className="h-5 w-5" />
               </button>
             </div>
 
             <form onSubmit={handleSaveAccount} className="mt-5 space-y-4">
-              <label className="block text-sm font-medium text-[#3A4256]">
+              <label className="block text-sm font-medium text-[#292F29]">
                 Nome / Identificação da conta (opcional)
                 <input
                   type="text"
                   value={accountLabelInput}
                   onChange={(e) => setAccountLabelInput(e.target.value)}
                   placeholder="Ex: Aviário Maputo - Wialon"
-                  className="mt-1 w-full rounded-xl border border-[#E3E9F5] bg-white px-3 py-2 text-sm outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
+                  className="mt-1 w-full rounded-xl border border-[#E5E8E2] bg-white px-3 py-2 text-sm outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
                 />
               </label>
 
-              <label className="block text-sm font-medium text-[#3A4256]">
+              <label className="block text-sm font-medium text-[#292F29]">
                 Servidor / API Host Wialon
                 <input
                   type="url"
@@ -835,11 +838,11 @@ export default function WialonEnvironmentPanel() {
                   value={apiHostInput}
                   onChange={(e) => setApiHostInput(e.target.value)}
                   placeholder="https://hst-api.wialon.com"
-                  className="mt-1 w-full rounded-xl border border-[#E3E9F5] bg-white px-3 py-2 text-sm outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
+                  className="mt-1 w-full rounded-xl border border-[#E5E8E2] bg-white px-3 py-2 text-sm outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
                 />
               </label>
 
-              <label className="block text-sm font-medium text-[#3A4256]">
+              <label className="block text-sm font-medium text-[#292F29]">
                 Token Wialon {account?.has_client_account ? `(atual: ${account.token_preview})` : ''}
                 <input
                   type="password"
@@ -847,7 +850,7 @@ export default function WialonEnvironmentPanel() {
                   value={tokenInput}
                   onChange={(e) => setTokenInput(e.target.value)}
                   placeholder={account?.has_client_account ? 'Deixe vazio para manter o token atual' : 'Cole aqui o token Wialon de 72 caracteres'}
-                  className="mt-1 w-full rounded-xl border border-[#E3E9F5] bg-white px-3 py-2 text-sm outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
+                  className="mt-1 w-full rounded-xl border border-[#E5E8E2] bg-white px-3 py-2 text-sm outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
                 />
               </label>
 
@@ -875,7 +878,7 @@ export default function WialonEnvironmentPanel() {
                   <button
                     type="button"
                     onClick={() => setAccountModalOpen(false)}
-                    className="rounded-xl border border-[#E3E9F5] px-4 py-2 text-sm font-semibold text-[#6B7488] hover:bg-[#F4F7FE]"
+                    className="rounded-xl border border-[#E5E8E2] px-4 py-2 text-sm font-semibold text-[#737B72] hover:bg-[#EDF2E8]"
                   >
                     Cancelar
                   </button>
@@ -897,12 +900,12 @@ export default function WialonEnvironmentPanel() {
       {sensorModalOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4 backdrop-blur-[1px]">
           <div className="max-h-[92vh] w-full max-w-xl overflow-y-auto rounded-[20px] bg-white p-6 shadow-xl">
-            <div className="flex items-start justify-between gap-3 border-b border-[#EDF1FB] pb-4">
+            <div className="flex items-start justify-between gap-3 border-b border-[#E5E8E2] pb-4">
               <div>
-                <h2 className="text-lg font-bold text-[#3A4256]">
+                <h2 className="text-lg font-bold text-[#292F29]">
                   {editingMappingId ? 'Editar sensor do galpão' : 'Associar sensor Wialon ao galpão'}
                 </h2>
-                <p className="mt-0.5 text-xs text-[#6B7488]">
+                <p className="mt-0.5 text-xs text-[#737B72]">
                   Vincule o ID da unidade e o ID do sensor Wialon ao galpão correspondente.
                 </p>
               </div>
@@ -910,7 +913,7 @@ export default function WialonEnvironmentPanel() {
                 type="button"
                 onClick={() => setSensorModalOpen(false)}
                 aria-label="Fechar janela"
-                className="rounded-lg p-1.5 text-[#6B7488] hover:bg-[#F4F7FE]"
+                className="rounded-lg p-1.5 text-[#737B72] hover:bg-[#EDF2E8]"
               >
                 <X className="h-5 w-5" />
               </button>
@@ -918,13 +921,13 @@ export default function WialonEnvironmentPanel() {
 
             <form onSubmit={handleSaveSensor} className="mt-5 space-y-4">
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                <label className="block text-sm font-medium text-[#3A4256]">
+                <label className="block text-sm font-medium text-[#292F29]">
                   Galpão
                   <select
                     required
                     value={sensorForm.facility_id}
                     onChange={(e) => setSensorForm((f) => ({ ...f, facility_id: e.target.value }))}
-                    className="mt-1 w-full rounded-xl border border-[#E3E9F5] bg-white px-3 py-2 text-sm outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
+                    className="mt-1 w-full rounded-xl border border-[#E5E8E2] bg-white px-3 py-2 text-sm outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
                   >
                     <option value="">Selecione o galpão…</option>
                     {facilities.map((facility) => (
@@ -935,12 +938,12 @@ export default function WialonEnvironmentPanel() {
                   </select>
                 </label>
 
-                <label className="block text-sm font-medium text-[#3A4256]">
+                <label className="block text-sm font-medium text-[#292F29]">
                   Tipo de medição
                   <select
                     value={sensorForm.sensor_type}
                     onChange={(e) => setSensorForm((f) => ({ ...f, sensor_type: e.target.value as SensorType }))}
-                    className="mt-1 w-full rounded-xl border border-[#E3E9F5] bg-white px-3 py-2 text-sm outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
+                    className="mt-1 w-full rounded-xl border border-[#E5E8E2] bg-white px-3 py-2 text-sm outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
                   >
                     {Object.entries(SENSOR_TYPE_LABELS).map(([key, label]) => (
                       <option key={key} value={key}>
@@ -952,7 +955,7 @@ export default function WialonEnvironmentPanel() {
               </div>
 
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                <label className="block text-sm font-medium text-[#3A4256]">
+                <label className="block text-sm font-medium text-[#292F29]">
                   ID da Unidade Wialon
                   <input
                     type="number"
@@ -961,11 +964,11 @@ export default function WialonEnvironmentPanel() {
                     value={sensorForm.wialon_unit_id}
                     onChange={(e) => setSensorForm((f) => ({ ...f, wialon_unit_id: e.target.value }))}
                     placeholder="Ex: 28451234"
-                    className="mt-1 w-full rounded-xl border border-[#E3E9F5] bg-white px-3 py-2 text-sm outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
+                    className="mt-1 w-full rounded-xl border border-[#E5E8E2] bg-white px-3 py-2 text-sm outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
                   />
                 </label>
 
-                <label className="block text-sm font-medium text-[#3A4256]">
+                <label className="block text-sm font-medium text-[#292F29]">
                   ID do Sensor Wialon
                   <input
                     type="number"
@@ -974,13 +977,13 @@ export default function WialonEnvironmentPanel() {
                     value={sensorForm.wialon_sensor_id}
                     onChange={(e) => setSensorForm((f) => ({ ...f, wialon_sensor_id: e.target.value }))}
                     placeholder="Ex: 1"
-                    className="mt-1 w-full rounded-xl border border-[#E3E9F5] bg-white px-3 py-2 text-sm outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
+                    className="mt-1 w-full rounded-xl border border-[#E5E8E2] bg-white px-3 py-2 text-sm outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
                   />
                 </label>
               </div>
 
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                <label className="block text-sm font-medium text-[#3A4256]">
+                <label className="block text-sm font-medium text-[#292F29]">
                   Nome do sensor
                   <input
                     type="text"
@@ -988,24 +991,24 @@ export default function WialonEnvironmentPanel() {
                     value={sensorForm.sensor_name}
                     onChange={(e) => setSensorForm((f) => ({ ...f, sensor_name: e.target.value }))}
                     placeholder="Ex: Temp. Galpão 1"
-                    className="mt-1 w-full rounded-xl border border-[#E3E9F5] bg-white px-3 py-2 text-sm outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
+                    className="mt-1 w-full rounded-xl border border-[#E5E8E2] bg-white px-3 py-2 text-sm outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
                   />
                 </label>
 
-                <label className="block text-sm font-medium text-[#3A4256]">
+                <label className="block text-sm font-medium text-[#292F29]">
                   Unidade de medida
                   <input
                     type="text"
                     value={sensorForm.unit_label}
                     onChange={(e) => setSensorForm((f) => ({ ...f, unit_label: e.target.value }))}
                     placeholder="Ex: °C, %, kWh, ppm"
-                    className="mt-1 w-full rounded-xl border border-[#E3E9F5] bg-white px-3 py-2 text-sm outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
+                    className="mt-1 w-full rounded-xl border border-[#E5E8E2] bg-white px-3 py-2 text-sm outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
                   />
                 </label>
               </div>
 
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                <label className="block text-sm font-medium text-[#3A4256]">
+                <label className="block text-sm font-medium text-[#292F29]">
                   Limite mínimo (opcional)
                   <input
                     type="number"
@@ -1013,11 +1016,11 @@ export default function WialonEnvironmentPanel() {
                     value={sensorForm.min_threshold}
                     onChange={(e) => setSensorForm((f) => ({ ...f, min_threshold: e.target.value }))}
                     placeholder="Ex: 18"
-                    className="mt-1 w-full rounded-xl border border-[#E3E9F5] bg-white px-3 py-2 text-sm outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
+                    className="mt-1 w-full rounded-xl border border-[#E5E8E2] bg-white px-3 py-2 text-sm outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
                   />
                 </label>
 
-                <label className="block text-sm font-medium text-[#3A4256]">
+                <label className="block text-sm font-medium text-[#292F29]">
                   Limite máximo (opcional)
                   <input
                     type="number"
@@ -1025,19 +1028,19 @@ export default function WialonEnvironmentPanel() {
                     value={sensorForm.max_threshold}
                     onChange={(e) => setSensorForm((f) => ({ ...f, max_threshold: e.target.value }))}
                     placeholder="Ex: 32"
-                    className="mt-1 w-full rounded-xl border border-[#E3E9F5] bg-white px-3 py-2 text-sm outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
+                    className="mt-1 w-full rounded-xl border border-[#E5E8E2] bg-white px-3 py-2 text-sm outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
                   />
                 </label>
               </div>
 
-              <label className="block text-sm font-medium text-[#3A4256]">
+              <label className="block text-sm font-medium text-[#292F29]">
                 Observações
                 <textarea
                   rows={2}
                   value={sensorForm.notes}
                   onChange={(e) => setSensorForm((f) => ({ ...f, notes: e.target.value }))}
                   placeholder="Localização exata no galpão, calibração..."
-                  className="mt-1 w-full rounded-xl border border-[#E3E9F5] bg-white px-3 py-2 text-sm outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
+                  className="mt-1 w-full rounded-xl border border-[#E5E8E2] bg-white px-3 py-2 text-sm outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
                 />
               </label>
 
@@ -1051,7 +1054,7 @@ export default function WialonEnvironmentPanel() {
                 <button
                   type="button"
                   onClick={() => setSensorModalOpen(false)}
-                  className="rounded-xl border border-[#E3E9F5] px-4 py-2.5 text-sm font-semibold text-[#6B7488] hover:bg-[#F4F7FE]"
+                  className="rounded-xl border border-[#E5E8E2] px-4 py-2.5 text-sm font-semibold text-[#737B72] hover:bg-[#EDF2E8]"
                 >
                   Cancelar
                 </button>

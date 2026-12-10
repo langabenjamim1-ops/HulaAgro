@@ -36,20 +36,57 @@ export async function PUT(request: NextRequest, { params }: Ctx) {
       }
       update.bird_type = birdType
     }
-    for (const key of ['category', 'origin', 'characteristics'] as const) {
+    const detailKeys = ['classification', 'purpose', 'plumage', 'comb', 'legs', 'beak', 'body', 'stature', 'adaptation'] as const
+    const mediaKeys = ['bird_image_url', 'egg_image_url', 'egg_type'] as const
+    for (const key of ['category', 'origin', 'characteristics', ...mediaKeys, ...detailKeys] as const) {
       if (key in body) update[key] = cleanText(body[key])
     }
     if ('is_active' in body) update.is_active = body.is_active === true
 
     if (!Object.keys(update).length) return NextResponse.json({ error: 'Nada para atualizar.' }, { status: 400 })
 
-    const { data, error } = await admin
+    let mediaMissing = false
+    let detailsMissing = false
+    let { data, error } = await admin
       .from('genetics')
       .update({ ...update, updated_at: new Date().toISOString() })
       .eq('id', id)
       .eq('farm_id', farmId)
       .select()
       .maybeSingle()
+    if (error && (error.code === '42703' || error.code === 'PGRST204' || String(error.message || '').includes('column'))) {
+      const withoutDetails: Record<string, unknown> = { ...update }
+      for (const k of detailKeys) {
+        if (k in withoutDetails) {
+          detailsMissing = true
+          delete withoutDetails[k]
+        }
+      }
+      if (Object.keys(withoutDetails).length > 0) {
+        ;({ data, error } = await admin
+          .from('genetics')
+          .update({ ...withoutDetails, updated_at: new Date().toISOString() })
+          .eq('id', id)
+          .eq('farm_id', farmId)
+          .select()
+          .maybeSingle())
+      }
+      if (error && (error.code === '42703' || error.code === 'PGRST204' || String(error.message || '').includes('column'))) {
+        mediaMissing = true
+        const fallbackUpdate: Record<string, unknown> = { ...withoutDetails }
+        for (const k of mediaKeys) delete fallbackUpdate[k]
+        if (!Object.keys(fallbackUpdate).length) {
+          return NextResponse.json({ error: 'Execute as migrações 18_genetics_media.sql e 19_genetics_details.sql no Supabase para guardar fotos e detalhes.' }, { status: 400 })
+        }
+        ;({ data, error } = await admin
+          .from('genetics')
+          .update({ ...fallbackUpdate, updated_at: new Date().toISOString() })
+          .eq('id', id)
+          .eq('farm_id', farmId)
+          .select()
+          .maybeSingle())
+      }
+    }
     if (error) {
       console.error('[genetics] PUT:', error)
       return NextResponse.json({ error: geneticsError(error) }, { status: error.code === '23505' ? 409 : 400 })
@@ -66,7 +103,7 @@ export async function PUT(request: NextRequest, { params }: Ctx) {
         .select('id')
       renamed = moved?.length || 0
     }
-    return NextResponse.json({ ...data, renamed_batches: renamed })
+    return NextResponse.json({ ...data, renamed_batches: renamed, media_columns_missing: mediaMissing, details_columns_missing: detailsMissing })
   } catch (error) {
     return failure(error, 'Falha ao atualizar genética')
   }

@@ -17,11 +17,11 @@ const PRESETS = [{ key: '7', label: '7 dias' }, { key: '30', label: '30 dias' },
 const isoLocal = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
 const addDaysIso = (iso: string, days: number) => { const d = new Date(`${iso}T12:00:00`); d.setDate(d.getDate() + days); return isoLocal(d) }
 const today = () => isoLocal(new Date())
-const inputCls = 'h-10 w-full rounded-lg border border-[#D5DDEE] bg-white px-3 text-sm text-[#272D3B] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40'
-const labelCls = 'space-y-1 text-sm font-medium text-[#3A4256]'
-const card = 'rounded-[20px] bg-white p-5 shadow-card'
-const chip = (active: boolean) => `inline-flex items-center rounded-full border px-3.5 py-1.5 text-sm font-medium transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 ${active ? 'border-transparent bg-brand-tint-strong text-brand-ink' : 'border-[#E3E9F5] bg-white text-[#3A4256] hover:bg-[#F4F7FE]'}`
-const navLink = 'rounded-full border border-[#E3E9F5] bg-white px-3.5 py-1.5 text-sm font-medium text-[#3A4256] hover:bg-[#F4F7FE] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40'
+const inputCls = 'h-9 w-full rounded-lg border border-[#E5E8E2] bg-white px-3 text-sm text-[#292F29] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40'
+const labelCls = 'space-y-1 text-xs font-medium uppercase tracking-wider text-[#737B72]'
+const card = 'rounded-xl border border-[#E5E8E2] bg-white p-5'
+const chip = (active: boolean) => `inline-flex h-8 items-center rounded-lg border px-3 text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 ${active ? 'border-transparent bg-primary text-white' : 'border-[#E5E8E2] bg-white text-[#292F29] hover:bg-[#EDF2E8]'}`
+type LayerTab = 'overview' | 'charts' | 'economics' | 'records'
 
 async function readJson(response: Response) { return response.json().catch(() => ({})) as Promise<Record<string, unknown>> }
 
@@ -43,7 +43,7 @@ function EntryForm({ batches, initialBatch, onSaved, onClose }: EntryProps) {
   const [weighing, setWeighing] = useState({ record_date: today(), average_weight: '', sample_size: '', notes: '' })
   const batch = batches.find((b) => b.id === batchId) ?? null
 
-  if (!batches.length) return <section className={card}><p className="text-sm text-[#6B7488]">Não há lotes de poedeiras ativos. <Link href="/modules/batches/create" className="font-semibold text-brand-ink underline">Criar lote</Link></p></section>
+  if (!batches.length) return <section className={card}><p className="text-sm text-[#737B72]">Não há lotes de poedeiras ativos. <Link href="/modules/batches/create" className="font-semibold text-brand-ink underline">Criar lote</Link></p></section>
 
   const eggs = daily.eggs_produced === '' ? null : Number(daily.eggs_produced)
   const dayRate = batch && eggs !== null && Number.isFinite(eggs) && batch.alive > 0 ? (eggs / batch.alive) * 100 : null
@@ -76,14 +76,14 @@ function EntryForm({ batches, initialBatch, onSaved, onClose }: EntryProps) {
 
   return <section className={card} aria-label="Novo registo">
     <div className="flex items-start justify-between gap-3">
-      <div><h2 className="font-bold text-[#272D3B]">Novo registo</h2><p className="mt-1 text-sm text-[#6B7488]">Escolha o lote e registe a postura do dia ou uma pesagem. Os indicadores e a análise atualizam logo a seguir.</p></div>
-      <button type="button" onClick={onClose} aria-label="Fechar registo" className="rounded-lg p-2 text-[#6B7488] hover:bg-[#F4F7FE]"><X className="h-4 w-4" /></button>
+      <div><h2 className="font-bold text-[#292F29]">Novo registo</h2><p className="mt-1 text-sm text-[#737B72]">Escolha o lote e registe a postura do dia ou uma pesagem. Os indicadores e a análise atualizam logo a seguir.</p></div>
+      <button type="button" onClick={onClose} aria-label="Fechar registo" className="rounded-lg p-2 text-[#737B72] hover:bg-[#EDF2E8]"><X className="h-4 w-4" /></button>
     </div>
     <div className="mt-4 grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
       <label className={labelCls}>Lote
         <select value={batchId} onChange={(event) => setBatchId(event.target.value)} className={inputCls}>{batches.map((b) => <option key={b.id} value={b.id}>{b.code} · {number(b.alive)} aves vivas</option>)}</select>
       </label>
-      {batch && <p className="self-end rounded-lg bg-[#F4F7FE] px-3 py-2.5 text-xs text-[#6B7488] sm:col-span-1 xl:col-span-2">
+      {batch && <p className="self-end rounded-lg bg-[#F8F9F6] px-3 py-2.5 text-xs text-[#737B72] sm:col-span-1 xl:col-span-2">
         {batch.age_days !== null ? `${number(batch.age_days / 7, 1)} semanas de idade` : 'Sem data de nascimento'}
         {' · '}{batch.rate_7d !== null ? `postura dos últimos 7 dias ${number(batch.rate_7d, 1)}%${batch.target_rate !== null ? ` (padrão ${number(batch.target_rate, 1)}%)` : ''}` : 'ainda sem postura recente'}
         {batch.last_record ? ` · último registo ${shortDate(batch.last_record)}` : ''}
@@ -107,8 +107,8 @@ function EntryForm({ batches, initialBatch, onSaved, onClose }: EntryProps) {
           </label>
           <label className={labelCls}>Observações<input type="text" value={daily.notes} onChange={(e) => setDaily({ ...daily, notes: e.target.value })} className={inputCls} /></label>
         </div>
-        {dayRate !== null && <p className="mt-3 rounded-lg bg-[#F4F7FE] px-3 py-2.5 text-xs text-[#6B7488]" aria-live="polite">
-          Postura deste dia: <strong className="text-[#272D3B]">{number(dayRate, 1)}%</strong>
+        {dayRate !== null && <p className="mt-3 rounded-lg bg-[#F8F9F6] px-3 py-2.5 text-xs text-[#737B72]" aria-live="polite">
+          Postura deste dia: <strong className="text-[#292F29]">{number(dayRate, 1)}%</strong>
           {batch?.target_rate !== null && batch?.target_rate !== undefined ? ` (padrão da linhagem ${number(batch.target_rate, 1)}%)` : ''}
           {dayBroken !== null && Number.isFinite(dayBroken) ? ` · ${number(dayBroken, 1)}% de ovos partidos` : ''}
         </p>}
@@ -142,15 +142,15 @@ function CloseBatch({ row, onDone, onCancel }: { row: LayerBatchRow; onDone: () 
       onDone()
     } catch (cause) { setError(cause instanceof Error ? cause.message : 'Falha ao encerrar o lote.') } finally { setSaving(false) }
   }
-  return <section className="rounded-[20px] border border-[#F2DDBF] bg-[#FFFAF2] p-5" role="alertdialog" aria-label={`Encerrar o lote ${row.code}`}>
-    <h2 className="flex items-center gap-2 font-bold text-[#272D3B]"><CalendarCheck className="h-4 w-4 text-[#B85F0A]" aria-hidden="true" />Encerrar o lote {row.code}</h2>
-    <p className="mt-1 text-sm text-[#6B7488]">Use no fim do ciclo de postura, quando as aves forem vendidas ou descartadas. O lote passa a «Terminado», deixa de aceitar registos e deixa de entrar na previsão; a produção e os custos já registados ficam guardados para consulta.</p>
+  return <section className="rounded-[20px] border border-[#F2DDBF] bg-[#FDF6EB] p-5" role="alertdialog" aria-label={`Encerrar o lote ${row.code}`}>
+    <h2 className="flex items-center gap-2 font-bold text-[#292F29]"><CalendarCheck className="h-4 w-4 text-[#9A5B13]" aria-hidden="true" />Encerrar o lote {row.code}</h2>
+    <p className="mt-1 text-sm text-[#737B72]">Use no fim do ciclo de postura, quando as aves forem vendidas ou descartadas. O lote passa a «Terminado», deixa de aceitar registos e deixa de entrar na previsão; a produção e os custos já registados ficam guardados para consulta.</p>
     <div className="mt-4 flex flex-wrap items-end gap-3">
       <label className={labelCls}>Data de término<input type="date" max={today()} value={date} onChange={(e) => setDate(e.target.value)} className={`${inputCls} w-44`} /></label>
       <button type="button" disabled={saving || !date} onClick={() => void confirm()} className="h-10 rounded-lg bg-primary px-5 text-sm font-semibold text-white hover:bg-brand-hover disabled:opacity-60">{saving ? 'A encerrar…' : 'Encerrar lote'}</button>
-      <button type="button" onClick={onCancel} className="h-10 rounded-lg border border-[#D5DDEE] bg-white px-5 text-sm font-semibold text-[#3A4256] hover:bg-[#F4F7FE]">Cancelar</button>
+      <button type="button" onClick={onCancel} className="h-10 rounded-lg border border-[#E5E8E2] bg-white px-5 text-sm font-semibold text-[#292F29] hover:bg-[#EDF2E8]">Cancelar</button>
     </div>
-    {error && <p role="alert" className="mt-3 text-sm text-[#C0383F]">{error}</p>}
+    {error && <p role="alert" className="mt-3 text-sm text-[#C65353]">{error}</p>}
   </section>
 }
 
@@ -219,50 +219,51 @@ function Records({ batchId, from, codes, activeIds, refresh, onChanged }: { batc
     } catch (cause) { setError(cause instanceof Error ? cause.message : 'Falha ao guardar a correção.') } finally { setSaving(false) }
   }
 
-  const th = 'whitespace-nowrap px-4 py-3 text-left'
-  const small = 'h-8 w-24 rounded-md border border-[#D5DDEE] bg-white px-2 text-sm'
-  return <section id="registos" className="scroll-mt-24 overflow-hidden rounded-[20px] bg-white shadow-card">
-    <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#EDF1FB] px-5 py-4">
-      <h2 className="flex items-center gap-2 font-bold text-[#272D3B]"><Activity className="h-4 w-4 text-brand-ink" aria-hidden="true" />Registos {batchId ? `do lote ${codes[batchId] ?? ''}` : 'de todos os lotes'}</h2>
-      <div className="flex gap-2" role="tablist" aria-label="Tipo de registo">
+  const th = 'whitespace-nowrap px-4 py-2.5 text-left'
+  const small = 'h-8 w-24 rounded-md border border-[#E5E8E2] bg-white px-2 text-sm'
+  return <section id="registos" className="overflow-hidden rounded-xl border border-[#E5E8E2] bg-white">
+    <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#E5E8E2] px-5 py-3.5">
+      <h2 className="font-heading flex items-center gap-2 text-base font-semibold text-[#292F29]"><Activity className="h-4 w-4 text-[#637C45]" aria-hidden="true" />Registos {batchId ? `do lote ${codes[batchId] ?? ''}` : 'de todos os lotes'}</h2>
+      <div className="flex gap-1.5" role="tablist" aria-label="Tipo de registo">
         <button role="tab" type="button" aria-selected={tab === 'daily'} onClick={() => setTab('daily')} className={chip(tab === 'daily')}>Postura diária</button>
         <button role="tab" type="button" aria-selected={tab === 'weighing'} onClick={() => setTab('weighing')} className={chip(tab === 'weighing')}>Pesagens</button>
       </div>
     </div>
-    {error && <p role="alert" className="m-5 rounded-lg bg-amber-50 p-3 text-sm text-amber-900">{error}</p>}
-    {loading ? <p className="p-8 text-center text-sm text-[#6B7488]">A carregar registos…</p>
-      : shown.length === 0 ? <div className="p-10 text-center"><Egg className="mx-auto h-8 w-8 text-[#9AA4BA]" aria-hidden="true" /><p className="mt-3 text-sm font-semibold text-brand-ink">Sem dados para apresentar</p><p className="mt-1 text-sm text-[#6B7488]">{tab === 'daily' ? 'Ainda não existem registos de postura neste período.' : 'Ainda não existem pesagens neste período.'}</p></div>
+    {error && <p role="alert" className="m-5 rounded-lg border border-amber-200 bg-amber-50 p-3 text-sm text-amber-900">{error}</p>}
+    {loading ? <p className="p-8 text-center text-sm text-[#737B72]">A carregar registos…</p>
+      : shown.length === 0 ? <div className="p-10 text-center"><Egg className="mx-auto h-8 w-8 text-[#737B72]" aria-hidden="true" /><p className="mt-3 text-sm font-semibold text-[#292F29]">Sem dados para apresentar</p><p className="mt-1 text-sm text-[#737B72]">{tab === 'daily' ? 'Ainda não existem registos de postura neste período.' : 'Ainda não existem pesagens neste período.'}</p></div>
         : <div className="overflow-x-auto"><table className="w-full text-sm">
-          <thead className="bg-[#F4F7FE] text-xs uppercase tracking-wide text-[#6B7488]"><tr><th className={th}>Data</th><th className={th}>Lote</th>{tab === 'daily' ? <><th className={th}>Ovos</th><th className={th}>Partidos</th><th className={th}>Ração</th><th className={th}>Água</th><th className={th}>Mortes</th></> : <><th className={th}>Peso médio</th><th className={th}>Aves pesadas</th></>}<th className={th}>Observações</th><th className={th}><span className="sr-only">Ações</span></th></tr></thead>
-          <tbody>{shown.map((row) => {
+          <thead className="border-b border-[#E5E8E2] bg-[#EDF2E8]/60 text-[11px] font-semibold uppercase tracking-wider text-[#737B72]"><tr><th className={th}>Data</th><th className={th}>Lote</th>{tab === 'daily' ? <><th className={th}>Ovos</th><th className={th}>Partidos</th><th className={th}>Ração</th><th className={th}>Água</th><th className={th}>Mortes</th></> : <><th className={th}>Peso médio</th><th className={th}>Aves pesadas</th></>}<th className={th}>Observações</th><th className={th}><span className="sr-only">Ações</span></th></tr></thead>
+          <tbody className="divide-y divide-[#E5E8E2]">{shown.map((row) => {
             const editing = editId === row.id
             const canChange = activeIds.has(row.batch_id)
             const brokenPct = row.eggs_produced && row.eggs_broken !== null ? (row.eggs_broken / row.eggs_produced) * 100 : null
-            return <tr key={row.id} className="border-t border-[#EDF1FB] hover:bg-[#F4F7FE]">
-              <td className="whitespace-nowrap px-4 py-3 text-[#3A4256]">{longDate(row.record_date)}</td>
-              <td className="px-4 py-3 font-medium text-[#272D3B]">{codes[row.batch_id] ?? '—'}</td>
+            return <tr key={row.id} className="transition-colors hover:bg-[#F8F9F6]">
+              <td className="whitespace-nowrap px-4 py-2.5 tabular-nums text-[#737B72]">{longDate(row.record_date)}</td>
+              <td className="px-4 py-2.5 font-medium text-[#292F29]">{codes[row.batch_id] ?? '—'}</td>
               {tab === 'daily'
                 ? <><td className="px-4 py-3 tabular-nums">{editing ? <input aria-label="Ovos recolhidos" type="number" min={0} step={1} value={edit.eggs} onChange={(e) => setEdit({ ...edit, eggs: e.target.value })} className={small} /> : cell(row.eggs_produced)}</td>
-                  <td className="px-4 py-3 tabular-nums">{editing ? <input aria-label="Ovos partidos" type="number" min={0} step={1} value={edit.broken} onChange={(e) => setEdit({ ...edit, broken: e.target.value })} className={small} /> : <>{cell(row.eggs_broken)}{brokenPct !== null && row.eggs_broken ? <span className="ml-1 text-xs text-[#9AA4BA]">({number(brokenPct, 1)}%)</span> : null}</>}</td>
+                  <td className="px-4 py-3 tabular-nums">{editing ? <input aria-label="Ovos partidos" type="number" min={0} step={1} value={edit.broken} onChange={(e) => setEdit({ ...edit, broken: e.target.value })} className={small} /> : <>{cell(row.eggs_broken)}{brokenPct !== null && row.eggs_broken ? <span className="ml-1 text-xs text-[#737B72]">({number(brokenPct, 1)}%)</span> : null}</>}</td>
                   <td className="px-4 py-3 tabular-nums">{editing ? <input aria-label="Ração (kg)" type="number" min={0} step="any" value={edit.feed} onChange={(e) => setEdit({ ...edit, feed: e.target.value })} className={small} /> : cell(row.feed_consumption, ' kg')}</td>
                   <td className="px-4 py-3 tabular-nums">{editing ? <input aria-label="Água (litros)" type="number" min={0} step="any" value={edit.water} onChange={(e) => setEdit({ ...edit, water: e.target.value })} className={small} /> : cell(row.water_consumption, ' L')}</td>
                   <td className="px-4 py-3 tabular-nums">{cell(row.mortality_count)}</td></>
                 : <><td className="px-4 py-3 tabular-nums">{editing ? <input aria-label="Peso médio (g)" type="number" min={1} step="any" value={edit.weight} onChange={(e) => setEdit({ ...edit, weight: e.target.value })} className={small} /> : cell(row.average_weight, ' g')}</td>
                   <td className="px-4 py-3 tabular-nums">{editing ? <input aria-label="Aves pesadas" type="number" min={1} step={1} value={edit.sample} onChange={(e) => setEdit({ ...edit, sample: e.target.value })} className={small} /> : cell(row.sample_size)}</td></>}
-              <td className="max-w-xs px-4 py-3 text-[#6B7488]">{editing ? <input aria-label="Observações" type="text" value={edit.notes} onChange={(e) => setEdit({ ...edit, notes: e.target.value })} className="h-8 w-full min-w-40 rounded-md border border-[#D5DDEE] bg-white px-2 text-sm" /> : row.notes || '—'}</td>
+              <td className="max-w-xs px-4 py-3 text-[#737B72]">{editing ? <input aria-label="Observações" type="text" value={edit.notes} onChange={(e) => setEdit({ ...edit, notes: e.target.value })} className="h-8 w-full min-w-40 rounded-md border border-[#E5E8E2] bg-white px-2 text-sm" /> : row.notes || '—'}</td>
               <td className="whitespace-nowrap px-4 py-3 text-right">
-                {editing ? <><button type="button" disabled={saving} onClick={() => void saveEdit(row)} className="mr-2 text-xs font-semibold text-brand-ink hover:underline disabled:opacity-60">{saving ? 'A guardar…' : 'Guardar'}</button><button type="button" onClick={() => setEditId(null)} className="text-xs font-semibold text-[#6B7488] hover:underline">Cancelar</button></>
-                  : canChange && <><button type="button" aria-label="Corrigir registo" onClick={() => startEdit(row)} className="mr-3 text-[#9AA4BA] hover:text-brand-ink"><Pencil className="h-4 w-4" /></button><button type="button" aria-label="Apagar registo" onClick={() => void remove(row.id)} className="text-[#9AA4BA] hover:text-red-600"><Trash2 className="h-4 w-4" /></button></>}
+                {editing ? <><button type="button" disabled={saving} onClick={() => void saveEdit(row)} className="mr-2 text-xs font-semibold text-brand-ink hover:underline disabled:opacity-60">{saving ? 'A guardar…' : 'Guardar'}</button><button type="button" onClick={() => setEditId(null)} className="text-xs font-semibold text-[#737B72] hover:underline">Cancelar</button></>
+                  : canChange && <><button type="button" aria-label="Corrigir registo" onClick={() => startEdit(row)} className="mr-3 text-[#737B72] hover:text-brand-ink"><Pencil className="h-4 w-4" /></button><button type="button" aria-label="Apagar registo" onClick={() => void remove(row.id)} className="text-[#737B72] hover:text-red-600"><Trash2 className="h-4 w-4" /></button></>}
               </td>
             </tr>
           })}</tbody>
         </table></div>}
-    {more && <div className="flex justify-center border-t border-[#EDF1FB] p-4"><button type="button" disabled={loadingMore} onClick={() => void load(rows.length)} className="rounded-lg border border-[#E3E9F5] bg-white px-5 py-2.5 text-sm font-semibold text-[#3A4256] hover:bg-[#F4F7FE] disabled:opacity-60">{loadingMore ? 'A carregar…' : 'Carregar mais registos'}</button></div>}
+    {more && <div className="flex justify-center border-t border-[#E5E8E2] p-4"><button type="button" disabled={loadingMore} onClick={() => void load(rows.length)} className="rounded-lg border border-[#E5E8E2] bg-white px-5 py-2.5 text-sm font-semibold text-[#292F29] hover:bg-[#EDF2E8] disabled:opacity-60">{loadingMore ? 'A carregar…' : 'Carregar mais registos'}</button></div>}
   </section>
 }
 
 // ───────────────────────── Página ─────────────────────────
 export function LayersProductionPage() {
+  const [tab, setTab] = useState<LayerTab>('overview')
   const [preset, setPreset] = useState('30')
   const [batch, setBatch] = useState('')
   const [finished, setFinished] = useState(false)
@@ -296,62 +297,81 @@ export function LayersProductionPage() {
   const rangeText = data ? `${shortDate(data.range.from)} a ${shortDate(data.range.to)}` : ''
   const noLayers = data !== null && data.batches.length === 0 && data.batch_options.length === 0
 
-  return <div className="space-y-6 pb-8">
-    <section className="flex flex-col justify-between gap-4 border-b border-[#E3E9F5] pb-4 sm:flex-row sm:items-center">
-      <div><h1 className="text-2xl font-bold text-[#3A4256]">Produção de poedeiras</h1><p className="mt-1 max-w-2xl text-sm leading-6 text-[#6B7488]">Registos diários de ovos, ração, água e mortalidade de todos os lotes de postura, com a análise de produção, custos e previsão.</p></div>
+  return <div className="space-y-5 pb-8">
+    <section className="flex flex-col justify-between gap-4 border-b border-[#E5E8E2] pb-4 sm:flex-row sm:items-center">
+      <div><h1 className="font-heading text-2xl font-semibold tracking-tight text-[#292F29]">Produção de poedeiras</h1><p className="mt-1 max-w-2xl text-sm leading-6 text-[#737B72]">Registos diários de ovos, ração, água e mortalidade dos lotes de postura, organizados por área.</p></div>
       <div className="flex flex-wrap gap-2">
-        <button type="button" onClick={reload} disabled={loading} className="inline-flex items-center justify-center gap-2 rounded-lg border border-[#E3E9F5] bg-white px-4 py-2.5 text-sm font-semibold text-[#3A4256] hover:bg-[#F4F7FE] disabled:opacity-60"><RefreshCw className={`h-4 w-4 ${loading ? 'animate-spin' : ''}`} aria-hidden="true" />Atualizar</button>
-        <button type="button" onClick={() => { setEntryBatch(batch); setEntryOpen((value) => !value) }} className="inline-flex items-center justify-center gap-2 rounded-lg bg-green-500 px-4 py-2.5 text-sm font-semibold text-white hover:bg-green-600">{entryOpen ? <X className="h-4 w-4" aria-hidden="true" /> : <Plus className="h-4 w-4" aria-hidden="true" />}{entryOpen ? 'Fechar registo' : 'Novo registo'}</button>
+        <button type="button" onClick={reload} disabled={loading} className="inline-flex h-9 items-center justify-center gap-2 rounded-lg border border-[#E5E8E2] bg-white px-3.5 text-sm font-medium text-[#292F29] transition-colors hover:bg-[#EDF2E8] disabled:opacity-60"><RefreshCw className={`h-4 w-4 ${loading ? 'animate-spin' : ''}`} aria-hidden="true" />Atualizar</button>
+        <button type="button" onClick={() => { setEntryBatch(batch); setEntryOpen((value) => !value) }} className="inline-flex h-9 items-center justify-center gap-2 rounded-lg bg-primary px-4 text-sm font-semibold text-white transition-colors hover:bg-brand-hover">{entryOpen ? <X className="h-4 w-4" aria-hidden="true" /> : <Plus className="h-4 w-4" aria-hidden="true" />}{entryOpen ? 'Fechar registo' : 'Novo registo'}</button>
       </div>
     </section>
 
-    {error && <p role="alert" className="rounded-xl border border-[#F2DDBF] bg-[#FFFAF2] px-5 py-4 text-sm text-[#7A4A0A]">{error}</p>}
+    {error && <p role="alert" className="rounded-xl border border-amber-200 bg-amber-50 px-5 py-4 text-sm text-amber-900">{error}</p>}
     {entryOpen && data && <EntryForm key={entryBatch} batches={activeRows} initialBatch={entryBatch} onSaved={changed} onClose={() => setEntryOpen(false)} />}
     {closing && <CloseBatch row={closing} onCancel={() => setClosing(null)} onDone={() => { setClosing(null); if (batch === closing.id) setBatch(''); changed() }} />}
 
-    <section className="flex flex-wrap items-center gap-x-4 gap-y-3" aria-label="Filtros">
-      <div className="flex flex-wrap gap-2" role="group" aria-label="Período">{PRESETS.map((item) => <button key={item.key} type="button" aria-pressed={preset === item.key} onClick={() => setPreset(item.key)} className={chip(preset === item.key)}>{item.label}</button>)}</div>
-      <label className="flex items-center gap-2 text-sm font-medium text-[#3A4256]">Lote
-        <select value={batch} onChange={(event) => setBatch(event.target.value)} className="h-9 rounded-lg border border-[#D5DDEE] bg-white px-3 text-sm"><option value="">Todos os lotes ativos</option>{(data?.batch_options ?? []).filter((option) => finished || option.status === 'active' || option.id === batch).map((option) => <option key={option.id} value={option.id}>{option.code}{option.status !== 'active' ? ' (terminado)' : ''}</option>)}</select>
-      </label>
-      <label className="flex items-center gap-2 text-sm text-[#3A4256]"><input type="checkbox" checked={finished} onChange={(event) => setFinished(event.target.checked)} className="h-4 w-4 rounded border-[#D5DDEE]" />Mostrar lotes terminados</label>
-      <Link href="/dashboard#postura" className="ml-auto inline-flex items-center gap-2 text-sm font-semibold text-brand-ink hover:underline"><LayoutDashboard className="h-4 w-4" aria-hidden="true" />Ver no painel</Link>
+    {/* Barra de filtros compacta */}
+    <section className="flex flex-wrap items-center gap-3 rounded-xl border border-[#E5E8E2] bg-white px-4 py-2.5" aria-label="Filtros">
+      <div className="flex flex-wrap gap-1.5" role="group" aria-label="Período">{PRESETS.map((item) => <button key={item.key} type="button" aria-pressed={preset === item.key} onClick={() => setPreset(item.key)} className={chip(preset === item.key)}>{item.label}</button>)}</div>
+      <select aria-label="Filtrar por lote" value={batch} onChange={(event) => setBatch(event.target.value)} className="h-8 rounded-lg border border-[#E5E8E2] bg-white px-2.5 text-xs font-medium text-[#292F29]">
+        <option value="">Todos os lotes ativos</option>
+        {(data?.batch_options ?? []).filter((option) => finished || option.status === 'active' || option.id === batch).map((option) => <option key={option.id} value={option.id}>{option.code}{option.status !== 'active' ? ' (terminado)' : ''}</option>)}
+      </select>
+      <label className="flex items-center gap-2 text-xs font-medium text-[#737B72]"><input type="checkbox" checked={finished} onChange={(event) => setFinished(event.target.checked)} className="h-3.5 w-3.5 rounded border-[#E5E8E2]" />Mostrar terminados</label>
+      <Link href="/dashboard" className="ml-auto inline-flex items-center gap-1.5 text-xs font-semibold text-primary hover:underline"><LayoutDashboard className="h-3.5 w-3.5" aria-hidden="true" />Painel</Link>
     </section>
 
-    <nav className="flex flex-wrap gap-2" aria-label="Secções da página">
-      <a href="#lotes" className={navLink}>Lotes</a><a href="#graficos" className={navLink}>Gráficos</a><a href="#economia" className={navLink}>Custos, equilíbrio e previsão</a><a href="#registos" className={navLink}>Registos</a>
+    {/* Navegação por abas */}
+    <nav className="flex flex-wrap items-center gap-1 rounded-xl border border-[#E5E8E2] bg-white p-1" aria-label="Secções de produção de poedeiras">
+      {([
+        { id: 'overview', label: 'Resumo e Lotes' },
+        { id: 'charts', label: 'Gráficos' },
+        { id: 'economics', label: 'Custos e Previsão' },
+        { id: 'records', label: 'Registos' },
+      ] as const).map((item) => (
+        <button
+          key={item.id}
+          type="button"
+          onClick={() => setTab(item.id)}
+          aria-current={tab === item.id ? 'page' : undefined}
+          className={`rounded-lg px-3.5 py-2 text-xs font-medium transition-colors sm:text-sm ${tab === item.id ? 'bg-primary text-white' : 'text-[#737B72] hover:bg-[#EDF2E8] hover:text-[#292F29]'}`}
+        >
+          {item.label}
+        </button>
+      ))}
     </nav>
 
-    {noLayers ? <div className="rounded-2xl border border-dashed border-[#D9DEDC] bg-white px-5 py-10 text-center"><p className="font-semibold text-[#3A4256]">Ainda não há lotes de poedeiras</p><p className="mt-1 text-sm text-[#6B7488]">Crie um lote de postura e registe a produção diária para ver a análise. <Link href="/modules/batches/create" className="font-semibold text-brand-ink underline">Criar lote</Link></p></div> : <>
-      {data && <BroilerInsights insights={data.insights} limit={6} />}
-      <LayerKpis data={data} loading={loading} />
+    {noLayers ? <div className="rounded-xl border border-dashed border-[#E5E8E2] bg-white px-5 py-10 text-center"><p className="font-semibold text-[#292F29]">Ainda não há lotes de poedeiras</p><p className="mt-1 text-sm text-[#737B72]">Crie um lote de postura e registe a produção diária para ver a análise. <Link href="/modules/batches/create" className="font-semibold text-primary underline">Criar lote</Link></p></div> : <>
+      {tab === 'overview' && <div className="space-y-5">
+        {data && <BroilerInsights insights={data.insights} limit={3} />}
+        <LayerKpis data={data} loading={loading} />
+        <section id="lotes" aria-label="Lotes de poedeiras" className="space-y-3">
+          <div className="flex items-end justify-between gap-3"><h2 className="font-heading text-base font-semibold text-[#292F29]">Lotes de poedeiras</h2>{selectedRow && <button type="button" onClick={() => setBatch('')} className="text-xs font-semibold text-primary hover:underline">Ver todos os lotes</button>}</div>
+          {data ? <LayerBatchTable rows={tableRows} selected={batch || null} onSelect={(id) => setBatch(id ?? '')}
+            actions={(row) => row.status === 'active' ? <span className="inline-flex gap-3 text-xs font-semibold">
+              <button type="button" onClick={() => { setEntryBatch(row.id); setEntryOpen(true); window.scrollTo({ top: 0, behavior: 'smooth' }) }} className="text-primary hover:underline">Registar</button>
+              <button type="button" onClick={() => setClosing(row)} className="text-[#737B72] hover:text-[#C65353] hover:underline">Encerrar</button>
+            </span> : <Link href={`/modules/batches/${row.id}/registos`} className="text-xs font-semibold text-primary hover:underline">Ver</Link>} />
+            : <p className="rounded-xl border border-[#E5E8E2] bg-white px-5 py-8 text-center text-sm text-[#737B72]">A carregar lotes…</p>}
+        </section>
+      </div>}
 
-      <section id="lotes" aria-label="Lotes de poedeiras" className="scroll-mt-24 space-y-3">
-        <div className="flex items-end justify-between gap-3"><h2 className="font-bold text-[#272D3B]">Lotes de poedeiras</h2>{selectedRow && <button type="button" onClick={() => setBatch('')} className="text-xs font-semibold text-brand-ink hover:underline">Ver todos os lotes</button>}</div>
-        {data ? <LayerBatchTable rows={tableRows} selected={batch || null} onSelect={(id) => setBatch(id ?? '')}
-          actions={(row) => row.status === 'active' ? <span className="inline-flex gap-3 text-xs font-semibold">
-            <button type="button" onClick={() => { setEntryBatch(row.id); setEntryOpen(true); window.scrollTo({ top: 0, behavior: 'smooth' }) }} className="text-brand-ink hover:underline">Registar</button>
-            <button type="button" onClick={() => setClosing(row)} className="text-[#6B7488] hover:text-[#C0383F] hover:underline">Encerrar</button>
-          </span> : <Link href={`/modules/batches/${row.id}/registos`} className="text-xs font-semibold text-brand-ink hover:underline">Ver</Link>} />
-          : <p className="rounded-xl bg-white px-5 py-8 text-center text-sm text-[#6B7488] shadow-card">A carregar lotes…</p>}
-      </section>
-
-      <section id="graficos" className="grid scroll-mt-24 gap-4 xl:grid-cols-2" aria-label="Gráficos">
-        <ChartCard className="xl:col-span-2"><TimelineChart title="Ovos por dia" subtitle={`Ovos recolhidos · ${rangeText}`} data={series.eggs} unit=" ovos" valueLabel="Ovos" decimals={0} empty="Ainda não há ovos registados neste período." color="#1E9E7E" /></ChartCard>
-        <ChartCard><TimelineChart title="Taxa de postura" subtitle={`Ovos ÷ aves vivas · ${rangeText}`} data={series.rate} unit="%" valueLabel="Postura" decimals={1} showTotal={false} empty="Ainda não há postura registada neste período." color="#2D62ED" /></ChartCard>
+      {tab === 'charts' && <section id="graficos" className="grid gap-4 xl:grid-cols-2" aria-label="Gráficos">
+        <ChartCard className="xl:col-span-2"><TimelineChart title="Ovos por dia" subtitle={`Ovos recolhidos · ${rangeText}`} data={series.eggs} unit=" ovos" valueLabel="Ovos" decimals={0} empty="Ainda não há ovos registados neste período." color="#34472D" /></ChartCard>
+        <ChartCard><TimelineChart title="Taxa de postura" subtitle={`Ovos ÷ aves vivas · ${rangeText}`} data={series.rate} unit="%" valueLabel="Postura" decimals={1} showTotal={false} empty="Ainda não há postura registada neste período." color="#637C45" /></ChartCard>
         <LayerCurveCard data={data} includeFinished={finished} />
-        <ChartCard><TimelineChart title="Ovos partidos" subtitle={`Ovos partidos por dia · ${rangeText}`} data={series.broken} unit=" ovos" valueLabel="Partidos" decimals={0} empty="Sem ovos partidos registados neste período." color="#B85F0A" /></ChartCard>
-        <ChartCard><TimelineChart title="Mortalidade diária" subtitle={`Aves mortas · ${rangeText}`} data={series.deaths} unit=" aves" valueLabel="Mortes" decimals={0} empty="Sem mortalidade registada neste período." color="#D96970" /></ChartCard>
-        <ChartCard><TimelineChart title="Consumo de ração" subtitle={`Consumo diário em kg · ${rangeText}`} data={series.feed} unit=" kg" valueLabel="Ração" decimals={1} empty="Ainda não há consumo de ração neste período." color="#7A55B8" /></ChartCard>
-        <ChartCard><TimelineChart title="Consumo de água" subtitle={`Consumo diário em litros · ${rangeText}`} data={series.water} unit=" L" valueLabel="Água" decimals={1} empty="Ainda não há consumo de água neste período." color="#00A9C9" /></ChartCard>
-      </section>
+        <ChartCard><TimelineChart title="Ovos partidos" subtitle={`Ovos partidos por dia · ${rangeText}`} data={series.broken} unit=" ovos" valueLabel="Partidos" decimals={0} empty="Sem ovos partidos registados neste período." color="#A88952" /></ChartCard>
+        <ChartCard><TimelineChart title="Mortalidade diária" subtitle={`Aves mortas · ${rangeText}`} data={series.deaths} unit=" aves" valueLabel="Mortes" decimals={0} empty="Sem mortalidade registada neste período." color="#C65353" /></ChartCard>
+        <ChartCard><TimelineChart title="Consumo de ração" subtitle={`Consumo diário em kg · ${rangeText}`} data={series.feed} unit=" kg" valueLabel="Ração" decimals={1} empty="Ainda não há consumo de ração neste período." color="#4E6439" /></ChartCard>
+        <ChartCard><TimelineChart title="Consumo de água" subtitle={`Consumo diário em litros · ${rangeText}`} data={series.water} unit=" L" valueLabel="Água" decimals={1} empty="Ainda não há consumo de água neste período." color="#737B72" /></ChartCard>
+      </section>}
 
-      <section id="economia" className="scroll-mt-24 space-y-3" aria-label="Custos, equilíbrio e previsão">
-        <div><h2 className="font-bold text-[#272D3B]">Custos, ponto de equilíbrio e previsão</h2><p className="mt-1 text-sm text-[#6B7488]">Quanto custa cada favo, a partir de que postura compensa, quantos ovos esperar e o que muda se o preço ou a ração mudarem. É a mesma análise do painel.</p></div>
+      {tab === 'economics' && <section id="economia" className="space-y-3" aria-label="Custos, equilíbrio e previsão">
+        <div><h2 className="font-heading text-base font-semibold text-[#292F29]">Custos, ponto de equilíbrio e previsão</h2><p className="mt-1 text-sm text-[#737B72]">Quanto custa cada favo, a partir de que postura compensa, quantos ovos esperar e análise de sensibilidade.</p></div>
         <LayersAnalysisPanel key={refresh} from={from} to={to} batch={batch || null} hideInsights onPricesSaved={changed} />
-      </section>
+      </section>}
 
-      <Records batchId={batch} from={from} codes={codes} activeIds={activeIds} refresh={refresh} onChanged={changed} />
+      {tab === 'records' && <Records batchId={batch} from={from} codes={codes} activeIds={activeIds} refresh={refresh} onChanged={changed} />}
     </>}
   </div>
 }
