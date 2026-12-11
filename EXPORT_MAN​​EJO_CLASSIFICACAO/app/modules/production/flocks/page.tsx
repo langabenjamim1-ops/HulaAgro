@@ -1,5 +1,6 @@
-import { FlocksPage } from '@/components/production/flocks-page'
+import { redirect } from 'next/navigation'
 
+// O ciclo de vida dos lotes (baixas, terminar, reabrir) passou para Gestão de lotes.
 export default function Page() {
-  return <FlocksPage />
+  redirect('/modules/batches/list')
 }

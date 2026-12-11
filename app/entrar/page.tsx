@@ -1,23 +1,22 @@
 'use client'
 
-import Image from 'next/image'
 import Link from 'next/link'
+import Image from 'next/image'
 import { FormEvent, useState } from 'react'
 import { useRouter } from 'next/navigation'
-import { ArrowLeft, ArrowRight, Eye, EyeOff, LockKeyhole, Mail, ShieldCheck, Sparkles } from 'lucide-react'
+import { Eye, EyeOff, LockKeyhole, Mail, ShieldCheck, ArrowRight, Leaf } from 'lucide-react'
 import { getSupabaseClient, isSupabaseNetworkError } from '@/lib/supabase/client'
 
 export default function LoginPage() {
   const router = useRouter()
   const [error, setError] = useState('')
-  const [notice, setNotice] = useState('')
   const [busy, setBusy] = useState(false)
   const [showPassword, setShowPassword] = useState(false)
-  const [resetBusy, setResetBusy] = useState(false)
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
-    setBusy(true); setError(''); setNotice('')
+    setBusy(true)
+    setError('')
     const form = new FormData(event.currentTarget)
     try {
       const { error: loginError } = await getSupabaseClient().auth.signInWithPassword({
@@ -25,66 +24,89 @@ export default function LoginPage() {
         password: String(form.get('password') || ''),
       })
       if (loginError) {
-        setError(isSupabaseNetworkError(loginError) ? 'Não foi possível ligar ao servidor de autenticação. Verifique a sua internet e tente novamente.' : 'Email ou palavra-passe inválidos.')
+        setError(isSupabaseNetworkError(loginError)
+          ? 'Não foi possível ligar ao servidor de autenticação. Verifique a sua ligação à internet e tente novamente.'
+          : 'Email ou palavra-passe inválidos.')
         return
       }
-      router.replace('/dashboard'); router.refresh()
+      router.replace('/dashboard')
+      router.refresh()
     } catch (err) {
-      setError(isSupabaseNetworkError(err) ? 'Não foi possível ligar ao servidor de autenticação. Verifique a sua internet e tente novamente.' : 'Ocorreu um erro ao iniciar sessão. Tente novamente.')
-    } finally { setBusy(false) }
+      setError(isSupabaseNetworkError(err)
+        ? 'Não foi possível ligar ao servidor de autenticação. Verifique a sua ligação à internet e tente novamente.'
+        : 'Ocorreu um erro ao iniciar sessão. Tente novamente.')
+    } finally {
+      setBusy(false)
+    }
   }
-
-  async function recoverPassword() {
-    const email = (document.querySelector<HTMLInputElement>('#login-email')?.value || '').trim()
-    if (!email) { setError('Introduza primeiro o seu email para receber o link de recuperação.'); return }
-    setResetBusy(true); setError(''); setNotice('')
-    try {
-      const { error: resetError } = await getSupabaseClient().auth.resetPasswordForEmail(email, { redirectTo: `${window.location.origin}/redefinir-senha` })
-      if (resetError) setError(resetError.message)
-      else setNotice('Se o endereço estiver registado, receberá um email com as instruções para redefinir a palavra-passe.')
-    } catch { setError('Não foi possível solicitar a recuperação. Tente novamente.') }
-    finally { setResetBusy(false) }
-  }
-
-  const field = 'hula-login-field w-full rounded-xl border border-[#dce4dc] bg-white py-3.5 pl-11 pr-4 text-sm text-[#1b3022] outline-none transition placeholder:text-[#9aa69b] focus:border-[#438653] focus:ring-4 focus:ring-[#438653]/10'
 
   return (
-    <main className="h-screen overflow-y-auto bg-[#f4f7f2] p-3 sm:p-5 lg:p-7">
-      <div className="mx-auto grid min-h-[calc(100vh-24px)] max-w-[1440px] overflow-hidden rounded-[28px] bg-white shadow-[0_24px_90px_rgba(16,48,28,.12)] sm:min-h-[calc(100vh-40px)] lg:grid-cols-[.92fr_1.08fr]">
-        <section className="relative hidden min-h-[760px] overflow-hidden bg-[#062d1d] text-white lg:block">
-          <Image src="/images/marketing/poultry-farm.jpg" alt="Exploração avícola Hula Agro" fill priority sizes="50vw" className="object-cover opacity-35" />
-          <div className="absolute inset-0 bg-gradient-to-br from-[#052719]/95 via-[#073722]/85 to-[#0b482b]/75" />
-          <div className="relative z-10 flex h-full min-h-[760px] flex-col p-10 xl:p-14">
-            <Link href="/" className="flex w-fit items-center gap-3"><Image src="/images/marketing/hula-agro-logo.png" alt="Hula Agro" width={54} height={54} className="h-12 w-12 rounded-xl object-contain" /><span><strong className="block text-2xl font-extrabold tracking-tight">Hula Agro</strong><small className="text-xs text-emerald-100/75">Gestão Avícola Inteligente</small></span></Link>
-            <div className="mt-14 max-w-[470px]"><span className="inline-flex items-center gap-2 rounded-full border border-lime-200/20 bg-white/10 px-3 py-1.5 text-[11px] font-semibold uppercase tracking-[.16em] text-lime-100"><Sparkles size={13} /> Gestão com inteligência</span><h1 className="mt-5 text-4xl font-extrabold leading-[1.12] tracking-tight xl:text-[48px]">Inteligência para a sua produção <span className="text-[#f2c34f]">avícola.</span></h1><p className="mt-5 max-w-[390px] text-sm leading-7 text-emerald-50/80">Gerencie lotes, sanidade, alimentação, custos e resultados com mais clareza, agilidade e segurança.</p></div>
-            <div className="relative mt-5 flex flex-1 items-end justify-center"><div className="absolute bottom-[-70px] h-[430px] w-[430px] rounded-full bg-lime-300/10 blur-3xl" /><div className="relative h-[370px] w-[370px] overflow-hidden rounded-full border border-lime-200/30 shadow-[0_20px_80px_rgba(0,0,0,.35)] xl:h-[430px] xl:w-[430px]"><Image src="/images/marketing/hula-ai-mascot.png" alt="Mascote inteligente do Hula Agro" fill sizes="430px" className="object-cover" /></div></div>
-            <div className="mt-7 grid grid-cols-3 gap-3 text-xs text-emerald-50/85"><div className="rounded-xl border border-white/10 bg-white/5 p-3"><ShieldCheck className="mb-2 text-lime-300" size={19} /><strong className="block text-white">Seguro</strong><span className="mt-1 block text-[11px]">Acesso protegido</span></div><div className="rounded-xl border border-white/10 bg-white/5 p-3"><ActivityIcon /><strong className="block text-white">Organizado</strong><span className="mt-1 block text-[11px]">Dados centralizados</span></div><div className="rounded-xl border border-white/10 bg-white/5 p-3"><Sparkles className="mb-2 text-lime-300" size={19} /><strong className="block text-white">Inteligente</strong><span className="mt-1 block text-[11px]">Apoio à decisão</span></div></div>
+    // O body tem overflow-hidden (layout global), por isso o scroll tem de ser feito aqui.
+    <main className="h-dvh overflow-y-auto bg-white lg:bg-[#f1f6ef] lg:px-6 lg:py-6">
+      <section className="relative mx-auto grid w-full max-w-[1320px] grid-cols-1 bg-white lg:min-h-[max(600px,calc(100dvh-96px))] lg:grid-cols-[1fr_1.08fr] lg:overflow-hidden lg:rounded-[30px] lg:shadow-[0_24px_80px_rgba(14,57,32,.14)]">
+        <div className="relative h-52 overflow-hidden sm:h-72 lg:h-auto">
+          {/* Mostra só a parte da fotografia (metade esquerda da imagem) em qualquer tamanho de ecrã */}
+          <div className="absolute inset-0 [container-type:size]">
+            <div className="absolute left-0 top-[38%] aspect-[1672/941] w-[max(212cqw,178cqh)] -translate-y-[38%]">
+              <Image src="/images/marketing/hula-login-banner.png" alt="Galinha numa exploração avícola moderna" fill priority sizes="(min-width: 1024px) 100vw, 212vw" className="object-cover"/>
+            </div>
           </div>
-        </section>
+          <div className="absolute inset-0 bg-gradient-to-t from-[#003b23]/90 via-[#003b23]/20 to-[#003b23]/30"/>
+          <div className="absolute bottom-5 left-5 z-10 flex items-center gap-3 text-white sm:left-10 lg:bottom-auto lg:top-10">
+            <span className="grid h-11 w-11 place-items-center rounded-xl bg-white/15 text-[#b8e84c] backdrop-blur"><Leaf size={29}/></span>
+            <span><strong className="block text-2xl font-black tracking-tight">Hula Agro</strong><small className="text-[11px] text-white/80">Gestão Avícola Inteligente</small></span>
+          </div>
+          <div className="absolute bottom-10 left-10 right-8 z-10 hidden max-w-md text-white lg:block">
+            <span className="inline-flex rounded-full border border-white/25 bg-white/10 px-3 py-1.5 text-[11px] font-semibold text-white/90 backdrop-blur">Gestão inteligente para a sua exploração</span>
+            <h1 className="mt-5 text-3xl font-black leading-tight tracking-tight xl:text-4xl">Inteligência para a sua produção <span className="text-[#f5c64c]">avícola.</span></h1>
+            <p className="mt-4 max-w-sm text-sm leading-6 text-white/85">Gerencie lotes, sanidade, alimentação e resultados com precisão, agilidade e segurança.</p>
+            <div className="mt-6 flex flex-wrap gap-4 text-xs font-semibold text-white/95">
+              <span className="inline-flex items-center gap-2"><ShieldCheck size={17} className="text-[#b8e84c]"/> Seguro e confiável</span>
+              <span className="inline-flex items-center gap-2"><ArrowRight size={17} className="text-[#b8e84c]"/> Rápido e eficiente</span>
+            </div>
+          </div>
+        </div>
 
-        <section className="flex items-center justify-center px-5 py-10 sm:px-10 lg:px-12 xl:px-20">
-          <div className="w-full max-w-[440px]">
-            <Link href="/" className="mb-9 inline-flex items-center gap-2 text-xs font-semibold text-[#6c7c6e] transition hover:text-[#1c5833] lg:hidden"><ArrowLeft size={15} /> Voltar ao início</Link>
-            <div className="mb-8 text-center"><div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-2xl bg-[#eef6e9] p-2"><Image src="/images/marketing/hula-agro-logo.png" alt="Hula Agro" width={58} height={58} className="h-full w-full object-contain" /></div><p className="text-[11px] font-bold uppercase tracking-[.2em] text-[#73905f]">Hula Agro</p><h2 className="mt-2 text-3xl font-extrabold tracking-tight text-[#153923]">Bem-vindo de volta!</h2><p className="mt-2 text-sm text-[#7a887d]">Entre na sua conta para continuar.</p></div>
+        <div className="relative flex items-center justify-center px-5 py-7 sm:px-12 sm:py-10 lg:px-14">
+          <div className="pointer-events-none absolute right-0 top-0 h-48 w-48 hidden rounded-bl-[100%] bg-[#edf7e9] lg:block"/>
+          <div className="pointer-events-none absolute bottom-0 left-0 h-40 w-40 hidden rounded-tr-[100%] bg-[#f0f8ec] lg:block"/>
+          <div className="relative z-10 w-full max-w-[430px]">
+            <Link href="/" className="mx-auto mb-8 hidden w-fit flex-col items-center text-[#075b32] lg:flex lg:[@media(max-height:860px)]:hidden">
+              <span className="grid h-14 w-14 place-items-center rounded-2xl bg-[#eaf5e6] text-[#168247]"><Leaf size={35}/></span>
+              <strong className="mt-2 text-3xl font-black tracking-tight">Hula <span className="text-[#70b83b]">Agro</span></strong>
+              <small className="mt-0.5 text-[11px] text-[#778278]">Gestão Avícola Inteligente</small>
+            </Link>
+            <div className="mb-6 text-center sm:mb-8">
+              <h2 className="text-2xl font-black tracking-tight text-[#123c27] sm:text-3xl">Bem-vindo de volta!</h2>
+              <p className="mt-2 text-sm text-[#7a857c]">Entre na sua conta para continuar</p>
+            </div>
             <form onSubmit={submit} className="space-y-5">
-              <label className="block text-xs font-semibold text-[#334638]">E-mail<div className="relative mt-2"><Mail className="absolute left-4 top-1/2 -translate-y-1/2 text-[#718675]" size={17} /><input id="login-email" className={field} name="email" type="email" required autoComplete="email" placeholder="seu.email@empresa.com" /></div></label>
-              <label className="block text-xs font-semibold text-[#334638]">Palavra-passe<div className="relative mt-2"><LockKeyhole className="absolute left-4 top-1/2 -translate-y-1/2 text-[#718675]" size={17} /><input className={`${field} pr-12`} name="password" type={showPassword ? 'text' : 'password'} required autoComplete="current-password" placeholder="Introduza a sua palavra-passe" /><button type="button" onClick={() => setShowPassword((value) => !value)} aria-label={showPassword ? 'Ocultar palavra-passe' : 'Mostrar palavra-passe'} className="absolute right-3 top-1/2 -translate-y-1/2 rounded-lg p-1.5 text-[#718675] hover:bg-[#f0f5ee]">{showPassword ? <EyeOff size={17} /> : <Eye size={17} />}</button></div></label>
-              <div className="flex items-center justify-end"><button type="button" onClick={recoverPassword} disabled={resetBusy} className="text-xs font-semibold text-[#277344] underline-offset-4 hover:underline disabled:opacity-60">{resetBusy ? 'A enviar…' : 'Esqueceu a palavra-passe?'}</button></div>
+              <label className="block text-sm font-bold text-[#203b2a]">
+                E-mail
+                <span className="relative mt-2 block">
+                  <Mail className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-[#267448]" size={18}/>
+                  <input name="email" type="email" required autoComplete="email" placeholder="seu.email@empresa.com" className="h-12 w-full sm:h-13 rounded-xl border border-[#dce6da] bg-white pl-11 pr-4 text-base font-normal text-[#24382a] sm:text-sm outline-none transition placeholder:text-[#a3aca4] focus:border-[#168247] focus:ring-4 focus:ring-[#168247]/10"/>
+                </span>
+              </label>
+              <label className="block text-sm font-bold text-[#203b2a]">
+                Palavra-passe
+                <span className="relative mt-2 block">
+                  <LockKeyhole className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-[#267448]" size={18}/>
+                  <input name="password" type={showPassword ? 'text' : 'password'} required autoComplete="current-password" placeholder="Digite a sua palavra-passe" className="h-12 w-full sm:h-13 rounded-xl border border-[#dce6da] bg-white pl-11 pr-12 text-base font-normal text-[#24382a] sm:text-sm outline-none transition placeholder:text-[#a3aca4] focus:border-[#168247] focus:ring-4 focus:ring-[#168247]/10"/>
+                  <button type="button" onClick={() => setShowPassword(v => !v)} aria-label={showPassword ? 'Ocultar palavra-passe' : 'Mostrar palavra-passe'} className="absolute right-3 top-1/2 -translate-y-1/2 rounded-lg p-2 text-[#748078] hover:bg-[#f0f5ee]">{showPassword ? <EyeOff size={17}/> : <Eye size={17}/>}</button>
+                </span>
+              </label>
+              <div className="-mt-2 flex justify-end"><Link href="/redefinir-senha" className="text-xs font-semibold text-[#168247] hover:underline">Esqueceu a palavra-passe?</Link></div>
               {error && <p role="alert" className="rounded-xl border border-red-100 bg-red-50 p-3 text-xs leading-5 text-red-700">{error}</p>}
-              {notice && <p role="status" className="rounded-xl border border-green-100 bg-green-50 p-3 text-xs leading-5 text-green-800">{notice}</p>}
-              <button disabled={busy} className="group flex w-full items-center justify-center gap-3 rounded-xl bg-gradient-to-r from-[#07532e] to-[#08713c] px-5 py-4 text-sm font-bold text-white shadow-[0_10px_24px_rgba(7,83,46,.2)] transition hover:-translate-y-0.5 hover:shadow-[0_14px_30px_rgba(7,83,46,.28)] disabled:cursor-not-allowed disabled:opacity-60">{busy ? 'A entrar na plataforma…' : 'Entrar no sistema'} {!busy && <ArrowRight size={17} className="transition group-hover:translate-x-1" />}</button>
+              <button disabled={busy} className="flex h-12 w-full sm:h-13 items-center justify-center gap-3 rounded-xl bg-[#08713d] px-5 text-sm font-extrabold text-white shadow-[0_8px_20px_rgba(8,113,61,.18)] transition hover:-translate-y-0.5 hover:bg-[#065b32] disabled:cursor-not-allowed disabled:opacity-60">{busy ? 'A entrar…' : 'Entrar no sistema'} <ArrowRight size={18}/></button>
             </form>
-            <div className="my-7 flex items-center gap-3 text-[11px] text-[#a0aaa1]"><span className="h-px flex-1 bg-[#e8eee7]" /> Acesso seguro <span className="h-px flex-1 bg-[#e8eee7]" /></div>
-            <div className="flex items-center justify-center gap-2 text-xs text-[#7c897e]"><ShieldCheck size={16} className="text-[#438653]" /> A sua informação está protegida e segura</div>
-            <p className="mt-8 text-center text-sm text-[#7a887d]">Ainda não tem conta? <Link href="/inscrever" className="font-bold text-[#24703e] underline-offset-4 hover:underline">Criar conta</Link></p>
-            <p className="mt-10 text-center text-[11px] text-[#a0aaa1]">© {new Date().getFullYear()} Hula Agro · Gestão Avícola Inteligente</p>
+            <div className="my-6 flex items-center gap-4 text-xs text-[#a0aaa1]"><span className="h-px flex-1 bg-[#e4ebe1]"/>ou<span className="h-px flex-1 bg-[#e4ebe1]"/></div>
+            <p className="text-center text-xs leading-5 text-[#778278]"><ShieldCheck className="mr-1 inline text-[#168247]" size={15}/> A sua informação está protegida e segura.</p>
+            <p className="mt-6 text-center text-xs text-[#7b867d]">Ainda não tem conta? <Link href="/inscrever" className="font-bold text-[#08713d] hover:underline">Começar agora</Link></p>
           </div>
-        </section>
-      </div>
+        </div>
+      </section>
+      <p className="mx-auto max-w-[1320px] px-5 pb-[calc(6rem+env(safe-area-inset-bottom))] pt-2 text-center text-xs text-[#89948b] lg:pb-0 lg:pt-4"><Link href="/" className="hover:text-[#08713d]">← Voltar à página inicial</Link></p>
     </main>
   )
-}
-
-function ActivityIcon() {
-  return <div className="mb-2 flex h-[19px] w-[19px] items-center justify-center rounded-full border-2 border-lime-300 text-[9px] font-bold text-lime-200">H</div>
 }

@@ -42,18 +42,14 @@ const moduleTabs: Record<string, ModuleTab[]> = {
     { label: 'Frangos de corte', href: '/modules/production/broilers', icon: Activity },
     { label: 'Taxa de postura', href: '/modules/production/laying-rate', icon: BarChart3 },
     { label: 'Classificação', href: '/modules/production/classification', icon: ClipboardList },
-    { label: 'Lotes', href: '/modules/production/flocks', icon: Layers3 },
-  ],
-  'production-analysis': [
-    { label: 'Análise geral', href: '/modules/production-analysis/overview', icon: BarChart3 },
-    { label: 'Consumo de ração', href: '/modules/production-analysis/feed-consumption', icon: Wheat },
-    { label: 'Relatórios', href: '/modules/production-analysis/reports', icon: FileText },
   ],
   analysis: [
+    { label: 'Produção', href: '/modules/analysis/production', icon: BarChart3 },
     { label: 'Indicadores', href: '/modules/analysis/kpis', icon: Activity },
     { label: 'Comparar lotes', href: '/modules/analysis/batch-comparison', icon: Layers3 },
     { label: 'Comparar ração', href: '/modules/analysis/feed-comparison', icon: Wheat },
     { label: 'Comparar genética', href: '/modules/analysis/genetics-comparison', icon: Egg },
+    { label: 'Relatórios', href: '/modules/analysis/reports', icon: FileText },
   ],
   'daily-management': [
     { label: 'Registos diários', href: '/modules/daily-management/records', icon: FileText },

@@ -112,9 +112,6 @@ export function ProductionDashboard() {
         <h1 className="mt-1 text-2xl font-bold text-[#292F29] sm:text-3xl">Análise da produção</h1>
         <p className="mt-2 max-w-3xl text-sm leading-6 text-[#737B72]">Acompanhe postura, crescimento, alimentação, mortalidade, custos e previsões num só lugar. Os cálculos usam os registos e os padrões das linhagens da exploração.</p>
       </div>
-      <Link href="/modules/production-analysis" className="inline-flex items-center gap-2 rounded-lg border border-[#E5E8E2] bg-white px-4 py-2.5 text-sm font-semibold text-[#292F29] hover:bg-[#EDF2E8]">
-        Áreas de análise <ArrowRight className="h-4 w-4" aria-hidden="true" />
-      </Link>
     </header>
 
     <section className="space-y-4 rounded-xl border border-[#E5E8E2] bg-white p-4" aria-label="Filtros da análise de produção">
@@ -169,8 +166,8 @@ export function ProductionDashboard() {
       <QuickLink href="/modules/production/laying-rate" icon={<Activity />} title="Taxa de postura" text="Histórico diário e comparação com a genética." />
       <QuickLink href="/modules/production/classification" icon={<ClipboardList />} title="Classificação de ovos" text="Classes, quantidades e valores registados." />
       <QuickLink href="/modules/nutrition/consumption" icon={<Wheat />} title="Consumo de ração" text="Registos por lote, data e tipo de alimento." />
-      <QuickLink href="/modules/production-analysis/reports" icon={<FileText />} title="Relatórios de produção" text="Consultar os registos utilizados nas análises." />
-      <QuickLink href="/modules/analysis/batch-comparison" icon={<ArrowRight />} title="Comparar lotes" text="Ver diferenças de desempenho entre bandos." />
+      <QuickLink href="/modules/analysis/reports" icon={<FileText />} title="Relatórios de produção" text="Consultar os registos utilizados nas análises." />
+      <QuickLink href="/modules/analysis/batch-comparison" icon={<ArrowRight />} title="Comparar lotes" text="Ver diferenças de desempenho entre lotes." />
     </nav>
   </div>
 }

@@ -15,7 +15,6 @@ import {
   Fuel,
   Layers,
   LayoutDashboard,
-  LineChart,
   Settings,
   ShoppingCart,
   Sparkles,
@@ -44,7 +43,6 @@ const NAV: NavGroup[] = [
     items: [
       { label: 'Gestão de lotes', href: '/modules/batches', icon: Layers, match: '/modules/batches' },
       { label: 'Produção', href: '/modules/production', icon: Egg },
-      { label: 'Análise da produção', href: '/modules/production-analysis', icon: LineChart },
       { label: 'Manejo diário', href: '/modules/daily-management', icon: ClipboardList },
       { label: 'Nutrição', href: '/modules/nutrition', icon: Wheat },
       { label: 'Genética', href: '/modules/batches/genetics', icon: Dna },

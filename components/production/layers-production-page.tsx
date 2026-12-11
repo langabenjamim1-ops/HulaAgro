@@ -2,13 +2,10 @@
 
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import Link from 'next/link'
-import { Activity, CalendarCheck, Egg, LayoutDashboard, LoaderCircle, Pencil, Plus, RefreshCw, Scale, Trash2, X } from 'lucide-react'
-import { TimelineChart } from '@/components/charts/timeline-chart'
-import LayersAnalysisPanel from '@/components/dashboard/layers-analysis-panel'
-import { ChartCard } from '@/components/dashboard/dash-ui'
+import { Activity, BarChart3, Egg, LayoutDashboard, LoaderCircle, Pencil, Plus, RefreshCw, Scale, Trash2, X } from 'lucide-react'
 import { BroilerInsights, longDate, number, shortDate } from '@/components/production/broilers-kit'
 import {
-  LAYERS_ENDPOINT, LayerBatchTable, LayerCurveCard, LayerKpis, useLayersAnalysis, type LayerBatchRow,
+  LAYERS_ENDPOINT, LayerBatchTable, LayerKpis, useLayersAnalysis, type LayerBatchRow,
 } from '@/components/production/layers-kit'
 import { LOSS_CAUSES } from '@/lib/batches/labels'
 import { CLIENT_PAGE_SIZE, getClientJson, invalidateClientData, pagedEndpoint } from '@/lib/client-data'
@@ -21,7 +18,7 @@ const inputCls = 'h-9 w-full rounded-lg border border-[#E5E8E2] bg-white px-3 te
 const labelCls = 'space-y-1 text-xs font-medium uppercase tracking-wider text-[#737B72]'
 const card = 'rounded-xl border border-[#E5E8E2] bg-white p-5'
 const chip = (active: boolean) => `inline-flex h-8 items-center rounded-lg border px-3 text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 ${active ? 'border-transparent bg-primary text-white' : 'border-[#E5E8E2] bg-white text-[#292F29] hover:bg-[#EDF2E8]'}`
-type LayerTab = 'overview' | 'charts' | 'economics' | 'records'
+type LayerTab = 'overview' | 'records'
 
 async function readJson(response: Response) { return response.json().catch(() => ({})) as Promise<Record<string, unknown>> }
 
@@ -124,33 +121,6 @@ function EntryForm({ batches, initialBatch, onSaved, onClose }: EntryProps) {
     <div className="mt-4 flex justify-end">
       <button type="button" disabled={saving} onClick={() => void submit()} className="inline-flex items-center gap-2 rounded-lg bg-primary px-5 py-2.5 text-sm font-semibold text-white hover:bg-brand-hover disabled:opacity-60">{saving && <LoaderCircle className="h-4 w-4 animate-spin" />}{mode === 'daily' ? 'Guardar postura do dia' : 'Guardar pesagem'}</button>
     </div>
-  </section>
-}
-
-// ───────────────────────── Encerrar lote ─────────────────────────
-function CloseBatch({ row, onDone, onCancel }: { row: LayerBatchRow; onDone: () => void; onCancel: () => void }) {
-  const [date, setDate] = useState(today())
-  const [saving, setSaving] = useState(false)
-  const [error, setError] = useState('')
-  async function confirm() {
-    setSaving(true); setError('')
-    try {
-      const response = await fetch(`/api/batches/${row.id}`, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ status: 'finished', end_date: date }) })
-      const data = await readJson(response)
-      if (!response.ok) throw new Error(String(data.error || 'Não foi possível encerrar o lote.'))
-      invalidateEverything()
-      onDone()
-    } catch (cause) { setError(cause instanceof Error ? cause.message : 'Falha ao encerrar o lote.') } finally { setSaving(false) }
-  }
-  return <section className="rounded-[20px] border border-[#F2DDBF] bg-[#FDF6EB] p-5" role="alertdialog" aria-label={`Encerrar o lote ${row.code}`}>
-    <h2 className="flex items-center gap-2 font-bold text-[#292F29]"><CalendarCheck className="h-4 w-4 text-[#9A5B13]" aria-hidden="true" />Encerrar o lote {row.code}</h2>
-    <p className="mt-1 text-sm text-[#737B72]">Use no fim do ciclo de postura, quando as aves forem vendidas ou descartadas. O lote passa a «Terminado», deixa de aceitar registos e deixa de entrar na previsão; a produção e os custos já registados ficam guardados para consulta.</p>
-    <div className="mt-4 flex flex-wrap items-end gap-3">
-      <label className={labelCls}>Data de término<input type="date" max={today()} value={date} onChange={(e) => setDate(e.target.value)} className={`${inputCls} w-44`} /></label>
-      <button type="button" disabled={saving || !date} onClick={() => void confirm()} className="h-10 rounded-lg bg-primary px-5 text-sm font-semibold text-white hover:bg-brand-hover disabled:opacity-60">{saving ? 'A encerrar…' : 'Encerrar lote'}</button>
-      <button type="button" onClick={onCancel} className="h-10 rounded-lg border border-[#E5E8E2] bg-white px-5 text-sm font-semibold text-[#292F29] hover:bg-[#EDF2E8]">Cancelar</button>
-    </div>
-    {error && <p role="alert" className="mt-3 text-sm text-[#C65353]">{error}</p>}
   </section>
 }
 
@@ -269,8 +239,13 @@ export function LayersProductionPage() {
   const [finished, setFinished] = useState(false)
   const [entryOpen, setEntryOpen] = useState(false)
   const [entryBatch, setEntryBatch] = useState('')
-  const [closing, setClosing] = useState<LayerBatchRow | null>(null)
   const [refresh, setRefresh] = useState(0)
+
+  // Ligação vinda do lote (?novo=<id>): abre o formulário de registo já nesse lote.
+  useEffect(() => {
+    const id = new URLSearchParams(window.location.search).get('novo')
+    if (id) { setEntryBatch(id); setEntryOpen(true) }
+  }, [])
 
   const to = today()
   const from = addDaysIso(to, -(Number(preset) - 1))
@@ -289,17 +264,11 @@ export function LayersProductionPage() {
   const tableRows = useMemo(() => (data?.batches ?? []).filter((row) => finished || row.status === 'active' || row.id === batch), [data, finished, batch])
   const selectedRow = data?.batches.find((row) => row.id === batch) ?? null
 
-  const series = useMemo(() => {
-    const dates = data?.series.dates ?? []
-    const pick = (values: (number | null)[] | undefined) => dates.map((date, i) => ({ date, value: values?.[i] || null }))
-    return { eggs: pick(data?.series.eggs), rate: pick(data?.series.rate), broken: pick(data?.series.broken), deaths: pick(data?.series.deaths), feed: pick(data?.series.feed_kg), water: pick(data?.series.water_l) }
-  }, [data])
-  const rangeText = data ? `${shortDate(data.range.from)} a ${shortDate(data.range.to)}` : ''
   const noLayers = data !== null && data.batches.length === 0 && data.batch_options.length === 0
 
   return <div className="space-y-5 pb-8">
     <section className="flex flex-col justify-between gap-4 border-b border-[#E5E8E2] pb-4 sm:flex-row sm:items-center">
-      <div><h1 className="font-heading text-2xl font-semibold tracking-tight text-[#292F29]">Produção de poedeiras</h1><p className="mt-1 max-w-2xl text-sm leading-6 text-[#737B72]">Registos diários de ovos, ração, água e mortalidade dos lotes de postura, organizados por área.</p></div>
+      <div><h1 className="font-heading text-2xl font-semibold tracking-tight text-[#292F29]">Produção de poedeiras</h1><p className="mt-1 max-w-2xl text-sm leading-6 text-[#737B72]">Registos diários de ovos, ração, água e mortalidade dos lotes de postura. Gráficos, custos e previsão estão em Análises.</p></div>
       <div className="flex flex-wrap gap-2">
         <button type="button" onClick={reload} disabled={loading} className="inline-flex h-9 items-center justify-center gap-2 rounded-lg border border-[#E5E8E2] bg-white px-3.5 text-sm font-medium text-[#292F29] transition-colors hover:bg-[#EDF2E8] disabled:opacity-60"><RefreshCw className={`h-4 w-4 ${loading ? 'animate-spin' : ''}`} aria-hidden="true" />Atualizar</button>
         <button type="button" onClick={() => { setEntryBatch(batch); setEntryOpen((value) => !value) }} className="inline-flex h-9 items-center justify-center gap-2 rounded-lg bg-primary px-4 text-sm font-semibold text-white transition-colors hover:bg-brand-hover">{entryOpen ? <X className="h-4 w-4" aria-hidden="true" /> : <Plus className="h-4 w-4" aria-hidden="true" />}{entryOpen ? 'Fechar registo' : 'Novo registo'}</button>
@@ -308,7 +277,6 @@ export function LayersProductionPage() {
 
     {error && <p role="alert" className="rounded-xl border border-amber-200 bg-amber-50 px-5 py-4 text-sm text-amber-900">{error}</p>}
     {entryOpen && data && <EntryForm key={entryBatch} batches={activeRows} initialBatch={entryBatch} onSaved={changed} onClose={() => setEntryOpen(false)} />}
-    {closing && <CloseBatch row={closing} onCancel={() => setClosing(null)} onDone={() => { setClosing(null); if (batch === closing.id) setBatch(''); changed() }} />}
 
     {/* Barra de filtros compacta */}
     <section className="flex flex-wrap items-center gap-3 rounded-xl border border-[#E5E8E2] bg-white px-4 py-2.5" aria-label="Filtros">
@@ -318,15 +286,14 @@ export function LayersProductionPage() {
         {(data?.batch_options ?? []).filter((option) => finished || option.status === 'active' || option.id === batch).map((option) => <option key={option.id} value={option.id}>{option.code}{option.status !== 'active' ? ' (terminado)' : ''}</option>)}
       </select>
       <label className="flex items-center gap-2 text-xs font-medium text-[#737B72]"><input type="checkbox" checked={finished} onChange={(event) => setFinished(event.target.checked)} className="h-3.5 w-3.5 rounded border-[#E5E8E2]" />Mostrar terminados</label>
-      <Link href="/dashboard" className="ml-auto inline-flex items-center gap-1.5 text-xs font-semibold text-primary hover:underline"><LayoutDashboard className="h-3.5 w-3.5" aria-hidden="true" />Painel</Link>
+      <Link href="/modules/analysis/production" className="ml-auto inline-flex items-center gap-1.5 text-xs font-semibold text-primary hover:underline"><BarChart3 className="h-3.5 w-3.5" aria-hidden="true" />Gráficos e previsão</Link>
+      <Link href="/dashboard" className="inline-flex items-center gap-1.5 text-xs font-semibold text-primary hover:underline"><LayoutDashboard className="h-3.5 w-3.5" aria-hidden="true" />Painel</Link>
     </section>
 
     {/* Navegação por abas */}
     <nav className="flex flex-wrap items-center gap-1 rounded-xl border border-[#E5E8E2] bg-white p-1" aria-label="Secções de produção de poedeiras">
       {([
         { id: 'overview', label: 'Resumo e Lotes' },
-        { id: 'charts', label: 'Gráficos' },
-        { id: 'economics', label: 'Custos e Previsão' },
         { id: 'records', label: 'Registos' },
       ] as const).map((item) => (
         <button
@@ -350,26 +317,10 @@ export function LayersProductionPage() {
           {data ? <LayerBatchTable rows={tableRows} selected={batch || null} onSelect={(id) => setBatch(id ?? '')}
             actions={(row) => row.status === 'active' ? <span className="inline-flex gap-3 text-xs font-semibold">
               <button type="button" onClick={() => { setEntryBatch(row.id); setEntryOpen(true); window.scrollTo({ top: 0, behavior: 'smooth' }) }} className="text-primary hover:underline">Registar</button>
-              <button type="button" onClick={() => setClosing(row)} className="text-[#737B72] hover:text-[#C65353] hover:underline">Encerrar</button>
             </span> : <Link href={`/modules/batches/${row.id}/registos`} className="text-xs font-semibold text-primary hover:underline">Ver</Link>} />
             : <p className="rounded-xl border border-[#E5E8E2] bg-white px-5 py-8 text-center text-sm text-[#737B72]">A carregar lotes…</p>}
         </section>
       </div>}
-
-      {tab === 'charts' && <section id="graficos" className="grid gap-4 xl:grid-cols-2" aria-label="Gráficos">
-        <ChartCard className="xl:col-span-2"><TimelineChart title="Ovos por dia" subtitle={`Ovos recolhidos · ${rangeText}`} data={series.eggs} unit=" ovos" valueLabel="Ovos" decimals={0} empty="Ainda não há ovos registados neste período." color="#34472D" /></ChartCard>
-        <ChartCard><TimelineChart title="Taxa de postura" subtitle={`Ovos ÷ aves vivas · ${rangeText}`} data={series.rate} unit="%" valueLabel="Postura" decimals={1} showTotal={false} empty="Ainda não há postura registada neste período." color="#637C45" /></ChartCard>
-        <LayerCurveCard data={data} includeFinished={finished} />
-        <ChartCard><TimelineChart title="Ovos partidos" subtitle={`Ovos partidos por dia · ${rangeText}`} data={series.broken} unit=" ovos" valueLabel="Partidos" decimals={0} empty="Sem ovos partidos registados neste período." color="#A88952" /></ChartCard>
-        <ChartCard><TimelineChart title="Mortalidade diária" subtitle={`Aves mortas · ${rangeText}`} data={series.deaths} unit=" aves" valueLabel="Mortes" decimals={0} empty="Sem mortalidade registada neste período." color="#C65353" /></ChartCard>
-        <ChartCard><TimelineChart title="Consumo de ração" subtitle={`Consumo diário em kg · ${rangeText}`} data={series.feed} unit=" kg" valueLabel="Ração" decimals={1} empty="Ainda não há consumo de ração neste período." color="#4E6439" /></ChartCard>
-        <ChartCard><TimelineChart title="Consumo de água" subtitle={`Consumo diário em litros · ${rangeText}`} data={series.water} unit=" L" valueLabel="Água" decimals={1} empty="Ainda não há consumo de água neste período." color="#737B72" /></ChartCard>
-      </section>}
-
-      {tab === 'economics' && <section id="economia" className="space-y-3" aria-label="Custos, equilíbrio e previsão">
-        <div><h2 className="font-heading text-base font-semibold text-[#292F29]">Custos, ponto de equilíbrio e previsão</h2><p className="mt-1 text-sm text-[#737B72]">Quanto custa cada favo, a partir de que postura compensa, quantos ovos esperar e análise de sensibilidade.</p></div>
-        <LayersAnalysisPanel key={refresh} from={from} to={to} batch={batch || null} hideInsights onPricesSaved={changed} />
-      </section>}
 
       {tab === 'records' && <Records batchId={batch} from={from} codes={codes} activeIds={activeIds} refresh={refresh} onChanged={changed} />}
     </>}

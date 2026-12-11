@@ -8,7 +8,7 @@ import { hasModuleTabsForPath, ModuleTabs } from '@/components/modules/module-ta
 import { ModuleInsights } from '@/components/modules/module-insights'
 
 const routeLabels: Record<string, string> = {
-  batches: 'Lotes', production: 'Produção', 'production-analysis': 'Análise da produção', analysis: 'Análises',
+  batches: 'Lotes', production: 'Produção', analysis: 'Análises',
   health: 'Sanidade', environment: 'Ambiência', alerts: 'Alertas', hr: 'Recursos humanos', purchases: 'Compras',
   costs: 'Custos', nutrition: 'Nutrição', 'daily-management': 'Manejo diário', configuration: 'Configurações',
   'ai-predictions': 'Previsões com IA', wialon: 'Frota', supplies: 'Abastecimentos',

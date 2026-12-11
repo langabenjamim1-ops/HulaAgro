@@ -121,7 +121,7 @@ export const farmAlerts = {
     message: `Novo relatório de ${reportType} disponível`,
     action: {
       label: 'Visualizar',
-      url: '/modules/production-analysis',
+      url: '/modules/analysis/reports',
     },
   }),
 

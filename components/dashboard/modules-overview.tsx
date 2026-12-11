@@ -17,7 +17,7 @@ export default function ModulesOverview() {
       submenus: [
         { title: 'Gestão de Lotes', image: '/images/lotes-management.jpg', href: '/modules/batches', description: 'Criar e gerenciar lotes' },
         { title: 'Produção', image: '/images/production.jpg', href: '/modules/production', description: 'Acompanhar produção' },
-        { title: 'Análise Produção', image: '/images/analysis.jpg', href: '/modules/production-analysis', description: 'Análises detalhadas' },
+        { title: 'Análises', image: '/images/analysis.jpg', href: '/modules/analysis', description: 'Análises detalhadas' },
       ]
     },
     {

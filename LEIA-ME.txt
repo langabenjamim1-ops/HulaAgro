@@ -1,0 +1,23 @@
+HULA AGRO — CORREÇÃO VISUAL DO HERO DA LANDING PAGE
+
+Conteúdo do pacote:
+- app/page.tsx: versão revista da landing page.
+- public/images/marketing/hula-hero-mascot-banner.webp: imagem panorâmica do mascote para o banner principal.
+
+INSTALAÇÃO
+1. Faça uma cópia de segurança do seu app/page.tsx actual.
+2. Extraia o conteúdo deste ZIP na raiz do projecto Hula Agro, mantendo as pastas.
+3. Confirme que a imagem ficou em:
+   public/images/marketing/hula-hero-mascot-banner.webp
+4. Execute:
+   npx tsc --noEmit
+   npm run build
+
+ALTERAÇÕES VISUAIS
+- O mascote passa a fazer parte da imagem panorâmica do hero, em vez de ficar dentro de um círculo recortado.
+- A imagem do mascote é apresentada sem opacity reduzida e sem gradiente escuro por cima dele.
+- O texto fica na zona verde à esquerda.
+- Os cartões de indicadores ficam à direita, sem cobrir o rosto do mascote.
+- Em telemóveis, o texto aparece primeiro e a imagem do mascote surge abaixo.
+
+A lógica de autenticação e as rotas internas não são alteradas por este patch.

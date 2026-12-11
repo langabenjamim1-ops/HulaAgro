@@ -2,13 +2,14 @@
 
 import { useState, useEffect, useMemo } from 'react'
 import Link from 'next/link'
-import { Plus, Filter } from 'lucide-react'
+import { Plus, Filter, TrendingDown, CheckCircle2, RotateCcw } from 'lucide-react'
 import CRUDTable from '@/components/crud/crud-table'
 import ConfirmDialog from '@/components/crud/confirm-dialog'
 import PageHeader from '@/components/common/page-header'
 import { GeneticPreview } from '@/components/batches/genetic-badge'
+import { BatchLossDialog, BatchStatusDialog, type LifecycleBatch } from '@/components/batches/batch-lifecycle-dialogs'
 import { CLIENT_PAGE_SIZE, getClientJson, invalidateClientData, pagedEndpoint } from '@/lib/client-data'
-import { birdTypeLabel, formatAge, formatDate, formatNumber, statusClass, statusLabel } from '@/lib/batches/labels'
+import { batchPhase, birdTypeLabel, formatAge, formatDate, formatNumber, statusClass, statusLabel } from '@/lib/batches/labels'
 
 interface Batch {
   id: string
@@ -42,6 +43,9 @@ export default function BatchesListPage() {
   const [deleteId, setDeleteId] = useState<string | null>(null)
   const [isDeleting, setIsDeleting] = useState(false)
   const [actionError, setActionError] = useState('')
+  const [notice, setNotice] = useState('')
+  const [lossFor, setLossFor] = useState<LifecycleBatch | null>(null)
+  const [statusFor, setStatusFor] = useState<{ batch: LifecycleBatch; next: 'finished' | 'active' } | null>(null)
 
   // Filters
   const [statusFilter, setStatusFilter] = useState<string>('all')
@@ -151,7 +155,10 @@ export default function BatchesListPage() {
         <span className="text-[#737B72]"> / {formatNumber(row.birds_count)}</span>
       </span>
     ) },
-    { key: 'age_days', label: 'Idade', render: (v: number | null) => formatAge(v) },
+    { key: 'age_days', label: 'Idade', render: (v: number | null, row: Batch) => {
+      const phase = batchPhase(row.bird_type, v)
+      return <span>{formatAge(v)}{phase && <span className="block text-xs text-[#737B72]">{phase}</span>}</span>
+    } },
     { key: 'mortality_rate', label: 'Mortalidade', render: (v: number | undefined) => (
       <span className={(v ?? 0) >= 5 ? 'font-semibold text-red-700' : ''}>{(v ?? 0).toLocaleString('pt-MZ')}%</span>
     ) },
@@ -177,6 +184,16 @@ export default function BatchesListPage() {
     { key: 'id', label: 'Registos', render: (_v: string, row: Batch) => (
       <Link href={`/modules/batches/${row.id}/registos`} className="font-semibold text-[#34472D] underline-offset-2 hover:underline">Registos</Link>
     ) },
+    { key: 'lifecycle', label: 'Ciclo de vida', render: (_v: unknown, row: Batch) => {
+      const btn = 'inline-flex items-center gap-1 rounded-md border border-[#E5E8E2] bg-white px-2.5 py-1.5 text-xs font-semibold text-[#292F29] hover:bg-[#EDF2E8]'
+      const batch: LifecycleBatch = { id: row.id, batch_code: row.batch_code, birds_count: row.birds_count, alive_count: row.alive_count, start_date: row.start_date }
+      return <div className="flex flex-wrap gap-1.5">
+        {row.status === 'active' && <button type="button" onClick={() => setLossFor(batch)} className={btn}><TrendingDown className="h-3.5 w-3.5" />Baixa</button>}
+        {row.status === 'active'
+          ? <button type="button" onClick={() => setStatusFor({ batch, next: 'finished' })} className={btn}><CheckCircle2 className="h-3.5 w-3.5" />Terminar</button>
+          : <button type="button" onClick={() => setStatusFor({ batch, next: 'active' })} className={btn}><RotateCcw className="h-3.5 w-3.5" />Reabrir</button>}
+      </div>
+    } },
   ]
 
   return (
@@ -199,6 +216,13 @@ export default function BatchesListPage() {
         <div className="flex items-start justify-between gap-3 rounded border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
           <span>{actionError}</span>
           <button type="button" onClick={() => setActionError('')} className="font-semibold underline">Fechar</button>
+        </div>
+      )}
+
+      {notice && (
+        <div role="status" className="flex items-start justify-between gap-3 rounded border border-green-200 bg-green-50 px-4 py-3 text-sm text-green-800">
+          <span>{notice}</span>
+          <button type="button" onClick={() => setNotice('')} className="font-semibold underline">Fechar</button>
         </div>
       )}
 
@@ -304,10 +328,21 @@ export default function BatchesListPage() {
         </div>
       )}
 
+      <BatchLossDialog
+        batch={lossFor}
+        onClose={() => setLossFor(null)}
+        onSaved={(message) => { setLossFor(null); setNotice(message); void fetchBatches() }}
+      />
+      <BatchStatusDialog
+        target={statusFor}
+        onClose={() => setStatusFor(null)}
+        onSaved={(message) => { setStatusFor(null); setNotice(message); void fetchBatches() }}
+      />
+
       <ConfirmDialog
         isOpen={deleteId !== null}
         title="Apagar Lote"
-        message="Só é possível apagar lotes sem registos associados (produção, sanidade, custos, baixas...). Para guardar o histórico, abra o lote e use «Terminar lote». Deseja tentar apagar?"
+        message="Só é possível apagar lotes sem registos associados (produção, sanidade, custos, baixas...). Para guardar o histórico, use «Terminar» na linha do lote. Deseja tentar apagar?"
         confirmText="Apagar"
         cancelText="Cancelar"
         isDangerous

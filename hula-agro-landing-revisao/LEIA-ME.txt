@@ -1,0 +1,29 @@
+HULA AGRO — REVISÃO VISUAL DA LANDING PAGE E LOGIN
+
+Conteúdo do pacote:
+- app/page.tsx: landing page refeita para aproximar a composição da referência visual.
+- app/entrar/page.tsx: login com painel fotográfico à esquerda e formulário à direita.
+- public/images/marketing/: três imagens utilizadas directamente pelos componentes.
+- design-reference/: imagem de referência visual, apenas para comparação (não é usada como fundo do site).
+
+INSTALAÇÃO
+1. Faça uma cópia de segurança de app/page.tsx e app/entrar/page.tsx.
+2. Extraia o conteúdo deste ZIP na raiz do projecto, mantendo os caminhos.
+3. Permita substituir os dois ficheiros TSX.
+4. Confirme que as três imagens existem em public/images/marketing/.
+5. Execute no terminal do projecto:
+
+   npx tsc --noEmit
+   npm run build
+
+O QUE FOI PRESERVADO
+- A função de autenticação por email/palavra-passe do Supabase.
+- O acesso OAuth Google já existente.
+- O pedido de recuperação de palavra-passe e a rota /redefinir-senha.
+- O redireccionamento para /dashboard.
+- A rota de inscrição /inscrever.
+
+NOTAS
+- Os cartões de indicadores da landing page são explicitamente demonstrativos/ilustrativos; não representam dados reais de uma conta.
+- As fotografias e imagens são recursos separados. A imagem completa de referência não é usada como uma imagem de fundo: os elementos foram recriados em HTML/TSX e Tailwind para serem responsivos.
+- A validação realizada neste pacote foi de sintaxe TSX. O build completo deve ser executado no projecto com as dependências instaladas.

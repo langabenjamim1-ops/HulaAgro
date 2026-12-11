@@ -12,8 +12,7 @@ type Config = { endpoint: string; title: string; measure: string; label: string;
 const configs: Array<{ match: (path: string) => boolean; config: Config }> = [
   { match: (p) => p.includes('/batches'), config: { endpoint: '/api/batches', title: 'Lotes por data de início', measure: 'birds_count', label: 'Aves alojadas', unit: 'aves', category: 'status', date: 'start_date' } },
   { match: (p) => p.includes('/analysis/genetics-comparison'), config: { endpoint: '/api/batches', title: 'Lotes por genética', measure: 'birds_count', label: 'Aves alojadas', unit: 'aves', category: 'genetics', date: 'start_date' } },
-  { match: (p) => p.includes('/analysis/feed-comparison') || p.includes('/production-analysis/feed-consumption'), config: { endpoint: '/api/nutrition', title: 'Consumo de ração', measure: 'consumption_kg', label: 'Consumo', unit: 'kg', category: 'feed_type', date: 'record_date' } },
-  { match: (p) => p.includes('/production-analysis'), config: { endpoint: '/api/production', title: 'Produção registada', measure: 'eggs_produced', label: 'Ovos', unit: 'ovos', category: 'batch_id', date: 'record_date' } },
+  { match: (p) => p.includes('/analysis/feed-comparison'), config: { endpoint: '/api/nutrition', title: 'Consumo de ração', measure: 'consumption_kg', label: 'Consumo', unit: 'kg', category: 'feed_type', date: 'record_date' } },
   { match: (p) => p.includes('/production/layers'), config: { endpoint: '/api/production?cohort=layers', title: 'Produção de poedeiras', measure: 'eggs_produced', label: 'Ovos', unit: 'ovos', category: 'batch_id', date: 'record_date' } },
   { match: (p) => p.includes('/production/broilers'), config: { endpoint: '/api/production?cohort=broilers', title: 'Desempenho de frangos de corte', measure: 'average_weight', label: 'Peso médio', unit: 'g', category: 'batch_id', date: 'record_date' } },
   { match: (p) => p.includes('/production') || p.includes('/analysis'), config: { endpoint: '/api/production', title: 'Produção registada', measure: 'eggs_produced', label: 'Ovos', unit: 'ovos', category: 'batch_id', date: 'record_date' } },
@@ -43,7 +42,7 @@ const configs: Array<{ match: (path: string) => boolean; config: Config }> = [
   { match: (p) => p.includes('/wialon'), config: { endpoint: '/api/wialon/fleet', title: 'Estado das unidades Wialon', measure: 'id', label: 'Unidades', category: 'connected', date: 'lastMessageTimestamp', arrayKey: 'units' } },
   { match: (p) => p.includes('/configuration'), config: { endpoint: '/api/genetics', title: 'Genéticas registadas', measure: 'id', label: 'Genéticas', category: 'bird_type', date: 'created_at' } },
 ]
-const dedicatedAnalysisPrefixes = ['/modules/ai-predictions', '/modules/batches', '/modules/production', '/modules/production-analysis', '/modules/analysis', '/modules/nutrition', '/modules/costs', '/modules/daily-management', '/modules/wialon']
+const dedicatedAnalysisPrefixes = ['/modules/ai-predictions', '/modules/batches', '/modules/production', '/modules/analysis', '/modules/nutrition', '/modules/costs', '/modules/daily-management', '/modules/wialon']
 const number = (value: unknown) => typeof value === 'number' ? value : typeof value === 'string' && value.trim() ? Number(value) || 0 : 0
 const label = (value: unknown) => value == null || value === '' ? 'Sem classificação' : String(value)
 

@@ -1,5 +1,6 @@
-import { ProductionDashboard } from '@/components/production/production-dashboard'
+import { redirect } from 'next/navigation'
 
-export default function OverviewPage() {
-  return <ProductionDashboard />
+// Análise da produção passou para o módulo Análises.
+export default function ProductionAnalysisOverviewPage() {
+  redirect('/modules/analysis/production')
 }
