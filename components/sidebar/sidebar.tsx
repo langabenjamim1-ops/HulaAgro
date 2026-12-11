@@ -15,6 +15,8 @@ import {
   Fuel,
   Layers,
   LayoutDashboard,
+  Loader2,
+  LogOut,
   Settings,
   ShoppingCart,
   Sparkles,
@@ -28,6 +30,17 @@ import {
   type LucideIcon,
 } from 'lucide-react'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from '@/components/ui/alert-dialog'
+import { getSupabaseClient } from '@/lib/supabase/client'
 
 type NavItem = { label: string; href: string; icon: LucideIcon; match?: string }
 type NavGroup = { title: string; items: NavItem[] }
@@ -81,6 +94,8 @@ const NAV: NavGroup[] = [
 
 const SETTINGS: NavItem = { label: 'Configurações', href: '/modules/configuration', icon: Settings }
 const STORAGE_KEY = 'hulaagro:sidebar-collapsed'
+// Caches do service worker (public/sw.js) que guardam dados da conta; são limpos ao terminar a sessão.
+const SW_CACHES = ['api-cache', 'navigations', 'others']
 
 // Todas as rotas do menu: o item activo é o de correspondência mais específica (evita dois activos ao mesmo tempo).
 const ALL_HREFS = [...NAV.flatMap((group) => group.items), SETTINGS].map((item) => item.match ?? item.href)
@@ -108,6 +123,43 @@ export default function Sidebar({ collapsible = true, onNavigate }: SidebarProps
   const pathname = usePathname()
   const [collapsedState, setCollapsedState] = useState(false)
   const collapsed = collapsible && collapsedState
+  const [confirmLogout, setConfirmLogout] = useState(false)
+  const [signingOut, setSigningOut] = useState(false)
+  const [userLabel, setUserLabel] = useState<string | null>(null)
+
+  // Identificação de quem tem a sessão iniciada (só leitura da sessão actual).
+  useEffect(() => {
+    let cancelled = false
+    void (async () => {
+      try {
+        const { data: { session } } = await getSupabaseClient().auth.getSession()
+        const user = session?.user
+        if (!user || cancelled) return
+        const meta = (user.user_metadata ?? {}) as Record<string, unknown>
+        const name = [meta.full_name, meta.name].find((v): v is string => typeof v === 'string' && v.trim() !== '')
+        setUserLabel(name?.trim() ?? user.email ?? null)
+      } catch {}
+    })()
+    return () => { cancelled = true }
+  }, [])
+
+  const signOut = async () => {
+    setSigningOut(true)
+    const supabase = getSupabaseClient()
+    try {
+      const { error } = await supabase.auth.signOut()
+      // Sem rede, o logout global falha: garante pelo menos que a sessão local é apagada neste dispositivo.
+      if (error) await supabase.auth.signOut({ scope: 'local' })
+    } catch {
+      try { await supabase.auth.signOut({ scope: 'local' }) } catch {}
+    }
+    try {
+      const names = await caches.keys()
+      await Promise.all(names.filter((name) => SW_CACHES.includes(name)).map((name) => caches.delete(name)))
+    } catch {}
+    // Navegação completa (não router.push) para descartar também a cache de dados em memória.
+    window.location.replace('/entrar')
+  }
 
   useEffect(() => {
     try {
@@ -198,6 +250,32 @@ export default function Sidebar({ collapsible = true, onNavigate }: SidebarProps
 
       <div className="shrink-0 space-y-0.5 border-t border-sidebar-border p-2.5">
         <ul>{renderItem(SETTINGS)}</ul>
+        {!collapsed && userLabel && (
+          <p className="truncate px-3 pt-1 text-[11px] text-sidebar-foreground/60" title={userLabel}>{userLabel}</p>
+        )}
+        {(() => {
+          const logoutButton = (
+            <button
+              type="button"
+              onClick={() => setConfirmLogout(true)}
+              aria-label="Terminar sessão"
+              className={[
+                'flex h-9 w-full items-center gap-3 rounded-md border-l-[3px] border-transparent px-3 text-[13px] font-medium text-sidebar-foreground/75 transition-colors hover:bg-sidebar-accent hover:text-white',
+                'focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-sidebar-ring',
+                collapsed ? 'justify-center px-0' : '',
+              ].join(' ')}
+            >
+              <LogOut className="h-[18px] w-[18px] shrink-0" strokeWidth={1.8} />
+              {!collapsed && <span className="truncate">Terminar sessão</span>}
+            </button>
+          )
+          return collapsed ? (
+            <Tooltip>
+              <TooltipTrigger asChild>{logoutButton}</TooltipTrigger>
+              <TooltipContent side="right" sideOffset={10}>Terminar sessão</TooltipContent>
+            </Tooltip>
+          ) : logoutButton
+        })()}
         {collapsible && (
           <button
             type="button"
@@ -214,6 +292,29 @@ export default function Sidebar({ collapsible = true, onNavigate }: SidebarProps
           </button>
         )}
       </div>
+
+      <AlertDialog open={confirmLogout} onOpenChange={(open) => { if (!signingOut) setConfirmLogout(open) }}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Terminar sessão?</AlertDialogTitle>
+            <AlertDialogDescription>
+              Vai sair da sua conta neste dispositivo e terá de iniciar sessão novamente para voltar a aceder ao sistema.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel disabled={signingOut}>Cancelar</AlertDialogCancel>
+            <AlertDialogAction
+              disabled={signingOut}
+              onClick={(event) => {
+                event.preventDefault() // mantém o diálogo aberto enquanto a sessão é terminada
+                void signOut()
+              }}
+            >
+              {signingOut ? <><Loader2 className="mr-2 h-4 w-4 animate-spin" />A sair…</> : 'Terminar sessão'}
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </aside>
   )
 }
